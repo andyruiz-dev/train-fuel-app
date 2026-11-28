@@ -1409,3 +1409,7 @@ html[data-mode="dark"] #tab-food .tf-add.main{flex:1 0 100%; height:58px; border
 #tab-food .tf-foodempty{background:none !important; border:0 !important; box-shadow:none !important;}
 #tab-food #foodLogList > .tf-fl-group:empty{display:none;}
 #tab-food #foodLogList:has(.tf-foodempty) {background:#161923; border:1px solid #2A2F3C; border-radius:24px; padding:6px 0;}
+
+/* last item must always clear the docked tab bar */
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important; scroll-padding-bottom:140px;}
+main > .tab-panel:not(.hidden)::after{content:""; display:block; height:24px; flex:none;}
