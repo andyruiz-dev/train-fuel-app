@@ -1286,3 +1286,20 @@ html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-rows{background:#0D
 html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-big{-webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent;}
 .tf-fin-tiles{display:grid !important; grid-template-columns:repeat(3,1fr); gap:10px;}
 .tf-fin-tile b{font-size:24px !important; white-space:nowrap;}
+
+/* TODAY lower section: tidy rows into the same rounded cards */
+#tab-today .tf-today-col details.exercise-group{background:#161923 !important; border:1px solid #2A2F3C !important; border-radius:22px !important; margin:10px 0 0 !important; padding:0 18px !important;}
+#tab-today .tf-today-col details.exercise-group > summary{padding:16px 0; font-size:17px; font-weight:600; min-height:56px; display:flex; align-items:center; justify-content:space-between;}
+#tab-today .tf-today-col details.exercise-group[open] > summary{border-bottom:1px solid #2A2F3C;}
+#tab-today .tf-today-col #tfMore{margin-top:10px !important;}
+#tab-today #minimumDayBtn{order:5 !important; background:#161923 !important; border:1px solid #2A2F3C !important; border-radius:999px !important; color:var(--text-muted); margin:14px 0 0 !important; width:100%; min-height:50px;}
+#tab-today #tfQuickRow{order:6; margin:12px 0 0 !important; padding:0 !important;}
+#tab-today #tfQuickRow .tf-qbtn{background:#161923 !important; border:1px solid #2A2F3C !important; border-radius:999px !important; min-height:50px;}
+#tab-today .tf-today-col > details{order:7 !important;}
+#tab-today .tf-ph-main{margin-top:0 !important;}
+#tab-today #minimumDayBtn{position:static !important; height:50px; flex:none;}
+#tab-today .tf-today-col #tfMore{margin:10px 0 0 !important; width:auto !important;}
+#tab-today .tf-today-col{gap:0;}
+#tab-today #recoveryCautionNote{order:3 !important; margin-top:10px;}
+#tab-today #minimumDayBtn{order:5 !important; min-height:50px !important; height:50px !important; flex-shrink:0 !important;}
+#tab-today #recoveryCautionNote{margin-top:14px !important; position:relative; z-index:1; padding:0 6px;}
