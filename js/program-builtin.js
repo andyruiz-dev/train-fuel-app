@@ -620,10 +620,11 @@ function renderCoachHero() {
     return `<div title="${n}/${c.goal} ${label}" style="flex:1; height:8px; border-radius:4px; background:${hit ? "var(--accent)" : part ? "var(--accent-pale)" : "var(--surface-2)"}; opacity:${i === 3 ? 1 : 0.85};"></div>`;
   }).join("");
   const chip = (l, v, u) => `<div class="tf-cchip"><b>${v}<small>${u}</small></b><span>${l}</span></div>`;
-  el.innerHTML = `<div class="tf-hero2"><div class="tf-hero2-in">
-      <div class="big">${c.thisWeek}<small> / ${c.goal} this week</small></div>
-      <div class="d" style="margin-top:4px;">${escapeHtml(line)}</div>
-      <div style="display:flex; gap:6px; margin-top:12px;">${dots}</div>
+  const frac = Math.max(0, Math.min(1, c.goal ? c.thisWeek / c.goal : 0));
+  const ringSvg = `<svg class="tf-cring" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="39" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle cx="48" cy="48" r="39" fill="none" stroke="#4D94FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="${Math.round(245 * frac)} 245" transform="rotate(-90 48 48)"/><text x="48" y="55" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${c.thisWeek}/${c.goal}</text></svg>`;
+  el.innerHTML = `<div class="tf-hero2 tf-coachring"><div class="tf-hero2-in">
+      ${ringSvg}<div class="tx"><div class="d">${escapeHtml(line)}</div><div class="s">${c.thisWeek} of ${c.goal} workouts this week</div></div>
+      <div class="tf-cdots" style="display:flex; gap:6px; margin-top:12px; width:100%;">${dots}</div>
     </div>
     <div class="tf-cchips">${chip("food", c.logged7 + " / 7", "")}${chip("walks", c.walk7 + " / 7", "")}${chip("protein", c.proteinHit + " / 7", "")}</div></div>`;
 }
