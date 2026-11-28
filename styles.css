@@ -1303,3 +1303,65 @@ html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-big{-webkit-backgro
 #tab-today #recoveryCautionNote{order:3 !important; margin-top:10px;}
 #tab-today #minimumDayBtn{order:5 !important; min-height:50px !important; height:50px !important; flex-shrink:0 !important;}
 #tab-today #recoveryCautionNote{margin-top:14px !important; position:relative; z-index:1; padding:0 6px;}
+/* PLAN in the photo-first look */
+#tab-programs .tf-days-list{display:flex; flex-direction:column; gap:12px;}
+#tab-programs .tf-dcard{background:#0D0F14; border:1px solid #20242E; border-radius:24px; padding:12px 16px 12px 12px;}
+#tab-programs .tf-dcard .r{gap:14px; justify-content:flex-start;}
+#tab-programs .tf-dcard .tx{flex:1; min-width:0;}
+#tab-programs .tf-dcard .r > svg, #tab-programs .tf-dcard .r > span:last-child:not(.th){margin-left:auto; flex:none;}
+#tab-programs .tf-dcard .th{flex:none; width:56px; height:56px; border-radius:16px; overflow:hidden; background:#181B23;}
+#tab-programs .tf-dcard .th img{width:100%; height:100%; object-fit:cover; display:block;}
+#tab-programs .tf-dcard .t{font-family:var(--font-body); text-transform:none !important; font-size:17px !important; font-weight:700; color:#fff; margin-top:1px;}
+#tab-programs .tf-dcard.done .t{color:var(--text-muted);}
+#tab-programs .tf-dcard.done .th{opacity:.55;}
+#tab-programs .tf-dcard.tf-dphoto{border:0 !important; min-height:210px; padding:0 !important; position:relative; overflow:hidden; background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.35) 50%,#000 100%),var(--hero) center 22%/cover no-repeat !important; display:flex; flex-direction:column; justify-content:flex-end;}
+#tab-programs .tf-dcard.tf-dphoto .r{padding:0 18px 18px;}
+#tab-programs .tf-dcard.tf-dphoto .th{display:none;}
+#tab-programs .tf-dcard.tf-dphoto .k{color:var(--accent-soft); letter-spacing:1.2px; text-transform:uppercase; font-size:11px; font-weight:700;}
+#tab-programs .tf-dcard.tf-dphoto .t{font-size:28px !important; line-height:1.05;}
+#tab-programs .tf-dcard.tf-dphoto .ex{padding:0 18px 14px; background:#000;}
+#tab-programs .tf-dcard.tf-dphoto{order:-1;}
+#tab-programs .tf-prog-head h2{font-size:28px !important; font-weight:800; text-transform:none; letter-spacing:-.4px;}
+#tab-programs .tf-prog-head .pills span{border-radius:99px;}
+#tab-programs .tf-wktabs button{border-radius:99px;}
+#tab-programs .tf-wk-plan{display:none;}
+#tab-programs .tf-prog-head{margin:0 !important; padding:6px 20px 4px !important; background:none !important; position:relative;}
+#tab-programs .tf-prog-head .pills{display:none;}
+#tab-programs .tf-prog-head .chg{position:absolute; right:20px; top:14px; font-size:13px;}
+#tab-programs .tf-prog-head h2{font-size:24px !important; padding-right:110px; margin:0 !important;}
+#tab-programs .tf-wktabs, #tab-programs .tf-pbar, #tab-programs .tf-pnote{padding-left:20px; padding-right:20px;}
+#tab-programs .tf-days-list{padding:0 2px;}
+#tab-programs .tf-prog-head{padding-left:2px !important; padding-right:2px !important;}
+#tab-programs .tf-prog-head .chg{right:2px;}
+
+/* COACH in the photo-first look */
+#tab-coach{display:flex; flex-direction:column;}
+#tab-coach > #coachHero{order:0 !important;}
+#tab-coach > .tf-label{order:1;}
+#tab-coach > .tf-tiles{order:2 !important;}
+#tab-coach .tf-coachring{background:linear-gradient(180deg,#0F1420,#0A0C12) !important; border:1px solid #1B2D4D !important; border-radius:28px !important; margin:0 0 12px !important;}
+#tab-coach .tf-coachring .tf-hero2-in{display:flex; flex-wrap:wrap; align-items:center; gap:18px; padding:18px 20px 16px !important;}
+#tab-coach .tf-coachring .tx .d{font-size:24px; font-weight:800; color:#fff;}
+#tab-coach .tf-coachring .tx .s{font-size:14px; color:var(--text-muted); margin-top:4px;}
+#tab-coach .tf-coachring .tf-cchips{padding:0 12px 14px; gap:10px;}
+#tab-coach .tf-cchip{background:#0D0F14; border:1px solid #20242E; border-radius:20px; padding:12px 14px; text-align:left;}
+#tab-coach .tf-cchip b{font-size:26px !important; font-weight:800; color:#fff; font-family:var(--font-body);}
+#tab-coach .tf-cchip span{font-size:12px;}
+#tab-coach .tf-tiles{background:none !important; border:0 !important; padding:0 !important; gap:12px;}
+#tab-coach .tf-tile{background:#0D0F14 !important; border:1px solid #20242E !important; border-radius:24px !important;}
+#tab-coach .tf-tile-big input{font-size:34px; font-weight:800; color:#fff;}
+#tab-coach #coachWeekCard{order:3;}
+#tab-coach #coachNoteCard{background:#0D0F14 !important; border:1px solid #20242E !important; border-radius:24px !important; margin-top:12px;}
+
+/* FOOD in the photo-first look */
+html[data-mode="dark"] #tab-food .tf-hero-food{background:linear-gradient(180deg,#0F1420,#0A0C12) !important; border:1px solid #1B2D4D !important; border-radius:28px !important; padding:18px 14px 12px !important;}
+#tab-food .fh-row{align-items:flex-start;}
+#tab-food .fh-half{flex-direction:column; align-items:center !important; text-align:center; gap:10px; justify-content:flex-start;}
+#tab-food .fh-ring{width:104px !important; height:104px !important;}
+#tab-food .fh-t{align-items:center !important;}
+#tab-food .fh-v em{font-size:24px; font-weight:800; color:#fff;}
+#tab-food .fh-k{font-size:14px; font-weight:700;}
+#tab-food .tf-adds{flex-wrap:wrap; gap:10px;}
+html[data-mode="dark"] #tab-food .tf-add.main{flex:1 0 100%; height:58px; border-radius:29px !important; font-size:18px; font-weight:800; background:linear-gradient(135deg,#6AA9FF,#2F6FE0) !important; box-shadow:0 12px 30px rgba(77,148,255,.3);}
+#tab-food .tf-add:not(.main){flex:1; height:48px; border-radius:24px !important; background:#0D0F14 !important; border:1px solid #20242E !important;}
+#tab-food #foodLogList .list-item, #tab-food #foodLogList .tf-fl-group{border-radius:22px !important; background:#0D0F14 !important; border:1px solid #20242E !important;}
