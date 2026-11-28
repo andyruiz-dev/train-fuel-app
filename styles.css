@@ -1408,8 +1408,31 @@ html[data-mode="dark"] #tab-food .tf-add.main{flex:1 0 100%; height:58px; border
 #tab-coach .tf-tiles .tf-tile-tag + .tf-tile-big, #tab-coach #weightInput{text-align:left;}
 #tab-food .tf-foodempty{background:none !important; border:0 !important; box-shadow:none !important;}
 #tab-food #foodLogList > .tf-fl-group:empty{display:none;}
-#tab-food #foodLogList:has(.tf-foodempty) {background:#161923; border:1px solid #2A2F3C; border-radius:24px; padding:6px 0;}
 
 /* last item must always clear the docked tab bar */
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important; scroll-padding-bottom:140px;}
 main > .tab-panel:not(.hidden)::after{content:""; display:block; height:24px; flex:none;}
+
+/* FINAL PASS: Coach, Plan, Food, Today polish */
+/* Coach: no duplicate workouts card, quiet More / Reason rows */
+#tab-coach #coachWeekCard [data-ptile="workouts"]{display:none !important;}
+#tab-coach #coachWeekCard{display:flex !important; gap:12px;}
+#tab-coach #coachWeekCard > button{flex:1; background:#161923 !important; border:1px solid #2A2F3C !important; border-radius:22px !important; padding:14px 16px !important; text-align:left; color:var(--text-muted);}
+#tab-coach #coachWeekCard > button b{display:block; font-size:24px; font-weight:800; color:#fff; margin-bottom:2px;}
+#tab-coach .tf-tiles .tf-more{background:none !important; border:0 !important; border-radius:0 !important; margin:0 !important; padding:0 !important; min-height:0 !important; width:auto !important; align-self:flex-start;}
+#tab-coach .tf-tiles .tf-more > summary{background:none !important; border:0 !important; padding:9px 0 !important; min-height:40px !important; font-size:14px; font-weight:600; color:var(--accent-soft) !important; display:inline-flex; align-items:center; gap:6px; cursor:pointer;}
+#tab-coach .tf-tiles .tf-more > summary::after{content:"▾" !important; font-size:11px;}
+#tab-coach .tf-tiles .tf-more[open] > summary::after{content:"▴" !important;}
+/* Plan: title on its own line, Change program as a quiet row */
+#tab-programs .tf-prog-head{display:flex; flex-direction:column; padding:4px 2px 8px !important;}
+#tab-programs .tf-prog-head .chg{position:static !important; order:2; align-self:flex-start; margin-top:4px; font-size:14px; color:var(--accent-soft);}
+#tab-programs .tf-prog-head h2{order:1; padding-right:0 !important; font-size:26px !important; line-height:1.1;}
+/* Food: empty state is one card */
+#tab-food .tf-foodempty{background:#161923 !important; border:1px solid #2A2F3C !important; border-radius:24px !important; padding:20px 18px !important; align-items:flex-start; gap:12px;}
+#tab-food .tf-foodempty > div{font-size:17px; font-weight:700; color:#fff;}
+#tab-food .tf-foodempty button{background:var(--accent) !important; color:#fff !important; border:0 !important; border-radius:999px !important; height:44px; padding:0 22px; font-weight:700;}
+#tab-food #foodLogList, #tab-food #foodLogList > .tf-fl-group:has(.tf-foodempty){background:none !important; border:0 !important; padding:0 !important;}
+/* Today: Minimum day reads as a button */
+#tab-today #minimumDayBtn{color:#fff !important; font-size:16px !important; font-weight:600; letter-spacing:0; text-transform:none; opacity:1;}
+#tab-coach #weightInput::placeholder{font-size:40px; font-weight:800; color:rgba(255,255,255,.8); opacity:1;}
+#tab-coach #weightInput{height:60px !important; line-height:60px !important;}
