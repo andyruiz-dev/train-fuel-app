@@ -1192,3 +1192,41 @@ html[data-mode="dark"] .tf-libpane > .card{background:none !important; border:0 
 html[data-mode="dark"] #coachMoreDetails, html[data-mode="dark"] #coachMoreDetails > summary, html[data-mode="dark"] #tab-coach .tf-tiles, html[data-mode="dark"] #coachNoteCard{border-radius:24px !important;}
 html[data-mode="dark"] #tab-coach #coachMoreDetails{background:var(--surface) !important; overflow:hidden; border:1px solid var(--border) !important;}
 html[data-mode="dark"] details.tf-more > summary{border-radius:999px;}
+
+/* ===== WOW pass: immersive dark workout screens, glow, gradient numerals, vector tiles, confetti, staggered motion ===== */
+.tf-mv-ic svg{color:#16B079;}
+.tf-mv-ic{background:linear-gradient(145deg,rgba(22,176,121,.22),rgba(22,176,121,.06)) !important; color:#16B079 !important; box-shadow:inset 0 0 0 1px rgba(22,176,121,.25);}
+html[data-mode="dark"] #tab-today .tf-today-col{background:radial-gradient(120% 70% at 0% 0%, rgba(22,176,121,.20), transparent 62%), linear-gradient(180deg,var(--surface),#14151C);}
+#tab-today .tf-hero2-title{background:linear-gradient(90deg,#fff 40%,#8FF0C8); -webkit-background-clip:text; background-clip:text; color:transparent !important;}
+#tab-today #startSessionBtn{background:linear-gradient(135deg,#19C386,#0E9E6A) !important; box-shadow:0 12px 32px rgba(22,176,121,.38) !important;}
+#tab-today #startSessionBtn:active{transform:scale(.97);}
+html[data-mode="dark"] #sessionPanel[data-sx="work"], html[data-mode="dark"] #sessionPanel[data-sx="emom"], html[data-mode="dark"] #sessionPanel[data-sx="hold"], html[data-mode="dark"] #sessionPanel[data-sx="done"], html[data-mode="dark"] #sessionPanel[data-sx="rest"], html[data-mode="dark"] #sessionPanel[data-sx="warm"]{background:radial-gradient(90% 55% at 50% -5%, rgba(22,176,121,.38), transparent 68%), #08090C !important; color:#fff !important;}
+html[data-mode="dark"] #sessionPanel[data-sx] h2{color:#fff;}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-hero, html[data-mode="dark"] #sessionPanel[data-sx] #holdClock, html[data-mode="dark"] #sessionPanel[data-sx] #emomClock{background:linear-gradient(180deg,#fff 30%,#7CF0C0); -webkit-background-clip:text; background-clip:text; color:transparent !important; filter:drop-shadow(0 6px 24px rgba(22,176,121,.35));}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-hero small{-webkit-text-fill-color:#fff; color:#fff;}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-bar{background:rgba(255,255,255,.14);}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-bar i{background:linear-gradient(90deg,#16B079,#7CF0C0); box-shadow:0 0 12px rgba(22,176,121,.7);}
+html[data-mode="dark"] #sessionPanel[data-sx] button.primary{background:linear-gradient(135deg,#19C386,#0E9E6A) !important; color:#fff !important; box-shadow:0 12px 32px rgba(22,176,121,.38);}
+html[data-mode="dark"] #sessionPanel[data-sx] button.secondary{color:#fff !important; border-color:rgba(255,255,255,.28) !important; background:rgba(255,255,255,.06) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);}
+html[data-mode="dark"] #sessionPanel[data-sx] #sessionQuickReps .secondary{height:56px; font-size:22px; font-weight:700; border-radius:18px; background:rgba(255,255,255,.08) !important;}
+html[data-mode="dark"] #sessionPanel[data-sx] #sessionQuickReps .secondary:active{background:#16B079 !important; border-color:#16B079 !important;}
+html[data-mode="dark"] #sessionPanel[data-sx="work"] #actualRepsInput{background:rgba(255,255,255,.08); color:#fff;}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-dial .fg{stroke:#16B079; filter:drop-shadow(0 0 8px rgba(22,176,121,.8));}
+html[data-mode="dark"] #sessionPanel[data-sx] .sx-dial #restClock{background:none; -webkit-text-fill-color:#fff; filter:none;}
+html[data-mode="dark"] .tf-fin-tile{background:rgba(255,255,255,.07) !important; color:#fff !important; border:1px solid rgba(255,255,255,.12); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);}
+html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-wk .tf-wd.on b{background:#16B079; color:#fff;}
+html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-wk .tf-wd.done i{background:#16B079;}
+html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-big{background:linear-gradient(180deg,#fff,#7CF0C0); -webkit-background-clip:text; background-clip:text; color:transparent !important;}
+html[data-mode="dark"] #sessionPanel[data-sx="done"] .tf-fin-row{border-top-color:rgba(255,255,255,.12);}
+.tf-exfig img{border-radius:24px; box-shadow:0 18px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08);}
+.tf-confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60;}
+.tf-confetti i{position:absolute; top:-14px; width:9px; height:15px; border-radius:2px; opacity:0; animation:tfConf 2.2s ease-in forwards;}
+@keyframes tfConf{0%{opacity:1; transform:translate3d(0,0,0) rotate(0)}100%{opacity:0; transform:translate3d(var(--dx),105vh,0) rotate(var(--r))}}
+@media (prefers-reduced-motion: no-preference){
+  #tab-today .tf-ph-main .tf-mv{animation:tfRise .45s cubic-bezier(.2,.8,.2,1) both;}
+  #tab-today .tf-ph-main .tf-mv:nth-of-type(2){animation-delay:.05s} #tab-today .tf-ph-main .tf-mv:nth-of-type(3){animation-delay:.1s}
+  #tab-today .tf-ph-main .tf-mv:nth-of-type(4){animation-delay:.15s} #tab-today .tf-ph-main .tf-mv:nth-of-type(5){animation-delay:.2s}
+  #tab-today .tf-ph-main .tf-mv:nth-of-type(6){animation-delay:.25s} #tab-today .tf-ph-main .tf-mv:nth-of-type(7){animation-delay:.3s}
+  nav.tabs .tab-btn.active .pill{animation:tfPop .35s cubic-bezier(.2,1.4,.4,1);}
+}
+#sessionPanel[data-sx] .sx-dial #restClock{font-size:58px !important; line-height:1 !important; margin:0 !important; text-align:center; letter-spacing:-1px;}

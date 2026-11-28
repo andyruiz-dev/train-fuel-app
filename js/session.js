@@ -87,6 +87,21 @@ function buildSessionSummary(results) {
   return { elapsedMs, totalSets, exercisesDone, maxCount };
 }
 
+// Finish celebration: confetti burst and numbers counting up. Skipped when the phone asks for reduced motion.
+function tfCelebrate(panel) {
+  try {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = document.createElement("div"); box.className = "tf-confetti"; box.setAttribute("aria-hidden", "true");
+    const cols = ["#16B079", "#7CF0C0", "#FFFFFF", "#F2C94C", "#6FA8FF"];
+    for (let i = 0; i < 46; i++) { const c = document.createElement("i"); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720}deg;animation-delay:${Math.random() * .35}s;animation-duration:${1.6 + Math.random() * 1.2}s`; box.appendChild(c); }
+    panel.appendChild(box); setTimeout(() => box.remove(), 3400);
+    panel.querySelectorAll(".tf-fin-tile b").forEach(b => {
+      const txt = b.textContent.trim(); if (!/^\d+$/.test(txt)) return; const n = +txt, t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 900); b.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }; b.textContent = "0"; requestAnimationFrame(step);
+    });
+    buzz([20, 40, 20, 40, 60]);
+  } catch (e) {}
+}
 function renderSessionSummary(summary, opts = {}) {
   if (!opts.restore) buzz([40, 60, 40]);
   const panel = document.getElementById("sessionPanel");
@@ -125,6 +140,7 @@ function renderSessionSummary(summary, opts = {}) {
       <div style="flex:1"></div>
       <button class="primary w100" id="sessionSummaryDoneBtn">Done</button>
     </div>`;
+  if (!opts.restore && !opts.partial) tfCelebrate(panel);
   document.getElementById("sessionSummaryDoneBtn").addEventListener("click", () => {
     session = null; clearSessionSnapshot();
     panel.removeAttribute("data-sx");
