@@ -361,6 +361,20 @@ const BUILTIN_EXERCISES = [
 // Still pictures for some moves (two frames, start and end). From the open free-exercise-db set (Unlicense, public domain).
 // Moves with no picture show a letter tile. Rings, kettlebell carries and skills have none yet.
 const EX_IMG = {"pushup":"Pushups","incline-pushup":"Incline_Push-Up","incline-pushup-high":"Incline_Push-Up","decline-pushup":"Decline_Push-Up","handstand-pushup":"Handstand_Push-Ups","ring-dip":"Ring_Dips","ring-dip-supported":"Ring_Dips","scap-pull":"Scapular_Pull-Up","chinup":"Chin-Up","band-pull-apart":"Band_Pull_Apart","band-assisted-pullup":"Band_Assisted_Pull-Up","bodyweight-squat":"Bodyweight_Squat","split-squat":"Split_Squats","single-leg-glute-bridge":"Single_Leg_Glute_Bridge","dead-bug":"Dead_Bug","plank":"Plank","band-pallof-press":"Pallof_Press","bench-dip":"Bench_Dips","muscle-up":"Muscle_Up","superman":"Superman","plyo-pushup":"Plyo_Push-up","one-arm-pushup":"Single-Arm_Push-Up","mountain-climbers":"Mountain_Climbers","inchworm":"Inchworm","arm-circles":"Arm_Circles","wrist-circles":"Wrist_Circles","childs-pose-reach":"Childs_Pose","worlds-greatest-stretch":"Worlds_Greatest_Stretch","ankle-circles":"Ankle_Circles","kb-swing-1h":"One-Arm_Kettlebell_Swings","kb-floor-press":"One-Arm_Kettlebell_Floor_Press","kb-figure8":"Kettlebell_Figure_8","kb-goblet-squat":"Goblet_Squat","kb-windmill":"Kettlebell_Windmill","kb-sl-rdl":"Kettlebell_One-Legged_Deadlift","ring-row":"Inverted_Row","ring-lsit":"Hanging_Leg_Raise","ring-lsit-tucked":"Hanging_Leg_Raise","ring-front-lever-tuck":"Inverted_Row","ring-ab-rollout":"Ab_Roller","ring-pike":"Hanging_Pike","ring-triceps-extension":"Body_Tricep_Press","ring-curl":"Inverted_Row","ring-curl-feet-elevated":"Inverted_Row","ring-pullover":"Muscle_Up","ring-assisted-pistol":"Kettlebell_Pistol_Squat","ring-row-easy":"Inverted_Row","ring-row-feet-elevated":"Inverted_Row","ring-face-pull":"Inverted_Row","ring-reverse-fly":"Inverted_Row","ring-pushup-easy":"Incline_Push-Up","ring-pushup":"Pushups","ring-closegrip-pushup":"Pushups","ring-archer-pushup":"Pushups","ring-typewriter-pushup":"Pushups","ring-negative-dip":"Ring_Dips","ring-dip-weighted":"Ring_Dips","ring-support-hold":"Ring_Dips","ring-pullup":"Chin-Up","ring-pullup-assisted":"Chin-Up","ring-archer-pullup":"Chin-Up","ring-plank":"Plank","toes-to-rings":"Hanging_Leg_Raise","hanging-leg-raise":"Hanging_Leg_Raise","kneeling-hip-flexor-stretch":"Kneeling_Hip_Flexor","band-external-rotation":"External_Rotation_with_Band"};
+// Crisp vector icon per muscle group, shown when a move has no photo.
+const MG_ICONS = {
+  push: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/><path d="M5 20h14"/>',
+  pull: '<path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/><path d="M5 4h14"/>',
+  legs: '<circle cx="12" cy="5" r="2"/><path d="M12 8v4l-4 3v5M12 12l4 3v5"/>',
+  hinge: '<circle cx="8" cy="6" r="2"/><path d="M9 8l7 3-6 3v6M16 11l3 9"/>',
+  core: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  ruck: '<rect x="7" y="7" width="10" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M7 13h10"/>',
+  mobility: '<path d="M3 12c3-6 6 6 9 0s6 6 9 0"/>'
+};
+function mgIconHtml(mg) {
+  const d = MG_ICONS[String(mg || "").toLowerCase()] || MG_ICONS.core;
+  return `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
 function exImgDir(name) {
   const n = String(name || "").toLowerCase();
   const all = (typeof exercises !== "undefined" && exercises ? exercises : []).concat(BUILTIN_EXERCISES);

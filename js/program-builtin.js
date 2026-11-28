@@ -681,7 +681,9 @@ function todayHeroHtml(workout) {
   const kicker = week ? `Week ${week}${total ? " of " + total : ""}` : "Today's session";
   const strip = weekStripHtml();
   const why = todayReasonText(workout);
-  return `<div class="tf-hero2"><div class="tf-hero2-in">
+  let heroDir = null;
+  try { const xs = (workout.exercises || []); const pick = xs.find(x => /ring/i.test(x.name) && exImgDir(x.name)) || xs.find(x => exImgDir(x.name)); if (pick) heroDir = exImgDir(pick.name); } catch (e) {}
+  return `<div class="tf-hero2${heroDir ? " tf-photo" : ""}"${heroDir ? ` style="--hero:url(img/ex/${heroDir}/0.jpg)"` : ""}><div class="tf-hero2-in">
       <div class="tf-hero2-k">${kicker}</div>
       <div class="tf-hero2-title">${title}</div>${sub ? `<div class="tf-hero2-sub">${sub}</div>` : ""}${why ? `<div class="tf-hero2-why">${escapeHtml(why)}</div>` : ""}
       <div class="tf-hero2-stats"><div><b>${mins}</b><span>min</span></div><div><b>${moves}</b><span>moves</span></div><div><b>${sets}</b><span>sets</span></div></div>
@@ -832,12 +834,13 @@ function movesListHtml(workout) {
   // Keep the (i) glued to the last word so it never wraps onto a line of its own.
   const nameHtml = (n) => { const t = String(n); const k = t.lastIndexOf(" "); const head = k > 0 ? escapeHtml(t.slice(0, k)) + " " : ""; const last = escapeHtml(k > 0 ? t.slice(k + 1) : t); return `${head}<span class="tf-nw">${last}<span class="tf-mv-i" aria-label="How to">i</span></span>`; };
   const blocks = workoutBlocks(workout);
-  const line = (j) => { const x = ex[j]; return `<div class="tf-mv-line"><span class="tf-mv-ic" aria-hidden="true">${exThumbHtml(x.name) || escapeHtml(String(x.name).replace(/^(kettlebell|kb|ring)\s+/i, "").charAt(0).toUpperCase())}</span><div class="tf-mv-name" data-exidx="${j}" data-exinfo="${escapeHtml(x.name)}">${nameHtml(x.name)}</div><div class="tf-mv-det">${det(x)}${x.emom ? ' <span class="tf-pill">EMOM</span>' : ""}</div></div>`; };
+  const line = (j) => { const x = ex[j]; return `<div class="tf-mv-line"><span class="tf-mv-ic" aria-hidden="true">${exThumbHtml(x.name) || mgIconHtml(x.muscle_group)}</span><div class="tf-mv-name" data-exidx="${j}" data-exinfo="${escapeHtml(x.name)}">${nameHtml(x.name)}</div><div class="tf-mv-det">${det(x)}${x.emom ? ' <span class="tf-pill">EMOM</span>' : ""}</div></div>`; };
   const rows = blocks.map(bk => `<div class="tf-mv ss" style="border-left-color:${bk.color};">${bk.label ? `<div class="tf-mv-tag" style="color:${bk.color};">${bk.label}</div>` : ""}${bk.idx.map(line).join("")}</div>`).join("");
   const names = [...new Set(ex.map(e => String(e.name).replace(/^(kettlebell|kb)\s+/i, "").replace(/^./, c => c.toUpperCase())))].map(n => escapeHtml(n)).join(" · ");
   const head = `<div class="tf-moves-head" data-moves-toggle role="button" tabindex="0"><span><i class="tf-dot" style="background:var(--accent);"></i>Main work · ${ex.length} moves</span><span style="color:var(--accent);">${movesOpen ? "Hide ▴" : "See all ▾"}</span></div>`;
   if (!movesOpen) return `<div class="tf-moves tf-ph-main" data-moves-toggle style="cursor:pointer;">${head}<div class="tf-moves-names">${names}</div></div>`;
-  return `<div class="tf-moves tf-ph-main">${head}${rows}</div>`;
+  const cards = ex.map((x, j) => { const d = exImgDir(x.name); const img = d ? `<img src="img/ex/${d}/0.jpg" alt="" loading="lazy" decoding="async">` : `<span class="ic">${mgIconHtml(x.muscle_group)}</span>`; return `<div class="tf-mc" data-exidx="${j}" data-exinfo="${escapeHtml(x.name)}"><div class="ph">${img}</div><b>${escapeHtml(String(x.name).replace(/^(kettlebell|kb)\s+/i, "").replace(/^./, c => c.toUpperCase()))}</b><span>${det(x)}</span></div>`; }).join("");
+  return `<div class="tf-moves tf-ph-main"><div class="tf-moves-head2">Today's moves</div><div class="tf-mcards">${cards}</div></div>`;
 }
 // ---- Chest booster: optional extra sets on rest days (counts toward a weekly chest-set goal, not the workout goal)
 const CHEST_WEEKLY_SETS = 8, CHEST_SESSION_SETS = 4, CHEST_REST_SECONDS = 75;
