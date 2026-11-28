@@ -798,12 +798,14 @@ function renderFoodLogList() {
   const shown = foodLogOpen ? newest : newest.slice(0, 3);   // collapsed: the latest three entries
   const cnt = document.getElementById("tfLogCount");
   if (cnt) cnt.textContent = dayLogs.length + (dayLogs.length === 1 ? " entry" : " entries");
+  const foodEmoji = (n) => { const t = String(n || "").toLowerCase(); const m = [[/egg|omelet|omelette/, "🍳"], [/chicken|turkey|beef|steak|pork|burger|meat|bacon|sausage/, "🍗"], [/fish|salmon|tuna|shrimp/, "🐟"], [/rice|pasta|noodle|bowl|burrito|oat|cereal|toast|bread|bagel|sandwich|wrap/, "🍚"], [/salad|veg|broccoli|spinach|greens/, "🥗"], [/shake|protein|smoothie|milk|yogurt|whey/, "🥤"], [/coffee|latte|tea/, "☕"], [/apple|banana|berry|fruit|orange/, "🍎"], [/pizza/, "🍕"], [/bar|snack|nut|cookie|chocolate/, "🍫"]].find(x => x[0].test(t)); return m ? m[1] : "🍽️"; };
   const rowHtml = (f) => {
     const realIndex = state.foodLogs.indexOf(f);
     const open = foodRowOpen === realIndex;
     return `
       <div class="tf-fl-row${open ? " open" : ""}">
         <div class="tf-fl-main" data-row-toggle="${realIndex}" role="button" tabindex="0">
+          <span class="tf-fl-ic" aria-hidden="true">${foodEmoji(f.name)}</span>
           <div class="tf-fl-name"><div class="n">${f.name}</div>
           <div class="m">${timeLabel(new Date(f.date))}${f.source === "photo" && f.est !== false ? " · est." : ""}${open ? ` · ${f.carbs}c · ${f.fat}f` : ""}</div></div>
           <div class="tf-fl-pro">${f.calories}<small> cal · ${f.protein}g</small></div>

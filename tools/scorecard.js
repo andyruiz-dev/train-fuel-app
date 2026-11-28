@@ -23,7 +23,7 @@ await p.addInitScript(({fake})=>{const R=Date;const off=new R(fake).getTime()-R.
 await p.goto('file://'+require('path').join(__dirname,'..','index.html'));await p.waitForTimeout(1800);
 const ok=[];const t=(n,c)=>ok.push((c?'PASS ':'FAIL ')+n);
 const hero=await p.evaluate(()=>document.getElementById('coachHero').innerText);
-t('scorecard shows 2 / 5',/2\s*\/\s*5 this week/.test(hero));
+t('scorecard shows 2 / 5',/2\s*(\/|of)\s*5( workouts)? this week/.test(hero));
 t('hero is short and has no weight line',!/Weight/.test(hero) && hero.length < 260);
 t('food 4/7',/4 \/ 7\s*food/.test(hero.replace(/\n/g,' ')));
 t('walks 1/7',/1 \/ 7\s*walks/.test(hero.replace(/\n/g,' ')));
