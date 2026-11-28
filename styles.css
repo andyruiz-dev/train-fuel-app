@@ -1145,3 +1145,50 @@ button,a,summary,[role=button],.chip{touch-action:manipulation;}
 *{scrollbar-width:none;}
 *::-webkit-scrollbar{display:none; width:0; height:0;}
 html{overscroll-behavior:none;}
+
+/* Start sits just above the tab bar (sticky already insets by main's bottom padding); banners come after the workout */
+#startSessionBtn{bottom:0 !important;}
+#celebrationBanner,#welcomeBackBanner,#coachTeaser{order:5;}
+
+/* ===== Today as ONE workout card (title, moves, Start inside), like a native workout app ===== */
+html[data-mode="dark"] #tab-today .tf-today-col{background:var(--surface); border-radius:28px; padding:8px 0 18px; margin:6px 0 14px !important; overflow:hidden; border:1px solid var(--border);}
+#tab-today .tf-today-col > *{margin-left:0; margin-right:0;}
+#tab-today #recoveryCautionNote{padding:0 20px;}
+#tab-today .tf-hero2{background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; margin:0 !important; padding:0;}
+#tab-today .tf-hero2-in{padding:14px 20px 6px !important;}
+#tab-today .tf-hero2-title{font-size:26px !important; font-weight:800; letter-spacing:-.2px; margin:0 !important;}
+#tab-today .tf-hero2-stats{display:flex; gap:8px; margin-top:4px !important; align-items:baseline;}
+#tab-today .tf-hero2-stats > div{display:flex; gap:4px; align-items:baseline; margin:0 !important;}
+#tab-today .tf-hero2-stats b{font-size:15px !important; font-weight:600; color:var(--text-muted);}
+#tab-today .tf-hero2-stats span{font-size:15px; color:var(--text-muted);}
+#tab-today .tf-hero2-stats > div + div::before{content:"·"; color:var(--text-muted); margin-right:4px;}
+#tab-today .tf-hero2-bar{display:none !important;}
+#tab-today .tf-hero2 + *{}
+#tab-today .tf-today-col details.exercise-group, #tab-today .tf-ph-main{background:none !important; border:0 !important; border-top:1px solid var(--border) !important; border-radius:0 !important; margin:0 !important; padding-left:20px !important; padding-right:20px !important;}
+#tab-today .tf-ph-main{padding-top:6px !important;}
+#tab-today .tf-moves-head{padding:10px 0;}
+.tf-mv-ic{width:76px !important; height:76px !important; border-radius:20px !important;}
+#tab-today .tf-ph-main .tf-mv-line{gap:16px; padding:6px 0;}
+#tab-today .tf-mv-name{font-size:19px !important; font-weight:700 !important;}
+#tab-today #startSessionBtn{position:static !important; display:flex; align-items:center; justify-content:center; gap:10px; width:calc(100% - 40px) !important; margin:16px 20px 0 !important; height:60px; border-radius:30px !important; background:#16B079 !important; color:#fff !important; font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; box-shadow:none !important;}
+#tab-today #startSessionBtn::before{content:""; width:0; height:0; border-left:14px solid #fff; border-top:9px solid transparent; border-bottom:9px solid transparent;}
+#tab-today #tfQuickRow, #tab-today #tfMore{margin-left:20px !important; margin-right:20px !important;}
+main{padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important;}
+
+/* ===== Same look everywhere: big rounded flat cards, green pill primary buttons, roomy rows ===== */
+html[data-mode="dark"] button.primary, html[data-mode="dark"] #logTodayBtn, html[data-mode="dark"] #tab-food .tf-add.main{background:#16B079 !important; color:#fff !important; border-radius:999px !important; font-weight:700; min-height:52px; border:0 !important;}
+html[data-mode="dark"] .card, html[data-mode="dark"] .tf-tile, html[data-mode="dark"] .tf-dcard, html[data-mode="dark"] .tf-hero-food, html[data-mode="dark"] .tf-week, html[data-mode="dark"] .tf-wk3, html[data-mode="dark"] .tf-panel, html[data-mode="dark"] details.exercise-group.tf-row, html[data-mode="dark"] .tf-foodempty, html[data-mode="dark"] .tf-pending, html[data-mode="dark"] #foodLogList{border-radius:24px !important; background:var(--surface); border:1px solid var(--border) !important;}
+#tab-today > .card{background:none !important; border:0 !important; border-radius:0 !important;}
+html[data-mode="dark"] .tf-dcard{padding:18px 20px; margin-bottom:12px;}
+html[data-mode="dark"] .tf-dcard .t{font-size:20px; font-weight:700;}
+html[data-mode="dark"] .tf-dcard.next{border:1.5px solid #16B079 !important;}
+html[data-mode="dark"] .tf-wktabs button.on, html[data-mode="dark"] .tf-seg button.on{background:#16B079; color:#fff;}
+html[data-mode="dark"] .tf-lcard{border-radius:24px;}
+html[data-mode="dark"] .tf-prog-head h2{font-size:28px; font-weight:800;}
+html[data-mode="dark"] .chip.active{background:#16B079; color:#fff; border-color:#16B079;}
+html[data-mode="dark"] .tf-dcard.next .k, html[data-mode="dark"] .tf-coach1 b{color:#16B079;}
+html[data-mode="dark"] .tf-libpane > .card{background:none !important; border:0 !important;}
+.tf-prog-head{background:none !important; border:0 !important; border-radius:0 !important; padding-left:2px; padding-right:2px;}
+html[data-mode="dark"] #coachMoreDetails, html[data-mode="dark"] #coachMoreDetails > summary, html[data-mode="dark"] #tab-coach .tf-tiles, html[data-mode="dark"] #coachNoteCard{border-radius:24px !important;}
+html[data-mode="dark"] #tab-coach #coachMoreDetails{background:var(--surface) !important; overflow:hidden; border:1px solid var(--border) !important;}
+html[data-mode="dark"] details.tf-more > summary{border-radius:999px;}
