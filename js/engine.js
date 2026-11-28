@@ -921,6 +921,21 @@ function renderCoachTop(rows) {
     const wi = document.getElementById("weightInput");
     if (wi) wi.placeholder = !m ? "Weight" : (m.date === localDateStr() ? `Today ${m.weight}` : `Last ${m.weight}`);
   }
+  try {
+    const wiEl = document.getElementById("weighInDetails");
+    if (wiEl) {
+      let sp = document.getElementById("tfWtSpark");
+      if (!sp) { sp = document.createElement("div"); sp.id = "tfWtSpark"; const sub = document.getElementById("tfLastWeight"); if (sub && sub.parentNode) sub.parentNode.insertBefore(sp, sub.nextSibling); }
+      const pts = (state.measurements || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).slice(-14).map(m => +m.weight).filter(v => v > 0);
+      if (pts.length >= 2) {
+        const lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(0.5, hi - lo);
+        const xy = pts.map((v, i) => [Math.round((i / (pts.length - 1)) * 300), Math.round(66 - ((v - lo) / span) * 52)]);
+        const line = xy.map((q, i) => (i ? "L" : "M") + q[0] + " " + q[1]).join(" ");
+        const d = (pts[pts.length - 1] - pts[0]).toFixed(1);
+        sp.innerHTML = `<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tfSpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D94FF" stop-opacity=".35"/><stop offset="1" stop-color="#4D94FF" stop-opacity="0"/></linearGradient></defs><path d="${line} L300 80 L0 80Z" fill="url(#tfSpG)"/><path d="${line}" fill="none" stroke="#4D94FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="cap">${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)} lb over ${pts.length} weigh-ins</div>`;
+      } else sp.innerHTML = "";
+    }
+  } catch (e) {}
   const wkc = document.getElementById("tfWeekCard");
   if (wkc) wkc.innerHTML = weekStripHtml();
   renderCoachHero();
