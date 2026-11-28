@@ -128,12 +128,12 @@ function renderSessionSummary(summary, opts = {}) {
       <div class="tf-fin-kicker">${opts.partial ? "SESSION STOPPED" : "WORKOUT COMPLETE"}</div>
       <div class="tf-fin-big">${opts.partial ? "Logged" : "Done"}</div>
       <div class="tf-fin-day">${dayName}${streak > 1 ? ` · ${streak} day streak` : ""}</div>
+      <div class="tf-fin-goal"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#4D94FF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.round(163 * Math.min(1, thisWeek / 5))} 163" transform="rotate(-90 32 32)"/></svg><div class="t"><b>${thisWeek}/5</b><span>${thisWeek >= 5 ? "Week goal hit. Nice." : (5 - thisWeek) + " more workout" + (5 - thisWeek === 1 ? "" : "s") + " to hit your week."}</span></div></div>
       <div class="tf-wk tf-fin-wk">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div>
       <div class="tf-fin-tiles">
-        ${tile(duration || "·", "total time")}
+        ${tile(duration || "·", "time")}
         ${tile(summary.exercisesDone, summary.exercisesDone === 1 ? "move" : "moves")}
         ${tile(summary.totalSets, summary.totalSets === 1 ? "set" : "sets")}
-        ${tile(thisWeek, thisWeek === 1 ? "day this week" : "days this week")}
       </div>
       ${rows ? `<div class="tf-fin-rows">${rows}</div>` : ""}
       <div class="tf-fin-note">${note}</div>
@@ -334,11 +334,18 @@ async function finishSessionPartial() {
 
 function sx(state) { const p = document.getElementById("sessionPanel"); if (p) p.dataset.sx = state; }
 // Top strip of every guided-session screen: where you are, how long you've been going, and a progress bar.
+function sxSegBar() {
+  const total = session && session.queue ? session.queue.length : 0;
+  if (!total) return '<div class="sx-bar"><i style="width:0%"></i></div>';
+  let h = "";
+  for (let i = 0; i < total; i++) h += `<i class="${i < session.pos ? "on" : i === session.pos ? "cur" : ""}"></i>`;
+  return `<div class="sx-segs" aria-hidden="true">${h}</div>`;
+}
 function sxTop(label) {
   const total = session && session.queue ? session.queue.length : 0;
   const pct = total ? Math.min(100, Math.round((session.pos / total) * 100)) : 0;
   const secs = session && session.startedAt ? Math.max(0, Math.floor((Date.now() - session.startedAt) / 1000)) : 0;
-  return `<div class="sx-top"><span>${label}</span><span>${formatTime(secs)}</span></div><div class="sx-bar"><i style="width:${pct}%"></i></div>`;
+  return `<div class="sx-top"><span>${label}</span><span>${formatTime(secs)}</span></div>${sxSegBar()}`;
 }
 // Keep the elapsed-time readout in the top strip live while a timer screen is open.
 function sxTick() {
@@ -513,7 +520,7 @@ function renderPausedScreen() {
   const restNote = session.pausedWasResting && session.pausedRestMs > 0 ? " Your rest picks up with " + formatTime(Math.ceil(session.pausedRestMs / 1000)) + " left." : "";
   panel.innerHTML = `
     <div class="card">
-      <div class="sx-top"><span>Paused</span><span>${formatTime(secs)}</span></div><div class="sx-bar"><i style="width:${pct}%"></i></div>
+      <div class="sx-top"><span>Paused</span><span>${formatTime(secs)}</span></div>${sxSegBar()}
       <h2>Workout paused</h2>
       <div class="meta">${done} of ${total} sets done. The clock is stopped.</div>
       <div class="meta mt8">Next up: ${next}.${restNote}</div>
