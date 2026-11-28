@@ -929,7 +929,19 @@ function renderProgramView() {
         if (st === "pre" && wk === cur && pw && pi >= 0) exs += `<button type="button" class="secondary" data-fpreview="${pi}">Show likely moves</button>`;
       }
     }
-    return `<div class="tf-dcard ${st}" data-dcard><div class="r"><div><div class="k">${label}</div><div class="t">${esc(dayTitle(d.day))}</div></div>${icon}</div><div class="ex hidden">${exs}</div></div>`;
+    let thDir = null;
+    try {
+      const names = [];
+      const realN = st === "next" && pw && pw.workout && !pw.completed ? (pw.workout.exercises || []) : [];
+      realN.forEach(x => names.push(x.name));
+      const piN = (phase.days || []).indexOf(d), pkN = phaseKeyFor(program, phase), futN = tfFuture.sig === tfFutureSig(program, pkN, pw) ? tfFuture.days[piN] : null;
+      if (futN && futN.exercises) futN.exercises.forEach(x => names.push(x.name));
+      const nm = names.find(n => /ring/i.test(n) && exImgDir(n)) || names.find(n => exImgDir(n));
+      thDir = nm ? exImgDir(nm) : null;
+      if (!thDir) { const t = String(d.day || "").toLowerCase(); thDir = /push|chest/.test(t) ? "Ring_Dips" : /pull|back/.test(t) ? "Inverted_Row" : /leg/.test(t) ? "Kettlebell_Pistol_Squat" : "Plank"; }
+    } catch (e) {}
+    const th = thDir ? `<span class="th"><img src="img/ex/${thDir}/0.jpg" alt="" loading="lazy" decoding="async"></span>` : "";
+    return `<div class="tf-dcard ${st}${st === "next" && thDir ? " tf-dphoto" : ""}" data-dcard${st === "next" && thDir ? ` style="--hero:url(img/ex/${thDir}/0.jpg)"` : ""}><div class="r">${th}<div class="tx"><div class="k">${label}</div><div class="t">${esc(dayTitle(d.day))}</div></div>${icon}</div><div class="ex hidden">${exs}</div></div>`;
   }).join("");
 
   const pills = `<span class="on">${esc(String(program.source || "program"))}</span><span>${maxWeek} weeks</span>${program.structure.session?.days ? `<span>${program.structure.session.days} days/wk</span>` : `<span>${perWeek} days/wk</span>`}`;
