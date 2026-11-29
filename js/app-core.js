@@ -13,7 +13,13 @@
 // whether a given device is actually running a fix or just looks like it
 // might be — instead of guessing from symptoms or trusting a claim that a
 // push "should" have propagated by now.
-const APP_BUILD = "2026-11-29 Back, Home, endless swipe";
+// Sanity check for typed numbers. Returns true if ok; otherwise alerts and returns false.
+function tfSane(label, v, min, max, unit) {
+  if (v === null || v === undefined || isNaN(v)) return true;
+  if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
+  return true;
+}
+const APP_BUILD = "2026-11-29 Fast Done, swipe-down, demo player";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {

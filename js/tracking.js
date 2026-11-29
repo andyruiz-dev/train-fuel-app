@@ -90,6 +90,7 @@ document.getElementById("saveCardioBtn").addEventListener("click", async () => {
   const duration = parseInt(document.getElementById("cardioDuration").value, 10) || null;
   const weight = cardioType === "ruck" ? (parseInt(document.getElementById("cardioWeight").value, 10) || null) : null;
   if (!distance && !duration) { alert("Enter at least a distance or duration."); return; }
+  if (!tfSane("Distance", distance, 0, 60, "mi") || !tfSane("Duration", duration, 0, 720, "min") || !tfSane("Ruck weight", weight, 0, 120, "lb")) return;
   state.cardioLogs.push({ date: new Date().toISOString(), type: cardioType, distance, duration, weight });
   await persistNow();
   document.getElementById("cardioForm").classList.add("hidden");
@@ -1411,6 +1412,8 @@ document.getElementById("saveScanBtn").addEventListener("click", async () => {
 document.getElementById("saveManualBtn").addEventListener("click", async () => {
   const name = document.getElementById("manualName").value.trim();
   if (!name) { alert("Enter a food name."); return; }
+  if (!tfSane("Calories", parseInt(document.getElementById("manualCalories").value, 10), 0, 5000, "kcal")) return;
+  for (const [id, l] of [["manualProtein","Protein"],["manualCarbs","Carbs"],["manualFat","Fat"]]) if (!tfSane(l, parseInt(document.getElementById(id).value, 10), 0, 500, "g")) return;
   await addFoodEntry({
     name,
     calories: parseInt(document.getElementById("manualCalories").value, 10) || 0,
@@ -1450,6 +1453,9 @@ document.getElementById("saveHeightBtn").addEventListener("click", async () => {
 
 // -- macro targets (Settings) --
 document.getElementById("saveTargetsBtn").addEventListener("click", async () => {
+  if (!tfSane("Calories", parseInt(document.getElementById("targetCalories").value, 10), 0, 8000, "kcal")) return;
+  for (const [id, l] of [["targetProtein","Protein"],["targetCarbs","Carbs"],["targetFat","Fat"]]) if (!tfSane(l, parseInt(document.getElementById(id).value, 10), 0, 800, "g")) return;
+  if (!tfSane("Workouts per week", parseInt(document.getElementById("weeklyGoalInput").value, 10), 0, 7)) return;
   state.settings.macroTargets = {
     calories: parseInt(document.getElementById("targetCalories").value, 10) || 0,
     protein: parseInt(document.getElementById("targetProtein").value, 10) || 0,

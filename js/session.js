@@ -755,6 +755,7 @@ function renderSessionInner() {
       input.style.borderColor = "var(--danger)";
       return;
     }
+    if (!tfSane("Reps", val, 0, 300)) { input.style.borderColor = "var(--danger)"; return; }
     recordSetAndAdvance(step, val);
   });
 

@@ -983,3 +983,48 @@ if ("serviceWorker" in navigator) {
   vv.addEventListener("resize", sync);
   document.addEventListener("focusin", () => { if (open) keepInView(); });
 })();
+
+// ---- In-app demo player + iOS-style swipe-down to close ----
+// DEMO_IDS maps move name -> YouTube video id (exact video, no search page, so no ads-first landing).
+// Moves without an id fall back to the YouTube search link.
+const DEMO_IDS = window.DEMO_IDS || {};
+function openDemoPlayer(name) {
+  const id = DEMO_IDS[name];
+  if (!id) return false;
+  let el = document.getElementById("tfDemo");
+  if (!el) {
+    el = document.createElement("div"); el.id = "tfDemo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-dclose]")) closeDemoPlayer(); });
+  }
+  el.innerHTML = `<div class="sheet"><div class="grab"></div><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><button type="button" class="close" data-dclose>Back to Train &amp; Fuel</button></div>`;
+  requestAnimationFrame(() => el.classList.add("open"));
+  return true;
+}
+function closeDemoPlayer() {
+  const el = document.getElementById("tfDemo"); if (!el) return;
+  el.classList.remove("open"); setTimeout(() => { if (!el.classList.contains("open")) el.innerHTML = ""; }, 250);
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("#tfExSheet a.demo"); if (!a) return;
+  const name = (document.querySelector("#tfExSheet h3") || {}).textContent || "";
+  if (openDemoPlayer(name)) e.preventDefault();
+}, true);
+(function swipeDownClose() {
+  let sheet = null, root = null, y0 = 0, dy = 0, closeFn = null;
+  document.addEventListener("touchstart", (e) => {
+    const s = e.target.closest("#tfExSheet .sheet, #tfDemo .sheet, #tfPSheet .tf-ppanel"); if (!s) return;
+    if (s.scrollTop > 0 && !e.target.closest(".grab")) return;
+    sheet = s; root = s.parentElement; y0 = e.touches[0].clientY; dy = 0;
+    closeFn = root.id === "tfDemo" ? closeDemoPlayer : root.id === "tfPSheet" ? closeProgressSheet : closeExerciseSheet;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!sheet) return; dy = e.touches[0].clientY - y0;
+    if (dy < 0) { dy = 0; } sheet.style.transition = "none"; sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (!sheet) return; const s = sheet; sheet = null;
+    s.style.transition = ""; s.style.transform = "";
+    if (dy > 90) closeFn();
+  }, { passive: true });
+})();
