@@ -731,7 +731,7 @@
   #tab-food .fh-half{ align-items:center; gap:10px; text-align:left; justify-content:flex-start}
   #tab-food .fh-t{align-items:flex-start;}
   #tab-food .fh-ring{width:54px; height:54px;}
-  #tab-food .fh-ring text:nth-of-type(2){display:none;}
+  #tab-food .fh-ring text:nth-of-type(2){display:block; font-size:9px !important; letter-spacing:.1em; opacity:.7}
   #tab-food .fh-v i{font-size:12px; margin-left:3px;}
   #tab-food .fh-k{ color:var(--text-muted)}
   #tab-food .fh-week{display:flex; align-items:center; gap:10px; margin-top:12px}
