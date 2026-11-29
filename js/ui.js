@@ -160,6 +160,42 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", sche
 window.addEventListener("resize", () => { try { fitDayWord(); scheduleFit(); } catch (e) {} });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { fitDayWord(); } catch (e) {} });
 
+// ---- Back and Home: always a way out when you are in a menu ----
+function tfDeepLevel(id) {
+  const sheet = document.getElementById("tfPSheet");
+  if (sheet && !sheet.classList.contains("hidden")) return "psheet";
+  const ex = document.getElementById("tfExSheet");
+  if (ex && ex.classList.contains("open")) return "exsheet";
+  if (id === "settings") return "settings";
+  if (id === "programs") { const on = document.querySelector("#tfPlanSeg button.on"); if (on && on.dataset.seg === "library") return "library"; }
+  return "";
+}
+function syncNavButtons(id) {
+  const back = document.getElementById("tfBackBtn"), home = document.getElementById("tfHomeBtn");
+  if (!back || !home) return;
+  back.hidden = !tfDeepLevel(id);
+  home.hidden = id === "today" && !tfDeepLevel(id);
+}
+function tfGoBack() {
+  const id = (document.querySelector(".tab-panel:not(.hidden)") || {}).id || "";
+  const lvl = tfDeepLevel(id.replace("tab-", ""));
+  if (lvl === "psheet") { if (typeof closeProgressSheet === "function") closeProgressSheet(); }
+  else if (lvl === "exsheet") { if (typeof closeExerciseSheet === "function") closeExerciseSheet(); else document.getElementById("tfExSheet").classList.remove("open"); }
+  else if (lvl === "settings") { const gear = document.getElementById("profileBtn"); if (gear) gear.click(); }
+  else if (lvl === "library") { const b = document.querySelector('#tfPlanSeg button[data-seg="plan"]'); if (b) b.click(); }
+  setTimeout(() => { try { syncHeaderTitle(); } catch (e) {} }, 30);
+}
+function tfGoHome() {
+  try { const p = document.getElementById("tfPSheet"); if (p && !p.classList.contains("hidden") && typeof closeProgressSheet === "function") closeProgressSheet(); } catch (e) {}
+  try { const x = document.getElementById("tfExSheet"); if (x) x.classList.remove("open"); } catch (e) {}
+  const t = document.querySelector('nav.tabs .tab-btn[data-tab="today"]'); if (t) t.click();
+  setTimeout(() => { try { syncHeaderTitle(); scrollMainTop(); } catch (e) {} }, 30);
+}
+document.getElementById("tfBackBtn").addEventListener("click", tfGoBack);
+document.getElementById("tfHomeBtn").addEventListener("click", tfGoHome);
+document.getElementById("tfPlanSeg").addEventListener("click", () => setTimeout(() => { try { syncHeaderTitle(); } catch (e) {} }, 30));
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ptile], #tfPSheet, #tfExSheet, [data-exinfo], [data-pexinfo]")) setTimeout(() => { try { syncHeaderTitle(); } catch (e2) {} }, 60); });
+
 function scrollMainTop() { const m = document.querySelector("main"); if (m) m.scrollTop = 0; window.scrollTo(0, 0); }
 
 // ---- header title follows the visible screen ----
@@ -172,6 +208,7 @@ function syncHeaderTitle() {
   try { fitDayWord(); } catch (e) {}
   const d = document.getElementById("hDate");
   const wr = document.getElementById("wkRibbon"); if (wr) { wr.hidden = id === "settings" || id === "programs"; try { renderWeekRibbon(); } catch (e) {} }
+  try { syncNavButtons(id); } catch (e) {}
   if (d) d.textContent = id === "settings" ? "" : new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 }
 document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { syncHeaderTitle(); scrollMainTop(); try { fitDayWord(); } catch (e) {} }));
@@ -831,7 +868,7 @@ document.addEventListener("visibilitychange", syncWakeLock);
     const cur = document.querySelector("nav.tabs .tab-btn.active");
     const i = cur ? ORDER.indexOf(cur.dataset.tab) : -1;
     if (i < 0) return;
-    const next = ORDER[i + (dx < 0 ? 1 : -1)];
+    const next = ORDER[(i + (dx < 0 ? 1 : -1) + ORDER.length) % ORDER.length];
     if (!next) return;
     const btn = document.querySelector(`nav.tabs .tab-btn[data-tab="${next}"]`);
     if (btn) { btn.click(); scrollMainTop(); buzz(10); }

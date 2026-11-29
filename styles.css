@@ -1436,3 +1436,12 @@ main > .tab-panel:not(.hidden)::after{content:""; display:block; height:24px; fl
 #tab-today #minimumDayBtn{color:#fff !important; font-size:16px !important; font-weight:600; letter-spacing:0; text-transform:none; opacity:1;}
 #tab-coach #weightInput::placeholder{font-size:40px; font-weight:800; color:rgba(255,255,255,.8); opacity:1;}
 #tab-coach #weightInput{height:60px !important; line-height:60px !important;}
+
+/* Back and Home buttons in the header */
+#tfBackBtn, #tfHomeBtn{width:44px; height:44px; border:0; border-radius:22px; background:none; color:var(--text); display:grid; place-items:center; padding:0; cursor:pointer;}
+#tfBackBtn[hidden], #tfHomeBtn[hidden]{display:none !important;}
+#tfBackBtn svg, #tfHomeBtn svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+#tfBackBtn{margin-left:-10px; margin-right:2px;}
+header .hl{display:flex; align-items:center;}
+#tfBackBtn:active, #tfHomeBtn:active{background:rgba(255,255,255,.1);}
+/* sheets sit above the header, so give them a visible Back at the top too */
