@@ -1458,3 +1458,7 @@ header .hl{display:flex; align-items:center;}
 .tf-skilltimer{padding:14px 12px; border:1px solid var(--accent); border-radius:14px; background:rgba(77,148,255,.08); line-height:1.5}
 .tf-skilltimer span{color:var(--accent-soft,#9EC2FF)}
 #tfDemo .demo-ext{display:block; text-align:center; padding:12px 0 4px; color:var(--accent); font-size:13px;}
+.tf-noprog{padding:22px 18px; text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:20px; margin:8px 0}
+.tf-noprog h3{margin:0 0 6px; font-size:20px}
+.tf-noprog p{margin:0 0 16px; color:var(--text-muted); font-size:14px}
+#tab-today .tf-today-col.tf-off #startSessionBtn, #tab-today .tf-today-col.tf-off #minimumDayBtn{display:none !important}

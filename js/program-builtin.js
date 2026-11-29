@@ -1076,9 +1076,10 @@ function renderTodayWorkoutInner(workout) {
   const cautionEl = document.getElementById("recoveryCautionNote");
   if (!workout) {
     cautionEl.innerHTML = "";
-    box.innerHTML = '<div class="empty">Pick an active program first.</div>';
+    box.innerHTML = '<div class="tf-noprog"><h3>Pick a program to start</h3><p>Your daily workout shows up here once you choose one.</p><button type="button" class="primary w100" data-goto-plan>Choose a program</button></div>';
     sessionBtn.disabled = true;
     minDayBtn.disabled = true;
+    const colE = document.querySelector(".tf-today-col"); if (colE) colE.classList.add("tf-off");
     return;
   }
   sessionBtn.disabled = false;

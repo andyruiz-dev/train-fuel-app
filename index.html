@@ -38,9 +38,9 @@
 
       <details class="mt10" id="todayWorkoutDetails" open>
         <summary style="cursor:pointer; font-family:var(--font-display); font-size:16px; font-weight:600; letter-spacing:0.2px; list-style:none;">Today's workout</summary>
-        <div class="tf-today-col mt10">
+        <div class="tf-today-col tf-off mt10">
           <div id="recoveryCautionNote"></div>
-          <div id="todayWorkout" class="empty">Pick an active program first.</div>
+          <div id="todayWorkout"><div class="tf-noprog"><h3>Pick a program to start</h3><p>Your daily workout shows up here once you choose one.</p><button type="button" class="primary w100" data-goto-plan>Choose a program</button></div></div>
           <button class="primary mt10 w100" id="startSessionBtn" disabled>Start workout</button>
           <button class="secondary mt8 w100" id="minimumDayBtn" disabled>Minimum day</button>
           <div id="tfQuickRow">
