@@ -1457,3 +1457,4 @@ header .hl{display:flex; align-items:center;}
 #tfPSheet .tf-pgrab{touch-action:none; padding:10px 0 12px;}
 .tf-skilltimer{padding:14px 12px; border:1px solid var(--accent); border-radius:14px; background:rgba(77,148,255,.08); line-height:1.5}
 .tf-skilltimer span{color:var(--accent-soft,#9EC2FF)}
+#tfDemo .demo-ext{display:block; text-align:center; padding:12px 0 4px; color:var(--accent); font-size:13px;}

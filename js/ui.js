@@ -999,11 +999,25 @@ if ("serviceWorker" in navigator) {
 })();
 
 // ---- In-app demo player + iOS-style swipe-down to close ----
-// DEMO_IDS maps move name -> YouTube video id (exact video, no search page, so no ads-first landing).
-// Moves without an id fall back to the YouTube search link.
-const DEMO_IDS = window.DEMO_IDS || {};
+// Exact YouTube video per move (found by video-only search; titles checked against the move).
+const DEMO_IDS = {
+  "ring row": "p2hMpnef698", "ring row (feet forward)": "p2hMpnef698", "ring row (feet elevated)": "p2hMpnef698",
+  "ring push-up": "dSRY2IHqOsI", "ring push-up (feet forward)": "dSRY2IHqOsI",
+  "ring dip": "vsw9_y0DEtk", "supported ring dip": "sY5avVhSKM8", "weighted ring dip": "sY5avVhSKM8", "ring negative dip": "vsw9_y0DEtk",
+  "ring pull-up": "WfeIvkcDtBk", "ring pull-up (feet supported)": "WfeIvkcDtBk",
+  "ring support hold": "6IWGetY9qLw", "ring l-sit": "NUWs9n-U3SM", "ring l-sit (tucked)": "NeJDHqCt-Iw",
+  "push-up": "zF0jbubK_jU", "pike push-up": "XckEEwa1BPI",
+  "hollow body hold": "01iEknlpnVY", "hollow hold (tucked)": "01iEknlpnVY", "dead bug": "ZSYRZKYOf28", "plank": "HaH4JvdBCfE", "side plank": "KCOOVUh0enU",
+  "hanging knee raise": "dDd2gMmbWJU", "hanging leg raise": "ByPKcOzBH1g",
+  "chin-up": "mRy9m2Q9_1I", "scapular pull-up": "Bv6N_ddOFSA", "dead hang": "OT-wTpxP9uo", "muscle-up": "kBYUaWb9h-E",
+  "bodyweight squat": "ZLJBfYF_oO0", "reverse lunge": "-HjB2x75haE", "bulgarian split squat": "_BfI_7IESm4", "pistol squat": "nGKFTLLRdGU",
+  "glute bridge": "KI6fjDqGZh4", "single-leg glute bridge": "mB8apVKUWr8", "single-leg rdl": "5e9Bt1wKBHY",
+  "frog stand (crow pose)": "99tU2BLRVgo", "tuck front lever": "EkdHh8DYlQ0", "wall handstand hold": "sdnSvETgPbU",
+  "goblet squat": "3O77G_yiFUw", "kettlebell goblet squat": "bOSuODsyd6g", "kettlebell swing": "l4pTZYs2h-w", "one-hand kettlebell swing": "l4pTZYs2h-w",
+  "kettlebell floor press": "eZYyC4IyJgc", "kettlebell halo": "z8f3M4xImto", "kettlebell single-leg romanian deadlift": "iRg5hGqs45s",
+};
 function openDemoPlayer(name) {
-  const id = DEMO_IDS[name];
+  const id = DEMO_IDS[String(name).trim().toLowerCase()];
   if (!id) return false;
   let el = document.getElementById("tfDemo");
   if (!el) {
@@ -1011,7 +1025,8 @@ function openDemoPlayer(name) {
     document.body.appendChild(el);
     el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-dclose]")) closeDemoPlayer(); });
   }
-  el.innerHTML = `<div class="sheet"><div class="grab"></div><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><button type="button" class="close" data-dclose>Back to Train &amp; Fuel</button></div>`;
+  const ext = "https://www.youtube.com/watch?v=" + encodeURIComponent(id);
+  el.innerHTML = `<div class="sheet"><div class="grab"></div><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="demo-ext" href="${ext}" target="_blank" rel="noopener">Not playing? Open on YouTube ↗</a><button type="button" class="close" data-dclose>Back to Train &amp; Fuel</button></div>`;
   requestAnimationFrame(() => el.classList.add("open"));
   return true;
 }
@@ -1020,9 +1035,8 @@ function closeDemoPlayer() {
   el.classList.remove("open"); setTimeout(() => { if (!el.classList.contains("open")) el.innerHTML = ""; }, 250);
 }
 document.addEventListener("click", (e) => {
-  const a = e.target.closest("#tfExSheet a.demo"); if (!a) return;
-  const name = (document.querySelector("#tfExSheet h3") || {}).textContent || "";
-  if (openDemoPlayer(name)) e.preventDefault();
+  const a = e.target.closest("a[data-demo]"); if (!a) return;
+  if (openDemoPlayer(a.getAttribute("data-demo"))) e.preventDefault();
 }, true);
 (function swipeDownClose() {
   let sheet = null, root = null, y0 = 0, dy = 0, closeFn = null;
