@@ -1056,3 +1056,9 @@ document.addEventListener("click", (e) => {
     if (dy > 90) closeFn();
   }, { passive: true });
 })();
+
+// Empty Today: "Choose a program" jumps to Plan.
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-goto-plan]")) return;
+  const t = document.querySelector('nav.tabs .tab-btn[data-tab="programs"]'); if (t) t.click();
+});
