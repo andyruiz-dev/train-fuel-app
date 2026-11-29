@@ -563,7 +563,7 @@ function upsertFlag(type, message, key) {
 // nothing left to review, so it shouldn't linger waiting for an ack it'll
 // never need.
 function clearFlagType(type) {
-  const before = state.flags.length;
+  const before = (state.flags || []).length;
   state.flags = (state.flags || []).filter(f => f.type !== type);
   return state.flags.length !== before;
 }
