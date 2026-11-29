@@ -875,16 +875,30 @@ document.addEventListener("visibilitychange", syncWakeLock);
   }, { passive: true });
 })();
 
+// Start fast: draw straight from the copy saved on this phone, then fetch from the cloud in the
+// background (all three requests at once) and redraw only if something actually changed.
 async function init() {
-  await loadState();
+  let fast = false, sig0 = "";
+  try {
+    const ep = localStorage.getItem("tf_ex_cache"), pp = localStorage.getItem("tf_prog_cache");
+    if (localStorage.getItem(LS_KEY) && ep && pp) {
+      await loadState(true);
+      exercises = JSON.parse(ep); programs = JSON.parse(pp);
+      try { applyMode(state.settings?.mode || localStorage.getItem("tf_mode") || "dark"); } catch (e) {}
+      document.getElementById("foodLogDate").value = localDateStr();
+      refreshViews();
+      sig0 = tfSig(); fast = true;
+    }
+  } catch (e) { fast = false; }
+  await Promise.all([loadState(), loadExercises(), loadPrograms()]);
   try { applyMode(state.settings?.mode || localStorage.getItem("tf_mode") || "dark"); } catch (e) {}
-  await loadExercises();
-  await loadPrograms();
   await migrateKbProgramArms();
+  try { localStorage.setItem("tf_ex_cache", JSON.stringify(exercises)); localStorage.setItem("tf_prog_cache", JSON.stringify(programs)); } catch (e) {}
   document.getElementById("foodLogDate").value = localDateStr();
-  refreshViews();
+  if (!fast || tfSig() !== sig0) refreshViews();
   checkScanInterrupted();
 }
+function tfSig() { try { return (state._savedAt || 0) + "|" + JSON.stringify(programs).length + "|" + (exercises || []).length + "|" + JSON.stringify(state.logs || []).length; } catch (e) { return String(Math.random()); } }
 // Re-draws everything that shows saved data. Used on first load and after another device's changes are merged in.
 function refreshViews() {
   try { renderWeekRibbon(); } catch (e) {}
