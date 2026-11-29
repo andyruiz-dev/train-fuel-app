@@ -915,11 +915,11 @@ function renderCoachTop(rows) {
   const last = document.getElementById("tfLastWeight");
   if (last) {
     const m = (state.measurements || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).pop();
-    if (!m) last.textContent = "Last: none yet";
+    if (!m) last.textContent = "Type today's weight to start your trend";
     else if (m.date === localDateStr()) last.textContent = `Logged today: ${m.weight} lb`;
-    else last.textContent = `Last: ${m.weight} · ${new Date(m.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+    else last.textContent = `Last weigh-in ${new Date(m.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Type today's weight.`;
     const wi = document.getElementById("weightInput");
-    if (wi) wi.placeholder = !m ? "Weight" : (m.date === localDateStr() ? `Today ${m.weight}` : `Last ${m.weight}`);
+    if (wi) wi.placeholder = !m ? "—" : String(m.weight);
   }
   try {
     const wiEl = document.getElementById("weighInDetails");
