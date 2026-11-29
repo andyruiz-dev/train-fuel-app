@@ -491,6 +491,7 @@ document.getElementById("weightHistoryList").addEventListener("click", async (e)
     const weightVal = parseFloat(getVal("weight"));
     const neckVal = parseFloat(getVal("neck"));
     const waistVal = parseFloat(getVal("waist"));
+    if (!tfSane("Weight", weightVal, 60, 600, "lb") || !tfSane("Neck", neckVal, 8, 30, "in") || !tfSane("Waist", waistVal, 18, 80, "in")) return;
     const entry = { ...state.measurements[idx] };
     if (!isNaN(weightVal)) entry.weight = weightVal;
     if (!isNaN(neckVal)) entry.neck = neckVal; else delete entry.neck;
@@ -654,6 +655,7 @@ document.getElementById("logWeightBtn").addEventListener("click", async () => {
 
   const neckVal = parseFloat(document.getElementById("neckInput").value);
   const waistVal = parseFloat(document.getElementById("waistInput").value);
+  if (!tfSane("Neck", neckVal, 8, 30, "in") || !tfSane("Waist", waistVal, 18, 80, "in")) return;
   const entry = { date, weight };
   if (!isNaN(neckVal)) entry.neck = neckVal;
   if (!isNaN(waistVal)) entry.waist = waistVal;

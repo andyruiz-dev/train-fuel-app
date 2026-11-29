@@ -891,6 +891,8 @@ document.getElementById("foodLogList").addEventListener("click", async (e) => {
     const panel = document.querySelector(`[data-edit-panel="${saveIdx}"]`);
     const idx = parseInt(saveIdx, 10);
     const getVal = (field) => panel.querySelector(`[data-field="${field}"]`).value;
+    if (!tfSane("Calories", parseInt(getVal("calories"), 10), 0, 5000, "kcal")) return;
+    for (const [f, l] of [["protein","Protein"],["carbs","Carbs"],["fat","Fat"]]) if (!tfSane(l, parseInt(getVal(f), 10), 0, 500, "g")) return;
     let newDate = state.foodLogs[idx].date;
     const timeVal = getVal("time");
     if (/^\d{2}:\d{2}$/.test(timeVal)) {
@@ -1387,6 +1389,8 @@ document.getElementById("saveScanBtn").addEventListener("click", async () => {
   if (!name) { alert("Enter a food name."); return; }
   // If you changed the servings, say so in the name so the log reads honestly later.
   const sv = parseFloat(document.getElementById("scanServings").value);
+  if (!tfSane("Servings", sv, 0, 50)) return;
+  if (!tfSane("Calories", parseInt(document.getElementById("scanCalories").value, 10), 0, 5000, "kcal")) return;
   if (sv && sv !== 1 && !/×\s*[\d.]+\)?\s*$/.test(name)) name += ` (×${sv})`;
   await addFoodEntry({
     name,
@@ -1443,6 +1447,7 @@ document.getElementById("saveHeightBtn").addEventListener("click", async () => {
   // only height is required to save at all. Each goal field is independently
   // optional — clearing one shouldn't require re-entering the other.
   if (isNaN(val) || val <= 0) { alert("Enter a height in inches first."); return; }
+  if (!tfSane("Height", val, 40, 90, "in") || !tfSane("Goal weight", goalWeightVal, 60, 600, "lb") || !tfSane("Goal body fat", goalBodyFatVal, 3, 60, "%")) return;
   state.settings.heightInches = val;
   state.settings.goalWeight = (!isNaN(goalWeightVal) && goalWeightVal > 0) ? goalWeightVal : null;
   state.settings.goalBodyFatPct = (!isNaN(goalBodyFatVal) && goalBodyFatVal > 0) ? goalBodyFatVal : null;

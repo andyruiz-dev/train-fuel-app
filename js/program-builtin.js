@@ -1392,7 +1392,7 @@ document.getElementById("todayWorkout").addEventListener("click", todayClickHand
 document.getElementById("completeWorkoutBtn").addEventListener("click", completeWorkout);
 
 function howToHtml(uid, name, cue) {
-  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(name + " exercise proper form tutorial")}`;
+  const ytUrl = buildYoutubeUrl(name);
   return `
     <div style="display:flex; gap:16px; align-items:center; margin-top:6px;">
       <button class="danger-link" style="color:var(--text-muted); font-size:13px;" data-howto-open="${uid}">How to ▾</button>
@@ -1406,7 +1406,8 @@ function howToHtml(uid, name, cue) {
 
 
 function buildYoutubeUrl(name) {
-  return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + " exercise proper form tutorial")}`;
+  // sp=EgIYAQ%3D%3D filters to videos under 4 minutes: quick form demos, not long workouts or compilations.
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + " exercise how to form")}&sp=EgIYAQ%253D%253D`;
 }
 
 // The exercise currently sitting at a skill's rung — may be more than one
@@ -1471,8 +1472,11 @@ function renderSkillTimerDisplay(skill) {
   const btn = document.querySelector(`[data-skill-start="${skill}"]`);
   if (!el || !btn) return;
   const t = skillTimerState[skill];
-  if (!t) { el.classList.add("hidden"); el.innerHTML = ""; btn.textContent = "Start"; btn.disabled = false; return; }
+  if (!t) { el.classList.add("hidden"); el.innerHTML = ""; btn.textContent = "Start"; btn.disabled = false; btn.style.display = ""; return; }
   el.classList.remove("hidden");
+  // While a set is running the timer panel replaces the Start button, so it is obvious it started.
+  btn.style.display = t.phase === "done" ? "" : "none";
+  el.classList.add("tf-skilltimer");
   if (t.phase === "hold") {
     btn.disabled = true;
     el.innerHTML = `Set ${t.setNum} of ${t.sets} — hold<br><span style="font-size:20px;">${t.secondsLeft}s</span>`;
@@ -1481,7 +1485,7 @@ function renderSkillTimerDisplay(skill) {
     el.innerHTML = `Rest<br><span style="font-size:20px;">${t.secondsLeft}s</span>`;
   } else if (t.phase === "reps") {
     btn.disabled = true;
-    el.innerHTML = `Set ${t.setNum} of ${t.sets} — do your ${t.unit || "reps"}, then:<br><button class="chip" data-skill-set-done="${skill}" style="margin-top:6px;">Set done</button>`;
+    el.innerHTML = `Set ${t.setNum} of ${t.sets} — do your ${t.unit || "reps"}, then:<br><button class="primary w100" data-skill-set-done="${skill}" style="margin-top:10px;">Set done</button>`;
   } else if (t.phase === "done") {
     btn.disabled = false;
     btn.textContent = "Start again";
