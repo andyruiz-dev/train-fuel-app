@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "2026-11-29 Short-video demo search";
+const APP_BUILD = "2026-11-29 Fast start";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -168,14 +168,14 @@ async function apiFetch(path, opts) {
 }
 
 // ---- state load/save ----
-async function loadState() {
+async function loadState(skipRemote) {
   const cached = localStorage.getItem(LS_KEY);
   if (cached) state = JSON.parse(cached);
   let needPush = false;
 
   if (!WORKER_URL) { setSync(false, "no worker configured — offline only"); return; }
 
-  try {
+  if (!skipRemote) try {
     const remote = await apiFetch("/api/state", { method: "GET" });
     if (remote && Object.keys(remote).length) {
       const base = getBase();
