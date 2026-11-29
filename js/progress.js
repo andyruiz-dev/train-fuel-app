@@ -271,7 +271,7 @@ function renderProgressTop() {
     + tile("calories", "Calories", `${Math.abs(wb.left).toLocaleString()}<small>${wb.left >= 0 ? "left" : "over"}</small>`, `of ${wb.budget.toLocaleString()} this week`, wb.left < 0 ? "var(--danger)" : "", calBars)
     + tile("protein", "Protein", `${hit}<small>/ 7 days hit</small>`, pTarget ? `goal ${pTarget} g` : "set a goal in Settings", "", protDots, "align-items:center; justify-content:space-between;")
     + tile("milestones", "Milestones", msBig, msSub, "", `<span style="flex:1; height:8px; border-radius:5px; background:var(--surface-3); display:block;"><span style="display:block; width:${Math.round(msFrac * 100)}%; height:8px; border-radius:5px; background:var(--accent);"></span></span>`, "align-items:center;")
-    + tile("walks", "Walks &amp; rucks", `${mi(wkMiles)}<small>mi this week</small>`, `${wkCardio.length} ${wkCardio.length === 1 ? "walk" : "walks"}${wkMin ? " · " + Math.floor(wkMin / 60) + "h " + (wkMin % 60) + "m" : ""}`, "", walkBars)
+    + tile("walks", "Walks", `${mi(wkMiles)}<small>mi this week</small>`, `${wkCardio.length} ${wkCardio.length === 1 ? "walk" : "walks"}${wkMin ? " · " + Math.floor(wkMin / 60) + "h " + (wkMin % 60) + "m" : ""}`, "", walkBars)
     + `</div>`;
   // ---- Coach "this week" card (opens the same detail sheets) ----
   const wcEl = document.getElementById("coachWeekCard");

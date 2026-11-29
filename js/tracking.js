@@ -83,7 +83,6 @@ function openCardioForm(type) {
 }
 
 document.getElementById("logWalkChip").addEventListener("click", () => openCardioForm("walk"));
-document.getElementById("logRuckChip").addEventListener("click", () => openCardioForm("ruck"));
 
 document.getElementById("saveCardioBtn").addEventListener("click", async () => {
   const distance = parseFloat(document.getElementById("cardioDistance").value) || null;
@@ -1475,7 +1474,7 @@ document.getElementById("saveTargetsBtn").addEventListener("click", async () => 
   alert("Targets saved.");
 });
 
-// "Workouts logged" and "Walks/rucks logged" are tap-to-expand, same as the
+// "Workouts logged" and "Walks logged" are tap-to-expand, same as the
 // chart tiles — the row shows a total, tapping it reveals every underlying
 // entry. This container's HTML is fully rebuilt on every render (unlike the
 // chart tiles, which have fixed containers), so the toggle uses one
