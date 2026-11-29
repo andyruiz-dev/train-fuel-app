@@ -1445,3 +1445,13 @@ main > .tab-panel:not(.hidden)::after{content:""; display:block; height:24px; fl
 header .hl{display:flex; align-items:center;}
 #tfBackBtn:active, #tfHomeBtn:active{background:rgba(255,255,255,.1);}
 /* sheets sit above the header, so give them a visible Back at the top too */
+
+/* In-app demo player */
+#tfDemo{position:fixed; inset:0; z-index:95; display:flex; align-items:flex-end; background:rgba(0,0,0,.7); opacity:0; pointer-events:none; transition:opacity .18s;}
+#tfDemo.open{opacity:1; pointer-events:auto;}
+#tfDemo .sheet{width:100%; background:var(--surface); border:1px solid var(--border); border-radius:22px 22px 0 0; padding:10px 16px calc(20px + env(safe-area-inset-bottom)); transform:translateY(24px); transition:transform .2s;}
+#tfDemo.open .sheet{transform:none;}
+#tfDemo .vid{position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; margin-top:10px;}
+#tfDemo iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+#tfDemo .grab, #tfExSheet .grab{touch-action:none;}
+#tfPSheet .tf-pgrab{touch-action:none; padding:10px 0 12px;}

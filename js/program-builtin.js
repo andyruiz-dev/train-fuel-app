@@ -1988,7 +1988,9 @@ async function applyWorkoutResults(results) {
   }
   if (state.pendingWorkout) state.pendingWorkout.completed = true;
   clearSessionSnapshot();
-  await persistNow();
+  // Local save + view refresh happen synchronously inside persistNow; the cloud sync
+  // (GET + PUT of the whole state) runs in the background so Done shows instantly.
+  persistNow().catch(() => {});
   renderProgressCharts();
   renderCelebrations();
   renderSkillPractice();

@@ -644,6 +644,7 @@ document.getElementById("logWeightBtn").addEventListener("click", async () => {
   const weight = parseFloat(document.getElementById("weightInput").value);
   const date = document.getElementById("measurementDateInput").value || localDateStr();
   if (isNaN(weight)) { alert("Enter a weight first."); return; }
+  if (!tfSane("Weight", weight, 60, 600, "lb")) return;
   state.measurements = state.measurements || [];
 
   // find the most recent prior entry (before this date) to compare against
