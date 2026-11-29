@@ -104,9 +104,21 @@ function pageRules() {
   await p.evaluate(() => { session=null; const sp=document.getElementById('sessionPanel'); sp.removeAttribute('data-sx'); sp.classList.add('hidden'); });
   const act = () => p.evaluate(() => document.querySelector('nav.tabs .tab-btn.active').dataset.tab);
   await p.evaluate(() => document.querySelector('nav.tabs [data-tab=today]').click()); await p.waitForTimeout(500);
-  const seq = []; const go = async (a,b) => { const before = await act(); await swipe(a,250,b,250); if (await act() === before) await swipe(a,250,b,250); seq.push(await act()); }; for (let k = 0; k < 3; k++) await go(330,60); for (let k = 0; k < 3; k++) await go(60,330);
-  const want = 'programs,coach,food,coach,programs,today';
-  if (seq.join(',') !== want) { fails++; console.log('FAIL swipe order: ' + seq.join(',') + ' wanted ' + want); } else console.log('PASS swipe between tabs follows the tab bar order'); }
+  const seq = []; const go = async (a,b) => { const before = await act(); await swipe(a,250,b,250); if (await act() === before) await swipe(a,250,b,250); seq.push(await act()); }; for (let k = 0; k < 4; k++) await go(330,60); for (let k = 0; k < 2; k++) await go(60,330);
+  const want = 'programs,coach,food,today,food,coach';
+  if (seq.join(',') !== want) { fails++; console.log('FAIL swipe order: ' + seq.join(',') + ' wanted ' + want); } else console.log('PASS swipe between tabs loops endlessly'); }
+  { // Back and Home
+    const act = () => p.evaluate(() => document.querySelector('nav.tabs .tab-btn.active').dataset.tab);
+    await p.evaluate(() => document.querySelector('nav.tabs [data-tab=today]').click()); await p.waitForTimeout(400);
+    const vis = (id) => p.evaluate((i) => { const e = document.getElementById(i); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; }, id);
+    const r = []; r.push(await vis('tfBackBtn'), await vis('tfHomeBtn'));
+    await p.evaluate(() => document.getElementById('profileBtn').click()); await p.waitForTimeout(400);
+    r.push(await vis('tfBackBtn'), await vis('tfHomeBtn'));
+    await p.click('#tfBackBtn'); await p.waitForTimeout(400); r.push(await act());
+    await p.evaluate(() => document.querySelector('nav.tabs [data-tab=coach]').click()); await p.waitForTimeout(400); r.push(await vis('tfBackBtn'), await vis('tfHomeBtn'));
+    await p.click('#tfHomeBtn'); await p.waitForTimeout(400); r.push(await act());
+    const want2 = 'false,false,true,true,today,false,true,today';
+    if (r.join(',') !== want2) { fails++; console.log('FAIL back/home: ' + r.join(',') + ' wanted ' + want2); } else console.log('PASS back and home buttons'); }
 await p.evaluate(() => document.getElementById('programsBtn').click()); await p.waitForTimeout(400);
 const gap = await p.evaluate(() => { const c = [...document.querySelectorAll('#tfProgramView .tf-dcard')].pop(), r = document.getElementById('programManage'); return c && r ? Math.round(r.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : -99; });
   if (gap < 6) { fails++; console.log('FAIL programs: last day card touches the "All programs" row (gap ' + gap + 'px)'); } else console.log('PASS programs spacing');
