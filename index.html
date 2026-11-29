@@ -47,14 +47,13 @@
             <div class="tf-qr">
               <button type="button" class="tf-qbtn" id="travelModeToggle">✈️ Travel <span id="travelModeState">Off</span></button>
               <button type="button" class="tf-qbtn" id="logWalkChip">Log walk</button>
-              <button type="button" class="tf-qbtn" id="logRuckChip">Log ruck</button>
             </div>
             <div id="cardioForm" class="hidden mt10">
               <div class="row">
                 <input class="fx1" type="text" inputmode="decimal" id="cardioDistance" placeholder="Distance (mi)">
                 <input class="fx1" type="text" inputmode="numeric" id="cardioDuration" placeholder="Duration (min)">
               </div>
-              <input type="text" inputmode="numeric" id="cardioWeight" placeholder="Weight carried (lbs)" style="margin-top:8px; display:none;">
+              <input type="text" inputmode="numeric" id="cardioWeight" placeholder="Weight carried (lbs)" style="margin-top:8px; display:none;" hidden>
               <button class="secondary mt8 w100" id="saveCardioBtn">Save</button>
             </div>
             <a id="findBarLink" class="hidden" href="https://www.google.com/maps/search/?api=1&query=calisthenics+park+outdoor+gym+pull-up+bars" target="_blank" rel="noopener" style="display:block; color:var(--accent); font-size:14px; padding:2px 0 10px;">Find an outdoor gym or pull-up bar nearby ↗</a>
@@ -254,7 +253,7 @@
               <div class="chip" data-minutes="45-60">45-60 min</div>
             </div>
             <div class="mt12">
-              <input type="text" id="programFocus" placeholder="Focus, e.g. rings + rucking, upper body strength">
+              <input type="text" id="programFocus" placeholder="Focus, e.g. rings + bodyweight, upper body strength">
             </div>
             <button class="primary mt12" id="generateProgramBtn">Generate program</button>
           </div>
@@ -317,7 +316,6 @@
           <div class="chip" data-mg="legs">Legs</div>
           <div class="chip" data-mg="hinge">Hinge</div>
           <div class="chip" data-mg="core">Core</div>
-          <div class="chip" data-mg="ruck">Ruck</div>
           <div class="chip" data-mg="mobility">Mobility</div>
         </div>
         <div class="row mt8" id="levelFilterChips">
@@ -463,8 +461,8 @@
       <div id="volumeHistoryList" class="hidden mt8"></div>
     </div>
     <div class="card">
-      <h2>Weekly walk/ruck minutes</h2>
-      <div id="cardioChart" class="empty" style="cursor:pointer;">Log a walk or ruck to see this fill in.</div>
+      <h2>Weekly walk minutes</h2>
+      <div id="cardioChart" class="empty" style="cursor:pointer;">Log a walk to see this fill in.</div>
       <div class="meta" id="cardioHistoryHint" style="margin-top:6px; cursor:pointer;"></div>
       <div id="cardioHistoryList" class="hidden mt8"></div>
     </div>
@@ -633,8 +631,8 @@
         <div data-psec="protein" id="psProtein" class="hidden"></div>
         <div data-psec="milestones" id="psMilestones" class="hidden"></div>
         <div data-psec="walks" id="psWalks" class="hidden">
-          <div class="tf-pcard"><div class="h"><b>Walks &amp; rucks</b><span id="psWalkSum"></span></div>
-            <p style="font-size:13px; color:var(--text-muted); margin:10px 0 0;">Log a walk or ruck from the Today tab. They don't touch your program's rotation, and a "ruck" is a walk carrying extra weight.</p>
+          <div class="tf-pcard"><div class="h"><b>Walks</b><span id="psWalkSum"></span></div>
+            <p style="font-size:13px; color:var(--text-muted); margin:10px 0 0;">Log a walk from the Today tab. They don't touch your program's rotation, and a "ruck" is a walk carrying extra weight.</p>
             <div class="mt10" id="recentCardio"></div>
           </div>
         </div>
