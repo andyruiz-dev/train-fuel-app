@@ -777,7 +777,7 @@ function openExerciseSheet(name, idx) {
     ${info && info.cue ? `<div class="lab">How to</div><p>${esc(info.cue)}</p>` : `<p style="margin-top:14px;color:var(--text-muted);">No written cue for this one yet. The demo link shows it.</p>`}
     ${mistakes ? `<div class="lab">Common mistakes</div><ul>${mistakes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
     ${idx !== undefined ? `<div class="lab">Swap or log</div><div id="tfSheetSlot"></div>` : ""}
-    <a class="demo" href="${buildYoutubeUrl(name)}" target="_blank" rel="noopener">Watch demo ↗</a>
+    <a class="demo" data-demo="${esc(name)}" href="${buildYoutubeUrl(name)}" target="_blank" rel="noopener">Watch demo ↗</a>
     <button type="button" class="demo2" data-quick-note="${esc(name)}">Add a note or question</button>
     <button type="button" class="close" data-exclose>Close</button></div>`;
   tfSheetCard = null;
@@ -1396,7 +1396,7 @@ function howToHtml(uid, name, cue) {
   return `
     <div style="display:flex; gap:16px; align-items:center; margin-top:6px;">
       <button class="danger-link" style="color:var(--text-muted); font-size:13px;" data-howto-open="${uid}">How to ▾</button>
-      <a href="${ytUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-size:13px;">Watch a demo ↗</a>
+      <a data-demo="${escapeHtml(name)}" href="${ytUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-size:13px;">Watch a demo ↗</a>
     </div>
     <div class="hidden" data-howto-panel="${uid}" style="margin-top:4px;">
       ${cue ? `<div class="meta">${cue}</div>` : `<div class="meta">No written cue for this one. Use the demo link.</div>`}
@@ -1682,7 +1682,7 @@ function handleSwapInfoClick(e) {
     const cue = infoBtn.dataset.infoCue;
     panel.innerHTML = `
       <div class="meta mb4"><strong style="color:var(--text);">${name}</strong>${cue ? ": " + cue : ""}</div>
-      <a href="${buildYoutubeUrl(name)}" target="_blank" rel="noopener" class="meta" style="color:var(--accent); display:inline-block;">Watch a demo ↗</a>`;
+      <a data-demo="${escapeHtml(name)}" href="${buildYoutubeUrl(name)}" target="_blank" rel="noopener" class="meta" style="color:var(--accent); display:inline-block;">Watch a demo ↗</a>`;
     panel.classList.remove("hidden");
     panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
