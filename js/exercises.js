@@ -146,12 +146,6 @@ const BUILTIN_EXERCISES = [
   { id: "band-pallof-press", name: "Pallof press", muscle_group: "core", equipment: "band", cue: "Resist rotation — press straight out and back." },
 
   // ---- ruck ----
-  { id: "ruck-walk", name: "Ruck walk", muscle_group: "ruck", equipment: "weighted pack", cue: "Upright posture, steady pace." },
-  { id: "ruck-stairs", name: "Ruck stairs", muscle_group: "ruck", equipment: "weighted pack", cue: "Controlled pace, drive through the whole foot." },
-  { id: "ruck-lunges", name: "Ruck walking lunges", muscle_group: "ruck", equipment: "weighted pack", cue: "Pack adds load — keep the same lunge form as unweighted." },
-  { id: "weighted-vest-carry", name: "Weighted vest carry", muscle_group: "ruck", equipment: "weighted vest", cue: "Steady breathing, tall posture." },
-  { id: "db-farmer-carry", name: "Farmer carry", muscle_group: "ruck", equipment: "dumbbell", cue: "Shoulders back, don't let the weight pull you forward." },
-  { id: "db-suitcase-carry", name: "Suitcase carry", muscle_group: "ruck", equipment: "dumbbell", cue: "Resist leaning away from the loaded side." },
 
   // ---- push: dip line + planche line (gaps found vs r/bodyweightfitness RR + Fitloop) ----
   { id: "ring-support-hold", name: "Ring support hold", muscle_group: "push", equipment: "rings", cue: "Arms locked, shoulders depressed away from ears." },
@@ -438,9 +432,6 @@ const EXERCISE_LEVEL_MAP = {
   "hanging-leg-raise": 4, "toes-to-rings": 5, "ring-plank": 3, "ring-pike": 4,
   "ring-lsit-tucked": 3, "ring-lsit": 5, "ring-front-lever-tuck": 5,
   "db-weighted-situp": 3, "band-pallof-press": 2,
-  // ruck
-  "ruck-walk": 2, "ruck-stairs": 3, "ruck-lunges": 3, "weighted-vest-carry": 2,
-  "db-farmer-carry": 3, "db-suitcase-carry": 3,
   // new: dip/planche line
   "ring-support-hold": 1, "bench-dip": 2, "ring-negative-dip": 2,
   "planche-lean": 3, "tuck-planche": 5,

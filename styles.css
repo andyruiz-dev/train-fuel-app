@@ -1462,3 +1462,8 @@ header .hl{display:flex; align-items:center;}
 .tf-noprog h3{margin:0 0 6px; font-size:20px}
 .tf-noprog p{margin:0 0 16px; color:var(--text-muted); font-size:14px}
 #tab-today .tf-today-col.tf-off #startSessionBtn, #tab-today .tf-today-col.tf-off #minimumDayBtn{display:none !important}
+
+/* Today: tighter, calmer lower stack — minimum day is a quiet link, rows sit closer */
+#tab-today .tf-today-col details.exercise-group{margin:6px 0 0 !important; border-radius:16px !important; padding:0 16px !important;}
+#tab-today .tf-today-col details.exercise-group > summary{min-height:48px; padding:12px 0; font-size:16px;}
+#tab-today #minimumDayBtn{background:none !important; border:0 !important; color:var(--text-muted) !important; font-size:14px !important; font-weight:500; height:36px !important; min-height:36px !important; margin:8px 0 0 !important;}
