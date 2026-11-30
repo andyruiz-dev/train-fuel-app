@@ -1498,7 +1498,7 @@ html.tf-loading main{visibility:hidden}
 
 /* ---- Branding: splash, header mark, Today wordmark ---- */
 #tfSplash{display:none}
-html.tf-loading #tfSplash{display:flex; position:fixed; inset:0; z-index:9999; background:#14151B; flex-direction:column; align-items:center; justify-content:center; gap:14px}
+html.tf-splash #tfSplash{display:flex; position:fixed; inset:0; z-index:9999; background:#14151B; flex-direction:column; align-items:center; justify-content:center; gap:14px}
 #tfSplash img{width:96px; height:96px; animation:tfPop .5s ease-out both}
 .tf-wm{font-family:'Big Shoulders Display',var(--font-display); font-weight:900; letter-spacing:.14em; text-transform:uppercase; line-height:1}
 .tf-wm i{font-style:normal; color:#F0A81A}
@@ -1511,3 +1511,14 @@ html.tf-loading #tfSplash{display:flex; position:fixed; inset:0; z-index:9999; b
 .tf-brandrow img{width:30px; height:30px}
 .tf-brandrow .tf-wm{font-size:20px; color:var(--text)}
 @media (prefers-reduced-motion:reduce){#tfSplash img{animation:none}}
+
+/* ---- Splash v2: bigger mark, loading bar, longer hold, fade out ---- */
+#tfSplash img{width:auto; height:170px}
+#tfSplash .tf-wm{font-size:40px}
+#tfSplash .tf-bar{position:absolute; left:50%; bottom:max(56px, env(safe-area-inset-bottom)); width:min(240px,56vw); height:4px; border-radius:4px; background:#2A2C37; overflow:hidden; transform:translateX(-50%)}
+#tfSplash .tf-bar i{display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg,#FFD670,#E0A21A); animation:tfBar 3s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes tfBar{from{width:0}to{width:100%}}
+html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-events:none}
+.tf-mark{width:auto; height:46px; margin-right:12px}
+.tf-brandrow .tf-wm{font-size:24px}
+@media (prefers-reduced-motion:reduce){#tfSplash .tf-bar i{animation-duration:.01s}}
