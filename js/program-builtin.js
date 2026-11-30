@@ -773,6 +773,7 @@ function openExerciseSheet(name, idx) {
   el.innerHTML = `<div class="sheet"><div class="grab"></div>${exFigureHtml(name)}<h3>${esc(name)}</h3>${tags}
     ${bellHintHtml(name, (currentWorkout && currentWorkout.exercises || []).find(x => x.name === name)?.reps)}
     ${todayNoteHtml(name)}
+    ${moveBestHtml(name)}
     ${moveProgressHtml(name)}
     ${info && info.cue ? `<div class="lab">How to</div><p>${esc(info.cue)}</p>` : `<p style="margin-top:14px;color:var(--text-muted);">No written cue for this one yet. The demo link shows it.</p>`}
     ${mistakes ? `<div class="lab">Common mistakes</div><ul>${mistakes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
@@ -1974,6 +1975,7 @@ async function applyWorkoutResults(results) {
     }
   });
 
+  try { checkPersonalBests(results); } catch (e) {}
   state.logs = state.logs || [];
   results.forEach(r => {
     state.logs.push({ date: new Date().toISOString(), exercise: r.exercise.name, muscle_group: r.exercise.muscle_group, result: r.result, ...(r.actuals && r.actuals.length ? { actuals: r.actuals } : {}) });
