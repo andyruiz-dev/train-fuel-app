@@ -1467,3 +1467,8 @@ header .hl{display:flex; align-items:center;}
 #tab-today .tf-today-col details.exercise-group{margin:6px 0 0 !important; border-radius:16px !important; padding:0 16px !important;}
 #tab-today .tf-today-col details.exercise-group > summary{min-height:48px; padding:12px 0; font-size:16px;}
 #tab-today #minimumDayBtn{background:none !important; border:0 !important; color:var(--text-muted) !important; font-size:14px !important; font-weight:500; height:36px !important; min-height:36px !important; margin:8px 0 0 !important;}
+
+/* Play tile: ring moves without an open photo open their exact clip */
+.tf-exfig.tf-play{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--text); text-decoration:none; background:linear-gradient(160deg,#161923,#0E1220);}
+.tf-play-btn{width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#4D94FF; color:#fff; box-shadow:0 8px 24px rgba(77,148,255,.35);}
+.tf-play-t{font-size:14px; font-weight:600; color:var(--text-muted);}
