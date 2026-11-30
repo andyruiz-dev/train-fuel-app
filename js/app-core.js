@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "2026-11-29 Photo backup";
+const APP_BUILD = "2026-11-30 Security lock";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -154,6 +154,16 @@ async function fetchWithRetry(url, opts, retries = 1) {
   }
 }
 
+// First open on a fresh install: claim the server with a random key made here, so nobody else can read the data.
+async function tfEnsureClaimed() {
+  try {
+    if (!WORKER_URL || tfToken()) return;
+    const bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
+    const t = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+    const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/api/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: t }) });
+    if (r.ok) localStorage.setItem(LS_TOKEN_KEY, t);
+  } catch (e) {}
+}
 async function apiFetch(path, opts) {
   if (!WORKER_URL) throw new Error("no worker url configured");
   const resp = await fetch(WORKER_URL.replace(/\/$/, "") + path, withAuth(opts));

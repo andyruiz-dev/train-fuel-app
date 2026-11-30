@@ -64,3 +64,10 @@ CREATE TABLE IF NOT EXISTS photos (
   bytes INTEGER NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Device keys (sha-256 of each key). The first device to open the app claims it; after that the API needs a key.
+-- Recovery if you lose every key (e.g. cleared site data): DELETE FROM auth_keys;  -- the next app open claims it again
+CREATE TABLE IF NOT EXISTS auth_keys (
+  hash TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL
+);
