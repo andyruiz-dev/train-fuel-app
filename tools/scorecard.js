@@ -32,7 +32,7 @@ await p.screenshot({path:'/tmp/claude-0/-home-claude/83ad12a1-a0e9-5399-853a-4bd
 await p.evaluate(()=>{document.getElementById('programsBtn').click()});await p.waitForTimeout(300);
 await p.evaluate(()=>{document.getElementById('programManage').open=true;document.querySelectorAll('#subtab-my-programs details').forEach(d=>d.open=true)});
 await p.click('#addDailyProgramBtn');await p.waitForTimeout(1500);
-t('program posted',!!posted&&posted.name.startsWith('Daily short'));
+t('program posted',!!posted&&posted.name.startsWith('Daily Short'));
 t('5 days per block',posted&&posted.structure.phases[0].days.length===5);
 t('goal set to 5',await p.evaluate(()=>state.settings.weeklyWorkoutGoal===5));
 const act=await p.evaluate(()=>state.activeProgramId);console.log('active=',act);t('program active',/prog-daily-/.test(act||''));

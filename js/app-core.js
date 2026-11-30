@@ -155,6 +155,18 @@ async function fetchWithRetry(url, opts, retries = 1) {
 }
 
 // First open on a fresh install: claim the server with a random key made here, so nobody else can read the data.
+// Names (programs, blocks) read in Title Case; small joining words stay lower case.
+function tfTitle(s) {
+  const small = new Set(["and", "or", "the", "a", "an", "of", "in", "to", "for", "with", "on", "at", "by", "vs"]);
+  return String(s == null ? "" : s).split(/(\([^)]*\))/).map((part, k) => {
+    if (part.charAt(0) === "(") return part;                       // leave (notes in brackets) as written
+    return part.replace(/[A-Za-z][A-Za-z'’]*(?!\d)/g, (w, i, str) => {
+      if (w !== w.toLowerCase()) return w;                          // already capitalised: keep
+      const first = (k === 0 && i === 0) || /[:·—]\s*$/.test(str.slice(0, i));
+      return !first && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  }).join("");
+}
 async function tfEnsureClaimed() {
   try {
     if (!WORKER_URL || tfToken()) return;
@@ -205,7 +217,7 @@ async function loadState(skipRemote) {
         localStorage.setItem(LS_KEY, JSON.stringify(state));
       }
     }
-    setSync(true, needPush ? "syncing saved changes" : "synced");
+    setSync(true, needPush ? "Syncing saved changes" : "Synced");
   } catch (e) {
     setSync(false, isDirty() ? "offline: saved on this phone, will sync" : "offline: using local cache");
   }
@@ -376,7 +388,7 @@ async function putStateNow() {
   });
   setBase(body);
   clearDirtyIf(sentAt);
-  setSync(true, "synced");
+  setSync(true, "Synced");
 }
 // Returning to the app with nothing unsynced: pick up whatever another device saved.
 async function pullRemoteIfChanged() {
@@ -389,7 +401,7 @@ async function pullRemoteIfChanged() {
     state = remote; setBase(remote);
     localStorage.setItem(LS_KEY, JSON.stringify(state));
     try { if (typeof refreshViews === "function") refreshViews(); } catch (e) {}
-    setSync(true, "synced");
+    setSync(true, "Synced");
   } catch (e) {}
 }
 function offlineLabel() { return isDirty() ? "offline: saved on this phone, will sync" : "offline: will retry"; }

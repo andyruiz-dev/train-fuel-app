@@ -1275,7 +1275,7 @@ function renderWeeklyReview() {
   let deloadNote = "";
   if (program) {
     const { phase } = currentPhaseFor(program);
-    phaseLabel = phase?.phase || "n/a";
+    phaseLabel = tfTitle(phase?.phase || "n/a");
     if (phase?.deload_weeks?.includes(weekNumber)) deloadNote = " · deload week";
   }
 
@@ -1536,7 +1536,7 @@ function renderWeekClose() {
     <div class="tf-rt">${tfRing(budget ? total / budget : 0, kfmt(total), "Calories against weekly budget", total > budget ? "var(--danger)" : "var(--accent)")}<div class="rl">of ${budget.toLocaleString()} budget</div></div>
     <div class="tf-rt"><div class="rv mt6">${loggedDays.length}<small> / ${elapsed.length}</small></div><div class="tf-dots7">${Array.from({ length: 7 }, (_, k) => `<i class="${infos[k] && infos[k].n > 0 ? "on" : ""}"></i>`).join("")}</div><div class="rl">days logged</div></div>
     <div class="tf-rt">${tfRing(goal ? Math.min(1, workoutDays / goal) : 0, `${workoutDays}/${goal}`, "Workouts against goal", "var(--accent)")}<div class="rl">workouts</div></div>
-    <div class="tf-rt"><div class="rv mt6">${avgNow != null ? avgNow.toFixed(1) : "·"}<small> lb</small></div><div class="rl" style="color:${wDelta == null ? "inherit" : wDelta > 0.2 ? "var(--danger)" : wDelta < -0.2 ? "var(--accent)" : "inherit"};">${wDelta == null ? "no comparison yet" : `${wDelta > 0.2 ? "▲" : wDelta < -0.2 ? "▼" : "▬"} ${Math.abs(wDelta).toFixed(1)} vs last week`}</div><div class="rl">average weight</div></div>
+    <div class="tf-rt"><div class="rv mt6">${avgNow != null ? avgNow.toFixed(1) : "·"}<small> lb</small></div><div class="rl" style="color:${wDelta == null ? "inherit" : wDelta > 0.2 ? "var(--danger)" : wDelta < -0.2 ? "var(--accent)" : "inherit"};">${wDelta == null ? "No comparison yet" : `${wDelta > 0.2 ? "▲" : wDelta < -0.2 ? "▼" : "▬"} ${Math.abs(wDelta).toFixed(1)} vs last week`}</div><div class="rl">Average weight</div></div>
   </div><div class="meta mt10">${complete ? "" : `${elapsed.length} of 7 days so far. `}Tap Next for the why.</div>`);
   // 2. Daily calories against the budget line
   {
