@@ -1005,6 +1005,7 @@ const DEMO_IDS = {
   "ring push-up": "dSRY2IHqOsI", "ring push-up (feet forward)": "dSRY2IHqOsI",
   "ring dip": "vsw9_y0DEtk", "supported ring dip": "sY5avVhSKM8", "weighted ring dip": "sY5avVhSKM8", "ring negative dip": "vsw9_y0DEtk",
   "ring pull-up": "WfeIvkcDtBk", "ring pull-up (feet supported)": "WfeIvkcDtBk",
+  "ring plank": "BcaaobXxRbM", "ring pike": "VIIMCgGXpaI", "ring plank hold": "md97ny1ZJ94",
   "ring support hold": "6IWGetY9qLw", "ring l-sit": "NUWs9n-U3SM", "ring l-sit (tucked)": "NeJDHqCt-Iw",
   "push-up": "zF0jbubK_jU", "pike push-up": "XckEEwa1BPI",
   "hollow body hold": "01iEknlpnVY", "hollow hold (tucked)": "01iEknlpnVY", "dead bug": "ZSYRZKYOf28", "plank": "HaH4JvdBCfE", "side plank": "KCOOVUh0enU",
