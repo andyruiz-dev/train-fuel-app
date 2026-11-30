@@ -31,6 +31,7 @@
   <!-- TODAY -->
   <section id="tab-today" class="tab-panel">
     <div class="tf-screen-head" hidden><div class="tf-kicker" id="tfKicker"></div><h1>Today</h1></div>
+    <div id="tfNudge" class="tf-nudge hidden"></div>
     <div id="tfTodayTop"></div>
 
     <div class="card">
@@ -425,6 +426,10 @@
       <summary>Body comp</summary>
       <div class="mt10" id="bodyFatSummary">Log neck + waist with a weigh-in to get a body-fat estimate here.</div>
     </details>
+    <details class="exercise-group tf-row tf-dotrow" id="photosDetails">
+      <summary>Progress photos</summary>
+      <div class="mt12" id="photosBody"></div>
+    </details>
     <details class="exercise-group tf-row tf-dotrow" id="progressDetails">
       <summary>History</summary>
       <div class="mt12">
@@ -519,6 +524,9 @@
       <div class="row mt8">
         <div class="field"><div class="field-label">Workouts per week</div><input type="text" inputmode="numeric" id="weeklyGoalInput" placeholder="3"></div>
       </div>
+      <label class="tf-switch"><span>Daily reminder</span><input type="checkbox" id="reminderToggle"><i aria-hidden="true"></i></label>
+      <div class="row mt8"><div class="field"><div class="field-label">Remind me after</div><input type="time" id="reminderTime" value="18:00"></div></div>
+      <div class="meta" id="reminderHint"></div>
       <label class="tf-switch"><span>Buzz and gentle motion</span><input type="checkbox" id="feedbackToggle"><i aria-hidden="true"></i></label>
       <button class="secondary mt10" id="saveTargetsBtn">Save targets</button>
       <div class="mt10" id="macroSuggestionHistory"></div>
@@ -653,6 +661,7 @@
 <script src="js/tracking.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/session.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

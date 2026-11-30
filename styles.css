@@ -1475,3 +1475,23 @@ header .hl{display:flex; align-items:center;}
 
 /* No flash of empty/default screens while the first draw happens */
 html.tf-loading main{visibility:hidden}
+
+/* Progress photos, reminder nudge */
+.tf-nudge{margin:8px 0; padding:12px 14px; border-radius:16px; background:#161923; border:1px solid #2A2F3C; font-size:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.tf-nudge.hidden{display:none}
+.tf-phgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}
+.tf-phitem{padding:0; border:0; background:none; text-align:left; color:var(--text-muted); font-size:11px}
+.tf-phitem img{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:12px; display:block; margin-bottom:4px}
+#tfPhView{position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; padding:16px}
+#tfPhView.hidden{display:none}
+.tf-phbox{width:100%; max-width:420px; max-height:100%; overflow:auto; text-align:center}
+.tf-phbox.wide{max-width:560px}
+.tf-phbox img{width:100%; max-height:68vh; object-fit:contain; border-radius:14px}
+.tf-phcmp{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.tf-phcmp figure{margin:0}.tf-phcmp img{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:12px}
+.tf-phcmp figcaption{font-size:12px; color:var(--text-muted); margin-top:4px}
+#photosDetails{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");}
+#photosDetails[open]{grid-column:1 / -1}
+#photosBody .meta{font-size:13px; color:var(--text-muted); line-height:1.4}
+#photosBody .tf-phadd{background:var(--accent); color:#06101f; border-radius:999px; min-height:48px; font-weight:600; font-size:16px; cursor:pointer}
+#photosBody .chip{cursor:pointer}

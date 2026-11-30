@@ -977,7 +977,7 @@ function beginSecondHoldSide() {
 // Reps from the most recent logged session of this move, e.g. "Last time: 8 · 8 · 7".
 function lastTimeHtml(name) {
   const l = (state.logs || []).slice().reverse().find(x => x.exercise === name && Array.isArray(x.actuals) && x.actuals.length);
-  return l ? `<div class="sx-last">Last time: ${l.actuals.join(" · ")}</div>` : "";
+  return l ? `<div class="sx-last">Last time: ${l.actuals.join(" · ")}${exBestEver(name) > 0 ? ` · Best ${exBestEver(name)}${bestUnit(name)}` : ""}</div>` : "";
 }
 const REST_R = 96, REST_C = 2 * Math.PI * REST_R;
 function restDialHtml(remaining, total) {
