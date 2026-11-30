@@ -1524,3 +1524,7 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 @media (prefers-reduced-motion:reduce){#tfSplash .tf-bar i{animation-duration:.01s}}
 
 #tfSplash .tf-bar i{animation:none !important}
+
+#tfSplash .tf-bar{height:8px; border-radius:8px; width:min(280px,66vw); bottom:max(48px, calc(env(safe-area-inset-bottom) + 32px))}
+#tfSplash .tf-bar i{border-radius:8px}
+#tfSplash .tf-pct{position:absolute; left:0; right:0; text-align:center; bottom:max(68px, calc(env(safe-area-inset-bottom) + 52px)); font-size:13px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8F92A0; font-variant-numeric:tabular-nums}
