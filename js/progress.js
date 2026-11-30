@@ -643,6 +643,11 @@ function renderCheckInChips(direction) {
 
 document.getElementById("logWeightBtn").addEventListener("click", async () => {
   const weight = parseFloat(document.getElementById("weightInput").value);
+  // Re-sync an untouched (auto-filled) date box first: an app left open
+  // overnight can keep yesterday's date, which filed a morning weigh-in on the
+  // wrong day. A date you picked yourself is never changed.
+  refreshMeasurementDateDefault();
+  if (!measurementDateUserPicked) document.getElementById("measurementDateInput").value = localDateStr();
   const date = document.getElementById("measurementDateInput").value || localDateStr();
   if (isNaN(weight)) { alert("Enter a weight first."); return; }
   if (!tfSane("Weight", weight, 60, 600, "lb")) return;
@@ -685,6 +690,7 @@ document.getElementById("logWeightBtn").addEventListener("click", async () => {
   state.measurements.push(entry);
   checkWeightMilestones();
   await persistNow();
+  measurementDateUserPicked = false;
   document.getElementById("weightInput").value = "";
   document.getElementById("neckInput").value = "";
   document.getElementById("waistInput").value = "";
@@ -806,6 +812,8 @@ document.getElementById("weightCheckInSkipBtn").addEventListener("click", () => 
 // view, but only if the box still holds the old auto-filled date (never
 // overwrite a date you picked yourself).
 let measurementDateAuto = localDateStr();
+let measurementDateUserPicked = false;
+document.getElementById("measurementDateInput").addEventListener("change", () => { measurementDateUserPicked = true; });
 function refreshMeasurementDateDefault() {
   const el = document.getElementById("measurementDateInput");
   const today = localDateStr();
