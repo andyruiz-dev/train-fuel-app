@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="tfSplash" aria-hidden="true"><img src="icons/mark.svg" alt=""><div class="tf-wm">TRAIN <i>&amp;</i> FUEL</div><div class="tf-tag">Train hard. Fuel right.</div><div class="tf-bar"><i></i></div></div>
-<script>requestAnimationFrame(function(){requestAnimationFrame(function(){window.__tfS0=Date.now();var i=document.querySelector("#tfSplash .tf-bar i");if(i){var tk=setInterval(function(){var p=Math.min(100,(Date.now()-window.__tfS0)/3200*100);i.style.width=p+"%";if(p>=100)clearInterval(tk)},40)}})})</script>
+<div id="tfSplash" aria-hidden="true"><img src="icons/mark.svg" alt=""><div class="tf-wm">TRAIN <i>&amp;</i> FUEL</div><div class="tf-tag">Train hard. Fuel right.</div><div class="tf-pct" id="tfPct">Loading 0%</div><div class="tf-bar"><i></i></div></div>
+<script>requestAnimationFrame(function(){requestAnimationFrame(function(){window.__tfS0=Date.now();var i=document.querySelector("#tfSplash .tf-bar i");if(i){var tk=setInterval(function(){var p=Math.min(100,(Date.now()-window.__tfS0)/3200*100);i.style.width=p+"%";var pc=document.getElementById("tfPct");if(pc)pc.textContent=(p>=100?"Ready":"Loading "+Math.floor(p)+"%");if(p>=100)clearInterval(tk)},40)}})})</script>
 
 <header>
   <div class="hl"><button type="button" id="tfBackBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img class="tf-mark" src="icons/mark.svg" alt=""><h1 id="hTitle">Coach</h1><span id="hDate"></span></div>
