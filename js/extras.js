@@ -63,6 +63,7 @@ function phShrink(file, max = 900) {
   });
 }
 let phAngle = "Front";
+let phStatusText = "";
 async function renderPhotos() {
   const box = document.getElementById("photosBody"); if (!box) return;
   TF_PH.urls.forEach(u => URL.revokeObjectURL(u)); TF_PH.urls = [];
@@ -75,7 +76,7 @@ async function renderPhotos() {
   const cmp = same.length >= 2 ? `<button type="button" class="secondary w100 mt8" data-ph-compare>Compare first and latest (${phAngle.toLowerCase()})</button>` : "";
   box.innerHTML = `<div class="row" id="phAngleRow" style="gap:8px; flex-wrap:wrap;">${chips}</div>
     <label class="primary w100 mt8 tf-phadd" style="display:flex; align-items:center; justify-content:center;">Add ${phAngle.toLowerCase()} photo<input type="file" accept="image/*" id="phFile" hidden></label>
-    ${cmp}${grid}<div class="meta mt8">Stored on this device only. Clearing the browser's site data deletes them.</div>`;
+    ${cmp}${grid}<div class="meta mt8" id="phStatus">${phStatusText || "Checking backup..."}</div>`;
 }
 function phOverlay(html) {
   let o = document.getElementById("tfPhView");
@@ -93,7 +94,14 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const del = e.target.closest("[data-ph-del]");
-  if (del) { if (confirm("Delete this photo from this device?")) { await phDel(del.dataset.phDel); document.getElementById("tfPhView").classList.add("hidden"); renderPhotos(); } return; }
+  if (del) { if (confirm("Delete this photo everywhere? This can't be undone.")) {
+      const id = del.dataset.phDel;
+      await phDel(id);
+      state.photos = (state.photos || []).filter(x => x.id !== id);
+      try { await persistNow(); } catch (er) {}
+      try { await apiFetch("/api/photos/" + id, { method: "DELETE" }); } catch (er) {}
+      const ov = document.getElementById("tfPhView"); if (ov) ov.classList.add("hidden"); renderPhotos();
+    } return; }
   if (e.target.closest("[data-ph-compare]")) {
     const same = (await phAll()).filter(r => r.angle === phAngle); if (same.length < 2) return;
     const a = same[same.length - 1], b = same[0];
@@ -106,12 +114,66 @@ document.addEventListener("change", async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
       const blob = await phShrink(f);
-      await phPut({ id: "p" + Date.now(), ts: Date.now(), angle: phAngle, blob });
-      showToast("Photo saved on this device");
+      const id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
+      const rec = { id, ts: Date.now(), angle: phAngle, blob, cloud: false };
+      await phPut(rec);
+      state.photos = (state.photos || []).concat([{ id, ts: rec.ts, angle: rec.angle }]);
+      try { await persistNow(); } catch (er) {}
+      showToast("Photo saved");
+      syncPhotos();
     } catch (err) { showToast("Couldn't save that photo"); }
     renderPhotos();
   }
 });
+
+// ---- Photo backup: each photo is copied to your cloud database; the index (ids only) lives in the app state ----
+function phToB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
+function phB64ToBlob(b64, mime) { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: mime || "image/jpeg" }); }
+let phSyncing = false;
+async function syncPhotos() {
+  if (phSyncing || typeof WORKER_URL === "undefined" || !WORKER_URL) return;
+  phSyncing = true;
+  let status = "";
+  try {
+    let local = await phAll();
+    const index = state.photos || [], idx = new Set(index.map(x => x.id)), have = new Set(local.map(x => x.id));
+    // 1) photos taken here that are not in the index yet
+    let added = false;
+    for (const r of local) if (!idx.has(r.id) && !r.cloud) { state.photos = (state.photos || []).concat([{ id: r.id, ts: r.ts, angle: r.angle }]); added = true; }
+    if (added) { try { await persistNow(); } catch (e) {} }
+    // 2) upload what the cloud doesn't have yet
+    let waiting = 0, off = false;
+    for (const r of local.filter(x => !x.cloud)) {
+      try {
+        await apiFetch("/api/photos/" + r.id, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ts: r.ts, angle: r.angle, data: await phToB64(r.blob) }) });
+        r.cloud = true; await phPut(r);
+      } catch (e) { waiting++; if (/request failed: 403/.test(String(e.message))) off = true; }
+    }
+    // 3) restore photos listed in the index but missing here (new device or cleared history)
+    let restored = 0;
+    for (const x of (state.photos || [])) {
+      if (have.has(x.id)) continue;
+      try {
+        const d = await apiFetch("/api/photos/" + x.id, { method: "GET" });
+        await phPut({ id: x.id, ts: d.ts || x.ts, angle: d.angle || x.angle, blob: phB64ToBlob(d.data, d.mime), cloud: true }); restored++;
+      } catch (e) {}
+    }
+    // 4) photos deleted on another device
+    const idx2 = new Set((state.photos || []).map(x => x.id));
+    for (const r of local) if (r.cloud && !idx2.has(r.id)) { await phDel(r.id); }
+    status = off ? "Backup is off: set an access passphrase on the server first (see Settings). Photos are on this device only for now."
+      : waiting ? waiting + " photo" + (waiting > 1 ? "s" : "") + " waiting to back up. They'll upload when you're online."
+      : "Backed up to your cloud database. Clearing browser history won't delete them.";
+    if (restored) status += " Restored " + restored + ".";
+  } catch (e) { status = "Backup couldn't run right now. Photos are safe on this device."; }
+  phSyncing = false;
+  phStatusText = status;
+  const el = document.getElementById("phStatus"); if (el) el.textContent = status;
+  if (/Restored/.test(status)) renderPhotos();
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+window.addEventListener("online", () => syncPhotos());
+setTimeout(() => syncPhotos(), 4000);
 
 // ---- Daily reminder: a nudge when today's workout is still waiting ----
 function reminderCfg() { const r = (state.settings && state.settings.reminder) || {}; return { on: !!r.on, time: r.time || "18:00" }; }
