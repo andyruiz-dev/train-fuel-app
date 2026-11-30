@@ -1522,3 +1522,5 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-mark{width:auto; height:46px; margin-right:12px}
 .tf-brandrow .tf-wm{font-size:24px}
 @media (prefers-reduced-motion:reduce){#tfSplash .tf-bar i{animation-duration:.01s}}
+
+#tfSplash .tf-bar i{animation:none !important}

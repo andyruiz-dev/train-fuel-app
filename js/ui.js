@@ -949,14 +949,8 @@ init();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
-  // A new version took over: reload once so the open screen is never stale (not during a guided session).
-  const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || reloaded) return;
-    const sp = document.getElementById("sessionPanel");
-    if (sp && !sp.classList.contains("hidden") && sp.offsetParent !== null) return;
-    reloaded = true; try { sessionStorage.setItem("tf_nosplash", "1"); } catch (e) {} location.reload();
-  });
+  // No automatic reload when a new version takes over: pages are fetched network-first, so this load already has the
+  // latest files, and a second reload at launch looked like a double load screen.
 }
 
 // Pull down to refresh: the page itself no longer scrolls (the sheet does), so the browser's own gesture is off.
