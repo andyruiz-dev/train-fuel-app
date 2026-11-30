@@ -972,7 +972,7 @@ if ("serviceWorker" in navigator) {
     bar.style.opacity = Math.min(1, pulled / 90); bar.style.transform = "translateX(-50%) scaleX(" + Math.min(1, pulled / 90) + ")";
   }, { passive: true });
   m.addEventListener("touchend", () => {
-    if (y0 != null && pulled > 90) { bar.classList.add("go"); try { sessionStorage.setItem("tf_nosplash", "1"); } catch (e) {} location.reload(); }
+    if (y0 != null && pulled > 90) { bar.classList.add("go"); location.reload(); }
     else { bar.style.opacity = 0; }
     y0 = null; pulled = 0;
   }, { passive: true });
