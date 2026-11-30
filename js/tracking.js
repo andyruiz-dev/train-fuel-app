@@ -274,7 +274,7 @@ function renderWeekBudget() {
   const frac = Math.min(1, eaten / budget);
   const daysLeftInclToday = daysLeft + 1;
   const big = left >= 0
-    ? `<span style="font-family:var(--font-mono); font-size:30px; font-weight:600; color:var(--accent);">${left.toLocaleString()}</span> <span class="meta">cal left this week</span>`
+    ? `<span style="font-family:var(--font-mono); font-size:30px; font-weight:600; color:var(--accent);">${left.toLocaleString()}</span> <span class="meta">Cal left this week</span>`
     : `<span style="font-family:var(--font-mono); font-size:30px; font-weight:600; color:var(--text-muted);">${Math.abs(left).toLocaleString()}</span> <span class="meta">cal over this week's budget</span>`;
   const perDay = left > 0 && daysLeftInclToday > 1 ? ` · about ${Math.round(left / daysLeftInclToday).toLocaleString()} a day for the ${daysLeftInclToday} day${daysLeftInclToday === 1 ? "" : "s"} left` : "";
   el.innerHTML = `<div class="field-label" style="text-transform:uppercase; letter-spacing:0.6px; display:flex; justify-content:space-between;"><span>This week (Mon to Sun)</span><button class="danger-link" id="editWeekBudget" style="color:var(--accent);">Budget ${budget.toLocaleString()}</button></div>
@@ -472,7 +472,7 @@ function renderMacroSummary() {
   const proteinLeft = Math.max(0, (t.protein || 0) - totals.protein);
   if (proteinEl) {
     proteinEl.innerHTML = proteinLeft > 0
-      ? `<div style="font-family:var(--font-mono); font-size:32px; font-weight:600; color:var(--accent);">${proteinLeft}g</div><div class="meta">protein left today</div>`
+      ? `<div style="font-family:var(--font-mono); font-size:32px; font-weight:600; color:var(--accent);">${proteinLeft}g</div><div class="meta">Protein left today</div>`
       : `<div style="font-family:var(--font-mono); font-size:32px; font-weight:600; color:var(--accent);">✓</div><div class="meta">protein target hit today</div>`;
   }
 

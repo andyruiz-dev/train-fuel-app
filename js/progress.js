@@ -18,7 +18,7 @@ function renderProgressTop() {
   if (program && program.structure && program.structure.phases) {
     const cp = currentPhaseFor(program);
     weekNumber = cp.weekNumber; maxWeek = programMaxWeek(program);
-    phaseName = String(cp.phase?.phase || "").split(":")[0].replace(/\s+v\d+$/i, "");
+    phaseName = tfTitle(String(cp.phase?.phase || "")).split(":")[0].replace(/\s+v\d+$/i, "");
     kicker = `WEEK ${weekNumber} OF ${maxWeek}`;
   }
   const kEl = document.getElementById("tfProgKicker");
@@ -215,7 +215,7 @@ function renderProgressTop() {
       recapCard = `<div class="tf-pcard tf-recap"><div class="h"><b>Last week</b><span>${rng}</span></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 10px; margin-top:12px;">
           <div class="cell"><div class="v" style="color:${over ? "var(--danger)" : "var(--accent)"};">${kf(lwCal)}<small> / ${kf(wkBudget)}</small></div><div class="l">calories vs budget</div></div>
-          <div class="cell"><div class="v">${lwLogged}<small> / 7</small></div><div class="l">days logged</div></div>
+          <div class="cell"><div class="v">${lwLogged}<small> / 7</small></div><div class="l">Days logged</div></div>
           <div class="cell"><div class="v"${hitGoal ? ' style="color:var(--gold);"' : ""}>${lw.count}<small> / ${goal}</small></div><div class="l">workouts</div></div>
           <div class="cell"><div class="v">${wDelta === null ? "·" : (wDelta <= 0 ? "−" : "+") + Math.abs(wDelta).toFixed(1)}<small>${wDelta === null ? "" : " lb"}</small></div><div class="l">weight change</div></div>
         </div>
@@ -258,7 +258,7 @@ function renderProgressTop() {
   // milestones tile
   const prevW = [0, ...wLadder].filter(m => m <= totalDays).pop() || 0, nxtW = nextW[0];
   const msBig = nxtW ? `${totalDays}<small>/ ${nxtW} workouts</small>` : `${totalDays}<small>workouts</small>`;
-  const msSub = nxtW ? `next badge in ${nxtW - totalDays}` : "all badges earned";
+  const msSub = nxtW ? `Next badge in ${nxtW - totalDays}` : "all badges earned";
   const msFrac = nxtW ? Math.max(0.04, (totalDays - prevW) / (nxtW - prevW)) : 1;
   // walks tile
   const wkCardio = (state.cardioLogs || []).filter(c => weekDs.includes(dayKeyOf(c.date)));
@@ -280,7 +280,7 @@ function renderProgressTop() {
     wcEl.innerHTML = `<button type="button" data-ptile="workouts"><b>${curWk.count} / ${goal}</b>workouts<span class="dots3">${dots}</span></button>`
       + `<button type="button" data-ptile="walks"><b>${wkCardio.length}</b>${wkCardio.length === 1 ? "walk" : "walks"}, ${mi(wkMiles)} mi</button>`
       + (nxtW
-        ? `<button type="button" data-ptile="milestones"><b>${totalDays} / ${nxtW}</b>next badge<span class="bar"><i style="width:${Math.round(msFrac * 100)}%"></i></span></button>`
+        ? `<button type="button" data-ptile="milestones"><b>${totalDays} / ${nxtW}</b>Next badge<span class="bar"><i style="width:${Math.round(msFrac * 100)}%"></i></span></button>`
         : `<button type="button" data-ptile="milestones"><b>${totalDays}</b>workouts, all badges</button>`);
   }
   // ---- sheet sections ----

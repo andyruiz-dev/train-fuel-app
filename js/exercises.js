@@ -859,7 +859,7 @@ function renderSettingsTiles() {
   const t = state.settings?.macroTargets || {};
   const goal = state.settings?.weeklyWorkoutGoal || 3;
   const cell = (v, u, l) => `<div class="tf-rt"><div class="rv">${v || "·"}<small>${v ? " " + u : ""}</small></div><div class="rl">${l}</div></div>`;
-  el.innerHTML = cell(t.calories, "cal", "calories") + cell(t.protein, "g", "protein") + cell(goal, "/ wk", "workout goal");
+  el.innerHTML = cell(t.calories, "cal", "Calories") + cell(t.protein, "g", "Protein") + cell(goal, "/ wk", "Workout goal");
   const tv = document.getElementById("setTargetsVal");
   if (tv) tv.textContent = [t.calories ? Number(t.calories).toLocaleString() + " cal" : "", t.protein ? t.protein + " g protein" : ""].filter(Boolean).join(" · ");
   const bv = document.getElementById("setBodyVal");
@@ -946,10 +946,10 @@ function renderProgramView() {
   }).join("");
 
   const pills = `<span class="on">${esc(String(program.source || "program"))}</span><span>${maxWeek} weeks</span>${program.structure.session?.days ? `<span>${program.structure.session.days} days/wk</span>` : `<span>${perWeek} days/wk</span>`}`;
-  el.innerHTML = `<div class="tf-wk tf-wk-plan">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div><div class="tf-prog-head"><button type="button" class="chg" id="tfChangeProgram">Change program</button><div class="pills">${pills}</div><h2>${esc(program.name)}</h2></div>
+  el.innerHTML = `<div class="tf-wk tf-wk-plan">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div><div class="tf-prog-head"><button type="button" class="chg" id="tfChangeProgram">Change program</button><div class="pills">${pills}</div><h2>${esc(tfTitle(program.name))}</h2></div>
     <div class="tf-wktabs" id="tfWkTabs">${tabs}</div>
     <div class="tf-pbar"><b>${pct}%</b><div class="bar"><i style="width:${pct}%"></i></div><span>${done === null ? `wk ${cur} / ${maxWeek}` : `${done} / ${total}`}</span></div>
-    <div class="tf-pnote">${esc(String(phase?.phase || ""))}${isDeload ? " · deload week" : ""}${wk !== cur ? ` · viewing week ${wk}` : ""}${days.some(d => d.fixed && d.fixed.exercises.some(f => KB_FINISHER_ROTATION[f.id])) ? " · push-up and core finishers rotate weekly" : ""}</div>
+    <div class="tf-pnote">${esc(tfTitle(String(phase?.phase || "")))}${isDeload ? " · deload week" : ""}${wk !== cur ? ` · viewing week ${wk}` : ""}${days.some(d => d.fixed && d.fixed.exercises.some(f => KB_FINISHER_ROTATION[f.id])) ? " · push-up and core finishers rotate weekly" : ""}</div>
     <div class="tf-days-list">${cards}</div>`;
   const on = el.querySelector("#tfWkTabs button.on");
   if (on) { const bar = el.querySelector("#tfWkTabs"); bar.scrollLeft = on.offsetLeft - 16; }

@@ -3,7 +3,7 @@
   "short_name": "Train & Fuel",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#14151B",
   "theme_color": "#000000",
   "icons": [
     {

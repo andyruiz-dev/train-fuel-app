@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest";r.classList.add("tf-loading");r.classList.add("tf-splash");var t0=Date.now(),iv=setInterval(function(){var e=Date.now()-t0;if((e>=3200&&!r.classList.contains("tf-loading"))||e>=6500){clearInterval(iv);r.classList.add("tf-splash-out");setTimeout(function(){r.classList.remove("tf-splash");r.classList.remove("tf-splash-out")},450)}},100);setTimeout(function(){r.classList.remove("tf-loading")},2500)}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
+<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest";r.classList.add("tf-loading");var ns=sessionStorage.getItem("tf_nosplash");if(ns)sessionStorage.removeItem("tf_nosplash");if(!ns)r.classList.add("tf-splash");var t0=Date.now(),iv=setInterval(function(){var e=Date.now()-t0;if((e>=3500&&!r.classList.contains("tf-loading"))||e>=6500){clearInterval(iv);r.classList.add("tf-splash-out");setTimeout(function(){r.classList.remove("tf-splash");r.classList.remove("tf-splash-out")},450)}},100);setTimeout(function(){r.classList.remove("tf-loading")},2500)}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
     <button type="button" id="tfHomeBtn" aria-label="Home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
     <button id="profileBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="syncDot" class="status-dot"></span></button>
   </div>
-  <span id="headerProgramName" hidden></span><span id="syncLabel" hidden>connecting…</span>
+  <span id="headerProgramName" hidden></span><span id="syncLabel" hidden>Connecting…</span>
 </header>
 <div id="dayHero"><div id="dayWord"></div><div id="daySub"></div></div>
 <div id="wkRibbon" role="group" aria-label="This week"></div>
@@ -56,7 +56,7 @@
                 <input class="fx1" type="text" inputmode="decimal" id="cardioDistance" placeholder="Distance (mi)">
                 <input class="fx1" type="text" inputmode="numeric" id="cardioDuration" placeholder="Duration (min)">
               </div>
-              <input type="text" inputmode="numeric" id="cardioWeight" placeholder="Weight carried (lbs)" style="margin-top:8px; display:none;" hidden>
+              <input type="text" inputmode="numeric" id="cardioWeight" placeholder="Weight carried (lb)" style="margin-top:8px; display:none;" hidden>
               <button class="secondary mt8 w100" id="saveCardioBtn">Save</button>
             </div>
             <a id="findBarLink" class="hidden" href="https://www.google.com/maps/search/?api=1&query=calisthenics+park+outdoor+gym+pull-up+bars" target="_blank" rel="noopener" style="display:block; color:var(--accent); font-size:14px; padding:2px 0 10px;">Find an outdoor gym or pull-up bar nearby ↗</a>
@@ -133,7 +133,7 @@
     </div>
     <div class="tf-photo-extra">
       <input type="text" id="scanNote" style="border-radius:12px;" placeholder="Note for the photo, e.g. 'half portion' (optional)">
-      <button class="danger-link" id="foodPhotoChoose" style="color:var(--accent);">or choose one from your gallery</button>
+      <button class="danger-link" id="foodPhotoChoose" style="color:var(--accent);">Or choose one from your gallery</button>
       <button class="danger-link" id="barcodeBtn" style="color:var(--accent);">Scan a barcode (exact label numbers)</button>
     </div>
     </div>
@@ -265,17 +265,17 @@
 
       <div class="card">
         <details class="exercise-group">
-          <summary>Daily short: rings and bodyweight</summary>
+          <summary>Daily Short: Rings and Bodyweight</summary>
           <div style="padding-top:6px;">
             <div class="meta">Five short sessions a week, 15 to 20 minutes each: push and core, pull and legs, then a full-body day. Rings and bodyweight only, no swings, back-friendly leg work. Monday, Tuesday, Thursday, Friday and Saturday are training days; Wednesday and Sunday are rest. Every session has a one-set minimum version for low-energy days. Tapping the button switches your active program (your old one stays saved) and sets your weekly goal to 5.</div>
-            <button class="primary mt12" id="addDailyProgramBtn">Add and start daily short</button>
+            <button class="primary mt12" id="addDailyProgramBtn">Add and start Daily Short</button>
           </div>
         </details>
       </div>
 
       <div class="card">
         <details class="exercise-group">
-          <summary>Kettlebell program (older plan, one bell)</summary>
+          <summary>Kettlebell Program (older plan, one bell)</summary>
           <div style="padding-top:6px;">
             <div class="meta">A 12-week A/B full-body plan: swings, goblet squats, presses, rows, cleans, carries and get-ups, with posture and hip warm-ups and cool-downs. Same exercises every time, so it won't shuffle. Travel mode swaps each bell move for a bodyweight one, so it works in a hotel room. Add it here, then tap Use under Saved programs.</div>
             <button class="primary mt12" id="addKbProgramBtn">Add kettlebell program</button>
@@ -370,7 +370,7 @@
           <div class="field-label mt8">Waist (in, optional)</div>
           <input type="text" inputmode="decimal" id="waistInput" placeholder="Waist">
           <div id="waistExplainer">
-            <div class="meta mt6">Add waist now and then for a body-fat estimate (Relative Fat Mass). Measure at the belly button, snug but not tight. It helps tell building muscle from a real stall. Needs your height set once in Settings.</div>
+            <div class="meta mt6">Add waist now and then for a body-fat estimate (relative fat mass). Measure at the belly button, snug but not tight. It helps tell building muscle from a real stall. Needs your height set once in Settings.</div>
             <button class="danger-link mt4" id="dismissWaistExplainerBtn">Got it, don't show this again</button>
           </div>
         </details>
@@ -380,7 +380,7 @@
         <div class="tf-tile-q">How's your energy?</div>
         <div class="row" id="checkinEnergyChips" style="flex-wrap:nowrap; gap:6px;">
           <div class="chip" data-energy="low">Low</div>
-          <div class="chip" data-energy="normal">Ok</div>
+          <div class="chip" data-energy="normal">OK</div>
           <div class="chip" data-energy="high">High</div>
         </div>
         <button class="primary" id="saveDailyCheckinBtn" style="margin-top:12px;">Save</button>
@@ -501,7 +501,7 @@
 
   <!-- SETTINGS -->
   <section id="tab-settings" class="tab-panel hidden">
-    <div class="tf-screen-head"><div class="tf-kicker" id="tfSetKicker">YOUR TARGETS AND TOOLS</div><h1>Settings</h1></div>
+    <div class="tf-screen-head"><div class="tf-kicker" id="tfSetKicker">Your targets and tools</div><h1>Settings</h1></div>
     <div class="tf-tiles mb6" id="tfSetTiles"></div>
     <button type="button" class="tf-setrow" id="setProgramsRow"><span>Programs</span><b aria-hidden="true">›</b></button>
     <div class="tf-sec">Targets</div>
@@ -538,7 +538,7 @@
     <details class="exercise-group tf-row" id="setBodyDetails">
       <summary>Body composition<span class="tf-sv" id="setBodyVal"></span></summary>
       <div class="mt12">
-      <details class="tf-more"><summary>Why height?</summary><p class="meta mb10">Height is only needed if you log a waist measurement for a Relative Fat Mass body-fat % estimate. Goals (optional) power the start → goal forecast shown on the Body composition card.</p></details>
+      <details class="tf-more"><summary>Why height?</summary><p class="meta mb10">Height is only needed if you log a waist measurement for a relative fat mass body-fat % estimate. Goals (optional) power the start → goal forecast shown on the Body composition card.</p></details>
       <div class="field"><div class="field-label">Height (in)</div><input type="text" inputmode="decimal" id="heightInches" placeholder="70"></div>
       <div class="row mt8">
         <div class="field"><div class="field-label">Goal weight (lb)</div><input type="text" inputmode="decimal" id="goalWeightInput" placeholder="optional"></div>

@@ -105,7 +105,7 @@ function dailyShortProgram() {
     { day: "Full Body", slots: [S("push", 2), S("pull", 2), S("legs", 2), S("core", 2)] },
   ];
   const phase = (label, ws) => ({ phase: label, week_start: ws, week_end: ws + 3, deload_weeks: [ws + 3], days: days() });
-  const name = "Daily short: rings and bodyweight";
+  const name = "Daily Short: Rings and Bodyweight";
   return {
     id: "prog-daily-" + Date.now(),
     name,
@@ -119,8 +119,8 @@ function dailyShortProgram() {
       equipment: ["bodyweight", "rings", "parallettes", "ab wheel"],
       avoid: ["good-morning-bw"],
       phases: [
-        phase("Block 1: build the habit", 1), phase("Block 2: add reps", 5), phase("Block 3: harder variations", 9),
-        phase("Block 4: keep going", 13), phase("Block 5: keep going", 17), phase("Block 6: keep going", 21),
+        phase("Block 1: Build the Habit", 1), phase("Block 2: Add Reps", 5), phase("Block 3: Harder Variations", 9),
+        phase("Block 4: Keep Going", 13), phase("Block 5: Keep Going", 17), phase("Block 6: Keep Going", 21),
       ],
     },
   };

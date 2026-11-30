@@ -47,9 +47,9 @@ function renderTodayTop() {
   el.innerHTML = `<div class="tf-wk">${strip}</div>`;
   const tl = document.getElementById("tfTodayTiles");
   if (tl) tl.innerHTML = `<div class="tf-t2s">
-      <div class="tf-t2"><div class="k">WEIGHT</div><div class="v">${weight}</div><div class="s">${weight === "—" ? "not logged" : "lb"}</div></div>
-      <div class="tf-t2"><div class="k">WALK</div><div class="rg">${ring(mins / 30, "var(--accent)")}<b>${Math.round(mins)}</b></div><div class="s">min today</div></div>
-      <div class="tf-t2"><div class="k">WEEK</div><div class="rg">${ring(wk / goal, "var(--gold)")}<b>${wk}/${goal}</b></div><div class="s">workouts</div></div>
+      <div class="tf-t2"><div class="k">WEIGHT</div><div class="v">${weight}</div><div class="s">${weight === "—" ? "Not logged" : "lb"}</div></div>
+      <div class="tf-t2"><div class="k">WALK</div><div class="rg">${ring(mins / 30, "var(--accent)")}<b>${Math.round(mins)}</b></div><div class="s">Min today</div></div>
+      <div class="tf-t2"><div class="k">WEEK</div><div class="rg">${ring(wk / goal, "var(--gold)")}<b>${wk}/${goal}</b></div><div class="s">Workouts</div></div>
     </div>
     <div class="tf-coach1"><b>COACH</b><span>${escapeHtml(msg)}</span></div>`;
 }
@@ -955,7 +955,7 @@ if ("serviceWorker" in navigator) {
     if (!hadController || reloaded) return;
     const sp = document.getElementById("sessionPanel");
     if (sp && !sp.classList.contains("hidden") && sp.offsetParent !== null) return;
-    reloaded = true; location.reload();
+    reloaded = true; try { sessionStorage.setItem("tf_nosplash", "1"); } catch (e) {} location.reload();
   });
 }
 
@@ -972,7 +972,7 @@ if ("serviceWorker" in navigator) {
     bar.style.opacity = Math.min(1, pulled / 90); bar.style.transform = "translateX(-50%) scaleX(" + Math.min(1, pulled / 90) + ")";
   }, { passive: true });
   m.addEventListener("touchend", () => {
-    if (y0 != null && pulled > 90) { bar.classList.add("go"); location.reload(); }
+    if (y0 != null && pulled > 90) { bar.classList.add("go"); try { sessionStorage.setItem("tf_nosplash", "1"); } catch (e) {} location.reload(); }
     else { bar.style.opacity = 0; }
     y0 = null; pulled = 0;
   }, { passive: true });
