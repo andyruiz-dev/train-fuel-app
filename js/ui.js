@@ -1016,6 +1016,19 @@ const DEMO_IDS = {
   "frog stand (crow pose)": "99tU2BLRVgo", "tuck front lever": "EkdHh8DYlQ0", "wall handstand hold": "sdnSvETgPbU",
   "goblet squat": "3O77G_yiFUw", "kettlebell goblet squat": "bOSuODsyd6g", "kettlebell swing": "l4pTZYs2h-w", "one-hand kettlebell swing": "l4pTZYs2h-w",
   "kettlebell floor press": "eZYyC4IyJgc", "kettlebell halo": "z8f3M4xImto", "kettlebell single-leg romanian deadlift": "iRg5hGqs45s",
+  "turkish get-up": "MA15oiX4XhE", "kettlebell snatch": "FXq3iLcb5P0", "kettlebell windmill": "2sD7p45DMhw",
+  "kettlebell clean to rack": "6AIlgwod8cY", "kettlebell bent-over row": "BxASedqrj70", "kettlebell deadlift": "-N4NjwW7bGA",
+  "kettlebell half-kneeling press": "Qf_czCGqu-8", "kettlebell dead high pull": "acHLSe2rsKw", "ring archer push-up": "xtnjc4WuuLI",
+  "ring biceps curl": "HObU9DN4TQg", "ring biceps curl (feet elevated)": "HObU9DN4TQg", "ring triceps extension": "wACo_KKsfkI",
+  "ring face pull": "2QKOZQehkcM", "ring ab rollout": "or7xH0BirKw", "skin the cat": "eAHkE3BfcAg",
+  "german hang": "5KaDOUeMY98", "assisted german hang": "5KaDOUeMY98", "toes to rings": "yAHl-4aBr0I",
+  "diamond push-up": "8qo13azGWIY", "knee push-up": "gpT42UP9YKU", "incline push-up": "y8I66lWtNB8",
+  "incline push-up (high)": "y8I66lWtNB8", "decline push-up": "s0Ol3y_uA4I", "archer push-up": "rvHTofenk-Y",
+  "bird dog": "LaLKNS7mxrk", "cat-cow": "LIVJZZyZ2qM", "lateral lunge": "jR4DigqJ3d0",
+  "cossack squat": "Zi_x6s6YXHo", "v-up": "DfVArP2V6kg", "hollow rock": "gas_AFCRPxY",
+  "burpee": "fZx6nxKMq4E", "bear crawl": "-9L3rTrYo4Q", "mountain climbers": "gW-q50V6Z_0",
+  "nordic curl": "65UNd6ienHw", "dragon flag": "Q8OjRwJWPt8", "shrimp squat": "JNTnmMsnXNg",
+  "wall sit": "JQ2JBphtUk8", "negative pull-up": "-M2M_tTOB_4", "ring archer pull-up": "qX8xmmmG4Q4",
 };
 function openDemoPlayer(name) {
   const id = DEMO_IDS[String(name).trim().toLowerCase()];
