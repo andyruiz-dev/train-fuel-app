@@ -10,11 +10,11 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest";r.classList.add("tf-loading");setTimeout(function(){r.classList.remove("tf-loading")},2500)}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
+<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest";r.classList.add("tf-loading");r.classList.add("tf-splash");var t0=Date.now(),iv=setInterval(function(){var e=Date.now()-t0;if((e>=3200&&!r.classList.contains("tf-loading"))||e>=6500){clearInterval(iv);r.classList.add("tf-splash-out");setTimeout(function(){r.classList.remove("tf-splash");r.classList.remove("tf-splash-out")},450)}},100);setTimeout(function(){r.classList.remove("tf-loading")},2500)}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="tfSplash" aria-hidden="true"><img src="icons/mark.svg" alt=""><div class="tf-wm">TRAIN <i>&amp;</i> FUEL</div><div class="tf-tag">Train hard. Fuel right.</div></div>
+<div id="tfSplash" aria-hidden="true"><img src="icons/mark.svg" alt=""><div class="tf-wm">TRAIN <i>&amp;</i> FUEL</div><div class="tf-tag">Train hard. Fuel right.</div><div class="tf-bar"><i></i></div></div>
 
 <header>
   <div class="hl"><button type="button" id="tfBackBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img class="tf-mark" src="icons/mark.svg" alt=""><h1 id="hTitle">Coach</h1><span id="hDate"></span></div>
