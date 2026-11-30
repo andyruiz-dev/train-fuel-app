@@ -14,9 +14,10 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="tfSplash" aria-hidden="true"><img src="icons/mark.svg" alt=""><div class="tf-wm">TRAIN <i>&amp;</i> FUEL</div><div class="tf-tag">Rings. Iron. Food.</div></div>
 
 <header>
-  <div class="hl"><button type="button" id="tfBackBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="hTitle">Coach</h1><span id="hDate"></span></div>
+  <div class="hl"><button type="button" id="tfBackBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img class="tf-mark" src="icons/mark.svg" alt=""><h1 id="hTitle">Coach</h1><span id="hDate"></span></div>
   <div class="hr">
     <button type="button" id="tfHomeBtn" aria-label="Home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
     <button id="profileBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="syncDot" class="status-dot"></span></button>
@@ -31,6 +32,7 @@
   <!-- TODAY -->
   <section id="tab-today" class="tab-panel">
     <div class="tf-screen-head" hidden><div class="tf-kicker" id="tfKicker"></div><h1>Today</h1></div>
+    <div class="tf-brandrow"><span class="tf-wm">TRAIN <i>&amp;</i> FUEL</span></div>
     <div id="tfNudge" class="tf-nudge hidden"></div>
     <div id="tfTodayTop"></div>
 
