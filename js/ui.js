@@ -920,7 +920,7 @@ function refreshViews() {
   renderRecentCardio();
   renderStartingLevelSettings();
   renderMacroSummary();
-  try { renderPhotos(); renderReminderSettings(); checkReminder(); } catch (e) {}
+  try { renderPhotos(); renderReminderSettings(); checkReminder(); syncPhotos(); } catch (e) {}
   renderQuickProteinChips();
   renderQuickDrinkChips();
   renderFoodLogList();

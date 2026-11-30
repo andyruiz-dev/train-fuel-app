@@ -53,3 +53,14 @@ BEGIN
   INSERT INTO app_state_history (data, saved_at) VALUES (OLD.data, OLD.updated_at);
   DELETE FROM app_state_history WHERE id NOT IN (SELECT id FROM app_state_history ORDER BY id DESC LIMIT 96);
 END;
+
+-- Progress photos (resized JPEG as base64). No list route: the app keeps the ids in its state.
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  ts INTEGER NOT NULL,
+  angle TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  data TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);

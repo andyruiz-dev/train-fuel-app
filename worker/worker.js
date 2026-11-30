@@ -17,12 +17,15 @@
  *   POST /api/generate           -> proxy to Claude: generate a program OR a single workout
  *   POST /api/import             -> proxy to Claude: parse uploaded PDF/JPEG program files
  *   POST /api/food-scan          -> proxy to Claude vision: estimate macros from a food photo
+ *   GET/PUT/DELETE /api/photos/:id -> progress photos (need the APP_TOKEN secret; no list route, ids live in the app state)
+ *
+ * Secret (optional but recommended): APP_TOKEN. When set, every /api call needs "Authorization: Bearer <APP_TOKEN>".
  */
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 function json(data, status = 200) {
@@ -72,6 +75,23 @@ ALWAYS:
 - Whole numbers only. Set "confidence" to "low" if you could not see the item clearly or the portion is a guess.
 - Reply with ONLY the JSON object requested.`;
 
+// Optional access passphrase. When the APP_TOKEN secret is set, every /api request must send
+// "Authorization: Bearer <APP_TOKEN>". When it is not set the API stays open, as before.
+function sameText(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+function authorized(request, env) {
+  if (!env.APP_TOKEN) return true;
+  const h = request.headers.get("Authorization") || "";
+  return h.startsWith("Bearer ") && sameText(h.slice(7), String(env.APP_TOKEN));
+}
+const PHOTO_ID = /^[0-9a-f-]{36}$/;
+const MAX_PHOTO_B64 = 700000;   // about 500 KB of image
+const MAX_PHOTOS = 300;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -80,8 +100,39 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: CORS });
     }
+    if (path.startsWith("/api/") && !authorized(request, env)) {
+      return json({ error: "unauthorized" }, 401);
+    }
 
     try {
+      // ---- progress photos (private: only stored when an access passphrase is set) ----
+      if (path.startsWith("/api/photos/")) {
+        if (!env.APP_TOKEN) return json({ error: "photos need an access passphrase (APP_TOKEN)" }, 403);
+        const id = path.split("/").pop();
+        if (!PHOTO_ID.test(id)) return json({ error: "bad id" }, 400);
+        if (request.method === "GET") {
+          const row = await env.DB.prepare("SELECT mime, data, ts, angle FROM photos WHERE id = ?").bind(id).first();
+          return row ? json(row) : json({ error: "not found" }, 404);
+        }
+        if (request.method === "PUT") {
+          const b = await request.json();
+          const angle = ["Front", "Side", "Back"].includes(b.angle) ? b.angle : "Front";
+          if (typeof b.data !== "string" || b.data.length < 100 || b.data.length > MAX_PHOTO_B64) return json({ error: "bad photo" }, 400);
+          const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos").first();
+          const have = await env.DB.prepare("SELECT 1 AS x FROM photos WHERE id = ?").bind(id).first();
+          if (!have && n && n.n >= MAX_PHOTOS) return json({ error: "photo limit reached" }, 429);
+          await env.DB.prepare(
+            `INSERT INTO photos (id, ts, angle, mime, data, bytes, created_at) VALUES (?, ?, ?, 'image/jpeg', ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET angle = excluded.angle`
+          ).bind(id, Number(b.ts) || Date.now(), angle, b.data, b.data.length, new Date().toISOString()).run();
+          return json({ ok: true });
+        }
+        if (request.method === "DELETE") {
+          await env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(id).run();
+          return json({ ok: true });
+        }
+      }
+
       // ---- durable state blob ----
       if (path === "/api/state" && request.method === "GET") {
         const row = await env.DB.prepare(
