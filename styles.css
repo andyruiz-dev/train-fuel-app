@@ -1495,3 +1495,19 @@ html.tf-loading main{visibility:hidden}
 #photosBody .meta{font-size:13px; color:var(--text-muted); line-height:1.4}
 #photosBody .tf-phadd{background:var(--accent); color:#06101f; border-radius:999px; min-height:48px; font-weight:600; font-size:16px; cursor:pointer}
 #photosBody .chip{cursor:pointer}
+
+/* ---- Branding: splash, header mark, Today wordmark ---- */
+#tfSplash{display:none}
+html.tf-loading #tfSplash{display:flex; position:fixed; inset:0; z-index:9999; background:#14151B; flex-direction:column; align-items:center; justify-content:center; gap:14px}
+#tfSplash img{width:96px; height:96px; animation:tfPop .5s ease-out both}
+.tf-wm{font-family:'Big Shoulders Display',var(--font-display); font-weight:900; letter-spacing:.14em; text-transform:uppercase; line-height:1}
+.tf-wm i{font-style:normal; color:#F0A81A}
+#tfSplash .tf-wm{font-size:34px; color:#F2F0EA}
+#tfSplash .tf-tag{font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:#8F92A0; font-weight:700}
+@keyframes tfPop{from{opacity:0; transform:scale(.86)}to{opacity:1; transform:none}}
+.tf-mark{width:28px; height:28px; margin-right:10px; align-self:center; flex:none}
+#tfBackBtn:not([hidden]) ~ .tf-mark{display:none}
+.tf-brandrow{display:flex; align-items:center; gap:10px; padding:4px 2px 12px}
+.tf-brandrow img{width:30px; height:30px}
+.tf-brandrow .tf-wm{font-size:20px; color:var(--text)}
+@media (prefers-reduced-motion:reduce){#tfSplash img{animation:none}}
