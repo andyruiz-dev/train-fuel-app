@@ -1084,6 +1084,13 @@ const DEMO_IDS = {
   "kettlebell curl": "OfgQrQCLJsk", "kettlebell overhead triceps extension": "Q09iNPS4LSc", "ring reverse fly": "ix2Fy4XxYUY",
   "lean-away lateral raise": "u4BNqmk2TXU", "kettlebell hammer curl": "AM8FaFKEbBo", "kettlebell floor skull-crusher": "DadrKMWXEZg",
   "kettlebell pullover": "C9WHRsKJQ9k", "kettlebell goblet carry": "BE_R2xKTkug", "kettlebell push press": "cK4fCJY2yvM",
+  "wheel bridge": "tSvmWU-0Zo0", "full bridge": "tSvmWU-0Zo0", "wall bridge": "_o5qdGJYXAs",
+  "standing twist": "QQMri8bsjy8", "bodyweight complex": "ijLQEDhUTpg", "box squat (high box)": "IOP7RY8fQLE",
+  "explosive high pull-up": "f69g4QA0aUo", "ring typewriter push-up": "UGQ_1e37j0E", "wall push-up (feet back)": "b01muAD0_NI",
+  "pike push-up (hands elevated)": "XckEEwa1BPI", "push-up (3-second lower)": "zF0jbubK_jU", "step-up (high step)": "Rw2G90nhgSg",
+  "ring close-grip push-up": "dSRY2IHqOsI", "ring pullover": "kBYUaWb9h-E", "advanced tuck l-sit": "NeJDHqCt-Iw",
+  "assisted tuck front lever": "EkdHh8DYlQ0", "l-sit archer pull-up": "qX8xmmmG4Q4", "parallette pseudo planche push-up": "tCTdAf0iz_o",
+  "parallette plank shoulder taps": "NV55raYCP0E", "parallette l-sit compression": "SSObIetKzoE",
 };
 function openDemoPlayer(name) {
   const id = DEMO_IDS[String(name).trim().toLowerCase()];
