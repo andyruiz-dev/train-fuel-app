@@ -888,6 +888,7 @@ async function init() {
       document.getElementById("foodLogDate").value = localDateStr();
       refreshViews();
       sig0 = tfSig(); fast = true;
+      document.documentElement.classList.remove("tf-loading");
     }
   } catch (e) { fast = false; }
   await Promise.all([loadState(), loadExercises(), loadPrograms()]);
@@ -896,6 +897,7 @@ async function init() {
   try { localStorage.setItem("tf_ex_cache", JSON.stringify(exercises)); localStorage.setItem("tf_prog_cache", JSON.stringify(programs)); } catch (e) {}
   document.getElementById("foodLogDate").value = localDateStr();
   if (!fast || tfSig() !== sig0) refreshViews();
+  document.documentElement.classList.remove("tf-loading");
   checkScanInterrupted();
 }
 function tfSig() { try { return (state._savedAt || 0) + "|" + JSON.stringify(programs).length + "|" + (exercises || []).length + "|" + JSON.stringify(state.logs || []).length; } catch (e) { return String(Math.random()); } }

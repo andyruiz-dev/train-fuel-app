@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest"}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
+<script>try{var r=document.documentElement;r.dataset.mode=localStorage.getItem("tf_mode")||"dark";r.dataset.kind=localStorage.getItem("tf_kind")||"rest";r.classList.add("tf-loading");setTimeout(function(){r.classList.remove("tf-loading")},2500)}catch(e){document.documentElement.dataset.mode="dark";document.documentElement.dataset.kind="rest"}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
         <summary style="cursor:pointer; font-family:var(--font-display); font-size:16px; font-weight:600; letter-spacing:0.2px; list-style:none;">Today's workout</summary>
         <div class="tf-today-col tf-off mt10">
           <div id="recoveryCautionNote"></div>
-          <div id="todayWorkout"><div class="tf-noprog"><h3>Pick a program to start</h3><p>Your daily workout shows up here once you choose one.</p><button type="button" class="primary w100" data-goto-plan>Choose a program</button></div></div>
+          <div id="todayWorkout"></div>
           <button class="primary mt10 w100" id="startSessionBtn" disabled>Start workout</button>
           <button class="secondary mt8 w100" id="minimumDayBtn" disabled>Minimum day</button>
           <div id="tfQuickRow">
