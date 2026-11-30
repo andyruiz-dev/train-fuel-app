@@ -161,7 +161,7 @@ async function syncPhotos() {
     // 4) photos deleted on another device
     const idx2 = new Set((state.photos || []).map(x => x.id));
     for (const r of local) if (r.cloud && !idx2.has(r.id)) { await phDel(r.id); }
-    status = off ? "Backup is off: set an access passphrase on the server first (see Settings). Photos are on this device only for now."
+    status = off ? "Backup is waiting: the app is not locked to this device yet. Photos are on this device only for now."
       : waiting ? waiting + " photo" + (waiting > 1 ? "s" : "") + " waiting to back up. They'll upload when you're online."
       : "Backed up to your cloud database. Clearing browser history won't delete them.";
     if (restored) status += " Restored " + restored + ".";

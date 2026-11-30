@@ -83,10 +83,30 @@ function sameText(a, b) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-function authorized(request, env) {
-  if (!env.APP_TOKEN) return true;
+// Who may call the API. The first device to open the app "claims" it (POST /api/claim with a random
+// key it made itself); from then on every /api call needs a claimed key. Before the first claim the
+// API stays open so nothing breaks. An APP_TOKEN secret, if you set one, also works as a key.
+const ALLOWED_ORIGINS = ["https://andyruiz-dev.github.io"];
+function originOk(request) {
+  const o = request.headers.get("Origin");
+  if (!o) return true;   // not a browser page (curl, server code): decided by the key check
+  return ALLOWED_ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+}
+async function sha256hex(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function keyState(request, env) {
   const h = request.headers.get("Authorization") || "";
-  return h.startsWith("Bearer ") && sameText(h.slice(7), String(env.APP_TOKEN));
+  const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
+  if (env.APP_TOKEN && tok && sameText(tok, String(env.APP_TOKEN))) return { claimed: true, ok: true };
+  let n = 0;
+  try { n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_keys").first()).n || 0; } catch (e) { n = 0; }
+  const claimed = n > 0 || !!env.APP_TOKEN;
+  if (!claimed) return { claimed: false, ok: true };
+  if (!tok) return { claimed: true, ok: false };
+  const row = await env.DB.prepare("SELECT 1 AS x FROM auth_keys WHERE hash = ?").bind(await sha256hex(tok)).first();
+  return { claimed: true, ok: !!row };
 }
 const PHOTO_ID = /^[0-9a-f-]{36}$/;
 const MAX_PHOTO_B64 = 700000;   // about 500 KB of image
@@ -100,14 +120,30 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: CORS });
     }
-    if (path.startsWith("/api/") && !authorized(request, env)) {
-      return json({ error: "unauthorized" }, 401);
+    let ks = { claimed: false, ok: true };
+    if (path.startsWith("/api/")) {
+      if (!originOk(request)) return json({ error: "forbidden origin" }, 403);
+      ks = await keyState(request, env);
+      if (path === "/api/claim" && request.method === "POST") {
+        try {
+          const b = await request.json();
+          if (typeof b.token !== "string" || !/^[0-9a-f]{32,128}$/.test(b.token)) return json({ error: "bad key" }, 400);
+          const hash = await sha256hex(b.token), now = new Date().toISOString();
+          if (!ks.claimed) {
+            const r = await env.DB.prepare("INSERT INTO auth_keys (hash, created_at) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM auth_keys)").bind(hash, now).run();
+            return r.meta && r.meta.changes ? json({ ok: true, claimed: true }) : json({ error: "already claimed" }, 409);
+          }
+          if (ks.ok) { await env.DB.prepare("INSERT OR IGNORE INTO auth_keys (hash, created_at) VALUES (?, ?)").bind(hash, now).run(); return json({ ok: true }); }
+          return json({ error: "already claimed" }, 409);
+        } catch (e) { return json({ error: String(e) }, 500); }
+      }
+      if (!ks.ok) return json({ error: "unauthorized" }, 401);
     }
 
     try {
       // ---- progress photos (private: only stored when an access passphrase is set) ----
       if (path.startsWith("/api/photos/")) {
-        if (!env.APP_TOKEN) return json({ error: "photos need an access passphrase (APP_TOKEN)" }, 403);
+        if (!ks.claimed) return json({ error: "photos need the app to be locked to your device first" }, 403);
         const id = path.split("/").pop();
         if (!PHOTO_ID.test(id)) return json({ error: "bad id" }, 400);
         if (request.method === "GET") {

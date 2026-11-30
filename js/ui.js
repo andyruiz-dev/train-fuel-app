@@ -891,6 +891,7 @@ async function init() {
       document.documentElement.classList.remove("tf-loading");
     }
   } catch (e) { fast = false; }
+  await tfEnsureClaimed();
   await Promise.all([loadState(), loadExercises(), loadPrograms()]);
   try { applyMode(state.settings?.mode || localStorage.getItem("tf_mode") || "dark"); } catch (e) {}
   await migrateKbProgramArms();
