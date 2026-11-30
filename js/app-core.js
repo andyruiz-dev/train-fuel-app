@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "2026-11-30 Weigh-in date";
+const APP_BUILD = "2026-11-30 Fresh resume";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -470,3 +470,17 @@ async function persistNow() {
 window.addEventListener("online", () => { if (isDirty()) saveStateRemote(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (isDirty()) saveStateRemote(); else pullRemoteIfChanged(); });
 setInterval(() => { if (isDirty() && !document.hidden) saveStateRemote(); }, 60000);
+// Coming back after a while (or on a new day) restarts the app fresh instead of
+// resuming a stale screen: lands on Today with today's date and the latest data.
+// Never during a workout, and unsynced changes are saved first.
+let tfHiddenAt = 0, tfLoadDay = new Date().toDateString();
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) { tfHiddenAt = Date.now(); return; }
+  if (!tfHiddenAt) return;
+  const away = Date.now() - tfHiddenAt; tfHiddenAt = 0;
+  if (away < 10 * 60000 && new Date().toDateString() === tfLoadDay) return;
+  try { if (typeof session !== "undefined" && session) return; } catch (e) {}
+  try { if (isDirty()) await persistNow(); if (isDirty()) return; } catch (e) { return; }
+  location.reload();
+});
+
