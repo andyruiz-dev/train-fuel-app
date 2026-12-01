@@ -1136,3 +1136,6 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("[data-goto-plan]")) return;
   const t = document.querySelector('nav.tabs .tab-btn[data-tab="programs"]'); if (t) t.click();
 });
+
+// Two-frame move photos: flip start/end every 0.8 s (script-driven so it still moves with Android's "remove animations" on).
+setInterval(() => { if (document.hidden) return; document.querySelectorAll(".tf-exfig img.b").forEach(i => i.classList.toggle("on")); }, 800);
