@@ -597,11 +597,11 @@ function renderSessionInner() {
         ${restDialHtml(remaining, session.restTotal || remaining)}
         <div style="padding:10px 12px; margin-bottom:10px; border:1px solid var(--border); border-radius:8px;">
           <div class="meta" style="text-transform:uppercase; letter-spacing:0.6px; font-size:11px;">Up next${step.supersetLabel ? " · " + step.supersetLabel : ""}</div>
-          ${exFigureHtml(step.name)}<div class="name" style="margin-top:2px;">${step.name}</div>
+          <div class="name" style="margin-top:2px;">${step.name}</div>
           <div class="meta">${step.muscle_group} · set ${step.setNum} of ${step.totalSets} · ${isHoldExercise(step.name) ? "target " + (parseRepRange(step.reps).max || parseRepRange(step.reps).min || 20) + "s hold" : step.reps + " reps"}${step.note ? " " + step.note : ""}</div>
           ${stepCueHtml}
         </div>
-        <div class="sx-spacer"></div>
+        <div class="sx-spacer sx-restfig">${exFigureHtml(step.name)}</div>
         <button class="secondary w100" id="skipRestBtn">Skip rest</button>
         <button class="danger-link" style="color:var(--accent); margin-top:8px;" data-quick-note="${escapeHtml(step.name)}">Add a note or question</button>
       </div>`;
