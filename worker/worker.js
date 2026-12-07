@@ -135,7 +135,7 @@ export default {
           }
           if (ks.ok) { await env.DB.prepare("INSERT OR IGNORE INTO auth_keys (hash, created_at) VALUES (?, ?)").bind(hash, now).run(); return json({ ok: true }); }
           return json({ error: "already claimed" }, 409);
-        } catch (e) { return json({ error: String(e) }, 500); }
+        } catch (e) { console.error(e); return json({ error: "server error" }, 500); }
       }
       if (!ks.ok) return json({ error: "unauthorized" }, 401);
     }
@@ -359,7 +359,8 @@ export default {
 
       return json({ error: "not found" }, 404);
     } catch (err) {
-      return json({ error: String(err) }, 500);
+      console.error(err);
+      return json({ error: "server error" }, 500);
     }
   },
 };
