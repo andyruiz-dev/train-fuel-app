@@ -51,7 +51,7 @@ function renderTodayTop() {
       <div class="tf-t2"><div class="k">WALK</div><div class="rg">${ring(mins / 30, "var(--accent)")}<b>${Math.round(mins)}</b></div><div class="s">Min today</div></div>
       <div class="tf-t2"><div class="k">WEEK</div><div class="rg">${ring(wk / goal, "var(--gold)")}<b>${wk}/${goal}</b></div><div class="s">Workouts</div></div>
     </div>
-    <div class="tf-coach1"><b>COACH</b><span>${escapeHtml(msg)}</span></div>`;
+    <div class="tf-coach1"><b>COACH</b><span>${escapeHtml(msg)}</span></div>${typeof soberCardHtml === "function" ? soberCardHtml() : ""}`;
 }
 
 // The big word and one line of context at the top of Coach; also sets the colour of the whole top field.
