@@ -283,6 +283,7 @@ function soberCardHtml() {
       return `<div class="tf-sober"><div class="top"><span class="k">ALCOHOL-FREE</span><span class="b">Best ${s.best || 0} days</span></div>
       <div class="num"><b>Starts ${toStart === 1 ? "tomorrow" : "in " + toStart + " days"}</b></div>
       <div class="msg">${escapeHtml(when + ". Plan it now: clear the house, line up your alternatives, tell one person.")}</div>
+      <button type="button" class="tf-sober-go" data-sober="today">Start today</button>
       <div class="act"><button type="button" data-sober="edit">Edit start</button></div></div>`;
     }
     const n = soberDays(s);
@@ -302,7 +303,9 @@ function soberCardHtml() {
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-sober]"); if (!b) return;
   const s = JSON.parse(JSON.stringify(soberState())); const n = soberDays(s);
-  if (b.dataset.sober === "slip") {
+  if (b.dataset.sober === "today") {
+    s.start = localDateStr();
+  } else if (b.dataset.sober === "slip") {
     if (!confirm(`Reset the count? You keep your best of ${Math.max(s.best || 0, n)} days. One night does not erase the work. Day 1 starts today.`)) return;
     s.best = Math.max(s.best || 0, n); s.slips = (s.slips || []).concat(localDateStr()); s.start = localDateStr();
   } else {
