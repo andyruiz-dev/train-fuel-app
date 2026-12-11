@@ -224,7 +224,7 @@ setInterval(checkReminder, 60000);
 
 // ---- Alcohol-free day counter (Today) ----
 // state.sober = { start: "YYYY-MM-DD" (first alcohol-free day), best: longest run in days, slips: ["YYYY-MM-DD", ...] }
-const SOBER_DEFAULT_START = "2026-12-11";
+const SOBER_DEFAULT_START = "2026-12-14";
 const SOBER_MILESTONES = [3, 7, 14, 21, 30, 45, 60, 90, 120, 150, 180];
 const SOBER_LINES = [
   "Today is one more clear-headed day. That is the whole job.",
@@ -276,7 +276,16 @@ function soberDays(s) {
 }
 function soberCardHtml() {
   try {
-    const s = soberState(), n = soberDays(s);
+    const s = soberState();
+    const toStart = Math.round((new Date(s.start + "T12:00:00") - new Date(localDateStr() + "T12:00:00")) / 864e5);
+    if (toStart > 0) {
+      const when = new Date(s.start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+      return `<div class="tf-sober"><div class="top"><span class="k">ALCOHOL-FREE</span><span class="b">Best ${s.best || 0} days</span></div>
+      <div class="num"><b>Starts ${toStart === 1 ? "tomorrow" : "in " + toStart + " days"}</b></div>
+      <div class="msg">${escapeHtml(when + ". Plan it now: clear the house, line up your alternatives, tell one person.")}</div>
+      <div class="act"><button type="button" data-sober="edit">Edit start</button></div></div>`;
+    }
+    const n = soberDays(s);
     const next = SOBER_MILESTONES.find(m => m > n);
     const prev = [0].concat(SOBER_MILESTONES.filter(m => m <= n)).pop();
     const frac = next ? (n - prev) / (next - prev) : 1;
