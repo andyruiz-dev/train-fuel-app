@@ -1534,3 +1534,17 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-exfig img.b.on{opacity:1;}
 .sx-restfig{display:flex; align-items:center; justify-content:center; min-height:0; margin-bottom:12px;}
 .sx-restfig .tf-exfig{height:100%; min-height:180px; max-height:360px; margin:0;}
+
+/* Alcohol-free counter on Today */
+.tf-sober{margin:14px 0 6px; padding:16px 18px; border:1px solid var(--border); border-radius:20px; background:var(--surface-2,#0D0F14);}
+.tf-sober .top{display:flex; justify-content:space-between; align-items:center;}
+.tf-sober .k{font-size:12px; font-weight:700; letter-spacing:1.2px; color:var(--gold,#E0A21A);}
+.tf-sober .b{font-size:12px; color:var(--text-muted);}
+.tf-sober .num{display:flex; align-items:baseline; justify-content:space-between; margin:6px 0 10px;}
+.tf-sober .num b{font-size:40px; line-height:1.05; font-weight:800; color:var(--text);}
+.tf-sober .num span{font-size:14px; color:var(--text-muted);}
+.tf-sober .bar{height:8px; border-radius:6px; background:rgba(255,255,255,.1); overflow:hidden;}
+.tf-sober .bar i{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#E0A21A,#FFD670);}
+.tf-sober .msg{margin:12px 0 4px; font-size:15px; line-height:1.4; color:var(--text);}
+.tf-sober .act{display:flex; gap:18px; margin-top:8px;}
+.tf-sober .act button{background:none; border:0; padding:10px 6px; min-height:40px; min-width:44px; font-size:14px; color:var(--text-muted); text-decoration:underline;}

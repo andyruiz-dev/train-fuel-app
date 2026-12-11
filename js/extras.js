@@ -221,3 +221,87 @@ document.addEventListener("change", async (e) => {
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkReminder(); });
 setInterval(checkReminder, 60000);
+
+// ---- Alcohol-free day counter (Today) ----
+// state.sober = { start: "YYYY-MM-DD" (first alcohol-free day), best: longest run in days, slips: ["YYYY-MM-DD", ...] }
+const SOBER_DEFAULT_START = "2026-12-11";
+const SOBER_MILESTONES = [3, 7, 14, 21, 30, 45, 60, 90, 120, 150, 180];
+const SOBER_LINES = [
+  "Today is one more clear-headed day. That is the whole job.",
+  "Every alcohol-free day makes tomorrow's workout better.",
+  "You are not giving something up. You are buying back your mornings.",
+  "Sleep, recovery and strength all move in your favor today.",
+  "Keep it simple: train, eat well, drink water, go to bed on time.",
+  "A craving is a wave. It rises, peaks and passes. Ride it out.",
+  "You decided this on a clear day. Trust that person.",
+  "Strong people protect their goals. That is what you are doing.",
+  "Your program is waiting and your body is on your side.",
+  "Boring days build big results. Stack another one.",
+  "If tonight feels hard, text a friend or go for a walk first.",
+  "Nobody ever regretted waking up sharp.",
+  "Progress is quiet. Today's quiet day counts.",
+  "You are proving something to yourself, one day at a time.",
+  "Plan the evening so it feels good without a drink in it.",
+  "Rings, walks, good food. That is a full, strong day.",
+  "Every rep is easier to earn when you slept well.",
+  "You have already done harder things than today.",
+  "Social night? Have your answer ready: \"I'm good, thanks.\"",
+  "The goal is not perfect. The goal is back on track fast.",
+  "Future you is already grateful for today.",
+  "Clear head, steady energy, strong lifts. Keep going.",
+  "Treat yourself with something that helps, not something that costs you.",
+  "Discipline now is freedom later.",
+  "You are building a life you do not need a break from."
+];
+const SOBER_MILE_LINES = {
+  3: "Three days in. The hardest part of any start is the first few. You are past it.",
+  7: "One full week. Your sleep and your training will start to show it.",
+  14: "Two weeks alcohol-free. This is a habit now, not an experiment.",
+  21: "Three weeks. You are well on your way.",
+  30: "30 days. A full month of clear mornings. That is a real achievement.",
+  45: "45 days. Look at how much you have built.",
+  60: "Two months. Your routine is carrying you now.",
+  90: "90 days. You can be proud of this. You earned every one of them.",
+  120: "120 days. Four months of showing up for yourself.",
+  150: "150 days. You are almost at the finish of your goal.",
+  180: "180 days. Six months. You did exactly what you said you would."
+};
+function soberState() {
+  if (!state.sober || !/^\d{4}-\d{2}-\d{2}$/.test(state.sober.start || "")) return { start: SOBER_DEFAULT_START, best: state.sober && state.sober.best || 0, slips: state.sober && state.sober.slips || [] };
+  return state.sober;
+}
+function soberDays(s) {
+  const a = new Date(s.start + "T12:00:00"), b = new Date(localDateStr() + "T12:00:00");
+  return Math.max(1, Math.round((b - a) / 864e5) + 1);
+}
+function soberCardHtml() {
+  try {
+    const s = soberState(), n = soberDays(s);
+    const next = SOBER_MILESTONES.find(m => m > n);
+    const prev = [0].concat(SOBER_MILESTONES.filter(m => m <= n)).pop();
+    const frac = next ? (n - prev) / (next - prev) : 1;
+    const dayKey = Number(localDateStr().replace(/-/g, ""));
+    const line = SOBER_MILE_LINES[n] || SOBER_LINES[(dayKey + n) % SOBER_LINES.length];
+    const best = Math.max(s.best || 0, n);
+    return `<div class="tf-sober"><div class="top"><span class="k">ALCOHOL-FREE</span><span class="b">Best ${best} ${best === 1 ? "day" : "days"}</span></div>
+      <div class="num"><b>Day ${n}</b><span>${next ? (next - n) + (next - n === 1 ? " day to " : " days to ") + next : "Goal reached"}</span></div>
+      <div class="bar"><i style="width:${Math.max(4, Math.round(frac * 100))}%"></i></div>
+      <div class="msg">${escapeHtml(line)}</div>
+      <div class="act"><button type="button" data-sober="edit">Edit start</button><button type="button" data-sober="slip">I slipped</button></div></div>`;
+  } catch (e) { return ""; }
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-sober]"); if (!b) return;
+  const s = JSON.parse(JSON.stringify(soberState())); const n = soberDays(s);
+  if (b.dataset.sober === "slip") {
+    if (!confirm(`Reset the count? You keep your best of ${Math.max(s.best || 0, n)} days. One night does not erase the work. Day 1 starts today.`)) return;
+    s.best = Math.max(s.best || 0, n); s.slips = (s.slips || []).concat(localDateStr()); s.start = localDateStr();
+  } else {
+    const v = prompt("First alcohol-free day (YYYY-MM-DD):", s.start); if (!v) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.trim()) || isNaN(new Date(v.trim() + "T12:00:00"))) { alert("Use the format 2026-12-11."); return; }
+    s.start = v.trim();
+  }
+  state.sober = s;
+  try { await persistNow(); } catch (err) {}
+  try { renderTodayTop(); } catch (err) {}
+});
