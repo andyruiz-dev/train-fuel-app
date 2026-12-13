@@ -278,12 +278,11 @@ function soberCardHtml() {
   try {
     const s = soberState();
     const toStart = Math.round((new Date(s.start + "T12:00:00") - new Date(localDateStr() + "T12:00:00")) / 864e5);
+    const best = s.best || 0;
     if (toStart > 0) {
-      const when = new Date(s.start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-      return `<div class="tf-sober"><div class="top"><span class="k">ALCOHOL-FREE</span><span class="b">Best ${s.best || 0} days</span></div>
-      <div class="num"><b>Starts ${toStart === 1 ? "tomorrow" : "in " + toStart + " days"}</b></div>
-      <div class="msg">${escapeHtml(when + ". Plan it now: clear the house, line up your alternatives, tell one person.")}</div>
-      <button type="button" class="tf-sober-go" data-sober="today">Start today</button>
+      const when = new Date(s.start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+      return `<div class="tf-sober c" data-sober="toggle"><div class="r"><span class="k">ALCOHOL-FREE</span><b>Starts ${toStart === 1 ? "tomorrow" : "in " + toStart + " days"}</b><button type="button" class="tf-sober-go" data-sober="today">Start today</button></div>
+      <div class="msg">${escapeHtml(when + ". Plan it now: clear the house, tell one person.")}</div>
       <div class="act"><button type="button" data-sober="edit">Edit start</button></div></div>`;
     }
     const n = soberDays(s);
@@ -292,16 +291,16 @@ function soberCardHtml() {
     const frac = next ? (n - prev) / (next - prev) : 1;
     const dayKey = Number(localDateStr().replace(/-/g, ""));
     const line = SOBER_MILE_LINES[n] || SOBER_LINES[(dayKey + n) % SOBER_LINES.length];
-    const best = Math.max(s.best || 0, n);
-    return `<div class="tf-sober"><div class="top"><span class="k">ALCOHOL-FREE</span><span class="b">Best ${best} ${best === 1 ? "day" : "days"}</span></div>
-      <div class="num"><b>Day ${n}</b><span>${next ? (next - n) + (next - n === 1 ? " day to " : " days to ") + next : "Goal reached"}</span></div>
+    const bestN = Math.max(best, n);
+    return `<div class="tf-sober c" data-sober="toggle"><div class="r"><span class="k">ALCOHOL-FREE</span><b>Day ${n}</b><span class="n">${next ? (next - n) + (next - n === 1 ? " day to " : " days to ") + next : "Goal reached"}</span></div>
       <div class="bar"><i style="width:${Math.max(4, Math.round(frac * 100))}%"></i></div>
       <div class="msg">${escapeHtml(line)}</div>
-      <div class="act"><button type="button" data-sober="edit">Edit start</button><button type="button" data-sober="slip">I slipped</button></div></div>`;
+      <div class="act"><span class="bst">Best ${bestN} ${bestN === 1 ? "day" : "days"}</span><button type="button" data-sober="edit">Edit start</button><button type="button" data-sober="slip">I slipped</button></div></div>`;
   } catch (e) { return ""; }
 }
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-sober]"); if (!b) return;
+  if (b.dataset.sober === "toggle") { b.classList.toggle("open"); return; }
   const s = JSON.parse(JSON.stringify(soberState())); const n = soberDays(s);
   if (b.dataset.sober === "today") {
     s.start = localDateStr();

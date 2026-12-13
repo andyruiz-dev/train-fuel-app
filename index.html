@@ -50,7 +50,15 @@
           <div id="tfQuickRow">
             <div class="tf-qr">
               <button type="button" class="tf-qbtn" id="travelModeToggle">✈️ Travel <span id="travelModeState">Off</span></button>
-              <button type="button" class="tf-qbtn" id="logWalkChip">Log walk</button>
+              <button type="button" class="tf-qbtn" id="logWalkChip">Start walk</button>
+            </div>
+            <div id="tfWalk" class="tf-walk hidden">
+              <div class="k">WALKING</div>
+              <div class="t" id="tfWalkT">0:00</div>
+              <div class="g3"><div><b id="tfWalkD">0.00</b><span>mi</span></div><div><b id="tfWalkS">0</b><span>steps, estimated</span></div></div>
+              <div class="gps" id="tfWalkG">Finding GPS...</div>
+              <button type="button" class="tf-walk-stop" id="tfWalkStop">Stop and save</button>
+              <button type="button" class="tf-walk-link" id="tfWalkCancel">Discard</button>
             </div>
             <div id="cardioForm" class="hidden mt10">
               <div class="row">

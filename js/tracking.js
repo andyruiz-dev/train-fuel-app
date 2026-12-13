@@ -82,7 +82,7 @@ function openCardioForm(type) {
   setTimeout(() => form.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
 }
 
-document.getElementById("logWalkChip").addEventListener("click", () => openCardioForm("walk"));
+
 
 document.getElementById("saveCardioBtn").addEventListener("click", async () => {
   const distance = parseFloat(document.getElementById("cardioDistance").value) || null;
@@ -109,7 +109,7 @@ function renderRecentCardio() {
   el.innerHTML = recent.map((c, i) => `
     <div class="meta" style="padding:4px 0; display:flex; justify-content:space-between; align-items:center; gap:10px;">
       <span>${new Date(c.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })} ·
-      ${c.type === "ruck" ? "Ruck" : "Walk"}${c.distance ? ` · ${c.distance}mi` : ""}${c.duration ? ` · ${c.duration}min` : ""}${c.weight ? ` · ${c.weight}lb` : ""}</span>
+      ${c.type === "ruck" ? "Ruck" : "Walk"}${c.distance ? ` · ${c.distance}mi` : ""}${c.duration ? ` · ${c.duration}min` : ""}${c.steps ? ` · ~${Number(c.steps).toLocaleString()} steps` : ""}${c.weight ? ` · ${c.weight}lb` : ""}</span>
       <button type="button" class="danger-link" style="padding:8px 4px; min-width:56px; text-align:right;" data-cardio-del="${all.length - 1 - i}" aria-label="Delete this entry">Delete</button>
     </div>
   `).join("");
@@ -1659,3 +1659,82 @@ function renderBloatPatterns() {
   }
   el.innerHTML = html;
 }
+
+
+// ---- One-tap walk tracker: timer + GPS distance, steps estimated from distance and height ----
+(function tfWalkTracker() {
+  const LS = "tf_walk";
+  let w = null, watchId = null, tick = null, saveT = null, lock = null;
+  const $ = id => document.getElementById(id);
+  const strideM = () => ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254;
+  const hav = (a, b) => {
+    const R = 6371000, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
+  function paint() {
+    if (!w) return;
+    $("tfWalkT").textContent = fmt(Date.now() - w.start);
+    $("tfWalkD").textContent = (w.dist / 1609.344).toFixed(2);
+    $("tfWalkS").textContent = Math.round(w.dist / strideM()).toLocaleString();
+  }
+  function status(t) { const g = $("tfWalkG"); if (g) g.textContent = t; }
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist })); } catch (e) {} }
+  async function wake() { try { if ("wakeLock" in navigator && !lock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) { lock = null; } }
+  function onPos(p) {
+    if (!w) return;
+    const c = p.coords, pt = { lat: c.latitude, lon: c.longitude, t: p.timestamp };
+    if (c.accuracy > 40) { status("Weak GPS signal. Distance pauses until it improves."); return; }
+    status("GPS locked. Keep the screen on for distance.");
+    if (w.last) {
+      const d = hav(w.last, pt), dt = Math.max(1, (pt.t - w.last.t) / 1000);
+      if (d < 4) return;                  // standing still or GPS jitter
+      if (d / dt > 4.5) { w.last = pt; return; } // a jump, not walking
+      w.dist += d;
+    }
+    w.last = pt;
+  }
+  function onErr(e) { status(e && e.code === 1 ? "Location is off, so only time is tracked." : "GPS not available right now. Time keeps running."); }
+  function startWatch() {
+    if (!navigator.geolocation) { onErr({}); return; }
+    try { watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 }); } catch (e) { onErr({}); }
+  }
+  function show(on) {
+    $("tfWalk").classList.toggle("hidden", !on);
+    $("logWalkChip").textContent = on ? "Walking..." : "Start walk";
+    window.tfWalking = on;
+  }
+  function begin(resume) {
+    w = resume || { start: Date.now(), dist: 0, last: null };
+    show(true); status("Finding GPS..."); paint(); startWatch(); wake();
+    tick = setInterval(paint, 1000); saveT = setInterval(keep, 10000); keep();
+  }
+  function end() {
+    if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} watchId = null; }
+    clearInterval(tick); clearInterval(saveT);
+    try { if (lock) { lock.release(); lock = null; } } catch (e) {}
+    try { localStorage.removeItem(LS); } catch (e) {}
+    w = null; show(false);
+  }
+  $("logWalkChip").addEventListener("click", () => { if (!w) begin(null); });
+  $("tfWalkStop").addEventListener("click", async () => {
+    if (!w) return;
+    const ms = Date.now() - w.start, mi = Math.round(w.dist / 1609.344 * 100) / 100, steps = Math.round(w.dist / strideM());
+    const mins = Math.max(1, Math.round(ms / 60000));
+    end();
+    state.cardioLogs = state.cardioLogs || [];
+    const e = { date: new Date().toISOString(), type: "walk", distance: mi >= 0.02 ? mi : null, duration: mins, weight: null };
+    if (mi >= 0.02) e.steps = steps;
+    state.cardioLogs.push(e);
+    try { await persistNow(); } catch (err) {}
+    try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
+    showToast(`Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
+  });
+  $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
+  document.addEventListener("visibilitychange", () => { if (w && !document.hidden) { wake(); paint(); } });
+  try {
+    const r = JSON.parse(localStorage.getItem(LS) || "null");
+    if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: null });
+  } catch (e) {}
+})();
