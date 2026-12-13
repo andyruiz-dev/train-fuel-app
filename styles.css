@@ -1604,3 +1604,6 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important}
 .tf-steps label{font-size:15px; font-weight:800; color:var(--text); letter-spacing:.2px}
 .tf-steps input{min-height:46px; font-size:18px; font-weight:700; border-radius:12px}
 .tf-steps button{min-height:46px; min-width:72px; background:var(--accent); color:var(--ink); border:0; font-weight:800; font-size:15px}
+/* smaller walk pill, tucked closer to the tab bar */
+#tfWalkPill{min-height:38px; padding:0 20px; font-size:14px; bottom:calc(72px + env(safe-area-inset-bottom)); box-shadow:0 4px 14px rgba(0,0,0,.45)}
+main{padding-bottom:calc(130px + env(safe-area-inset-bottom)) !important}
