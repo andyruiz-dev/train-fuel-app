@@ -1589,3 +1589,5 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 /* workout links sit right under Start workout / Minimum day, no More bar */
 #tab-today .tf-today-col #tfMore{order:3 !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; width:auto !important;}
 .tf-today-col.tf-off #tfMore{display:none;}
+/* rest day: workout-only links (Regenerate, Arms, Complete workout) are hidden */
+.tf-today-col.tf-focus-chest #tfMore{display:none !important;}
