@@ -1733,8 +1733,25 @@ function renderBloatPatterns() {
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
   document.addEventListener("visibilitychange", () => { if (w && !document.hidden) { wake(); paint(); } });
+  setInterval(() => { if (w && !lock) wake(); }, 15000); // re-grab the screen lock if the phone dropped it
   try {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
     if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: null });
   } catch (e) {}
+})();
+
+(function tfDailySteps() {
+  const inp = document.getElementById("dailyStepsIn"), btn = document.getElementById("dailyStepsSave");
+  if (!inp || !btn) return;
+  const day = () => localDateStr();
+  function load() { const v = (state.dailySteps || {})[day()]; if (document.activeElement !== inp) inp.value = v ? Number(v).toLocaleString() : ""; }
+  btn.addEventListener("click", async () => {
+    const n = parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10);
+    state.dailySteps = state.dailySteps || {};
+    if (!n) { delete state.dailySteps[day()]; } else state.dailySteps[day()] = Math.min(n, 100000);
+    try { await persistNow(); } catch (e) {}
+    load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
+  });
+  inp.addEventListener("focus", () => { inp.value = inp.value.replace(/[^0-9]/g, ""); });
+  load(); setInterval(load, 30000);
 })();
