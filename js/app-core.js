@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "2026-12-01 Start today button";
+const APP_BUILD = "2026-12-01 Walk tracker, compact";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -480,6 +480,7 @@ document.addEventListener("visibilitychange", async () => {
   const away = Date.now() - tfHiddenAt; tfHiddenAt = 0;
   if (away < 10 * 60000 && new Date().toDateString() === tfLoadDay) return;
   try { if (typeof session !== "undefined" && session) return; } catch (e) {}
+  if (window.tfWalking) return;
   try { if (isDirty()) await persistNow(); if (isDirty()) return; } catch (e) { return; }
   location.reload();
 });

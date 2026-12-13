@@ -1549,3 +1549,34 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-sober .act{display:flex; gap:18px; margin-top:8px;}
 .tf-sober .act button{background:none; border:0; padding:10px 6px; min-height:40px; min-width:44px; font-size:14px; color:var(--text-muted); text-decoration:underline;}
 .tf-sober-go{display:block; width:100%; margin:12px 0 2px; min-height:48px; border:0; border-radius:14px; font-size:16px; font-weight:700; color:#1A1204; background:linear-gradient(90deg,#E0A21A,#FFD670);}
+
+/* Walk tracker */
+.tf-walk{margin:10px 0; padding:16px 18px; border:1px solid var(--border); border-radius:20px; background:var(--surface-2,#0D0F14);}
+.tf-walk .k{font-size:12px; font-weight:700; letter-spacing:1.2px; color:var(--accent);}
+.tf-walk .t{font-size:46px; font-weight:800; line-height:1.1; margin:4px 0 10px; font-variant-numeric:tabular-nums;}
+.tf-walk .g3{display:flex; gap:28px;}
+.tf-walk .g3 b{font-size:24px; font-weight:700; margin-right:6px;}
+.tf-walk .g3 span{font-size:13px; color:var(--text-muted);}
+.tf-walk .gps{margin:10px 0 12px; font-size:13px; color:var(--text-muted);}
+.tf-walk-stop{display:block; width:100%; min-height:52px; border:0; border-radius:14px; font-size:17px; font-weight:700; color:#fff; background:#4D94FF;}
+.tf-walk-link{display:block; background:none; border:0; padding:10px 4px; min-height:40px; font-size:14px; color:var(--text-muted); text-decoration:underline;}
+
+/* Compact alcohol-free card: one row plus bar and one line; details open on tap */
+.tf-sober.c{margin:10px 0 4px; padding:12px 14px;}
+.tf-sober.c .r{display:flex; align-items:baseline; gap:10px;}
+.tf-sober.c .r b{font-size:22px; font-weight:800; line-height:1.1;}
+.tf-sober.c .r .n{margin-left:auto; font-size:13px; color:var(--text-muted);}
+.tf-sober.c .bar{margin-top:8px; height:6px;}
+.tf-sober.c .msg{margin:8px 0 0; font-size:13px; line-height:1.35; color:var(--text-muted);}
+.tf-sober.c .act{display:none; align-items:center; gap:14px; margin-top:4px;}
+.tf-sober.c.open .act{display:flex;}
+.tf-sober.c .act .bst{margin-right:auto; font-size:13px; color:var(--text-muted);}
+.tf-sober.c .tf-sober-go{display:inline-block; width:auto; margin:0 0 0 auto; min-height:40px; padding:0 16px; font-size:14px; border-radius:12px;}
+.tf-sober.c .k{white-space:nowrap; font-size:11px; letter-spacing:1px;}
+.tf-sober.c .r b{font-size:19px; white-space:nowrap;}
+.tf-sober.c .tf-sober-go{white-space:nowrap;}
+.tf-sober.c .r{min-width:0; gap:8px;}
+.tf-sober.c .r b{font-size:17px;}
+.tf-sober.c .tf-sober-go{padding:0 12px; font-size:14px; flex:0 0 auto;}
+.tf-sober{overflow:hidden;}
+.tf-sober.c .r{flex-wrap:wrap; row-gap:6px;}
