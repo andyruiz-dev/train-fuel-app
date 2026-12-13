@@ -1598,3 +1598,9 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 body:has(#sessionPanel:not(.hidden)) #tfWalkPill{display:none}
 #tfQuickRow .tf-qr{display:none !important}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important}
+
+/* Steps today: a proper card so it stands out */
+.tf-steps{padding:12px 14px; margin-top:10px; background:var(--surface); border:1px solid var(--accent); border-radius:14px; box-shadow:0 0 0 1px rgba(91,155,255,.15)}
+.tf-steps label{font-size:15px; font-weight:800; color:var(--text); letter-spacing:.2px}
+.tf-steps input{min-height:46px; font-size:18px; font-weight:700; border-radius:12px}
+.tf-steps button{min-height:46px; min-width:72px; background:var(--accent); color:var(--ink); border:0; font-weight:800; font-size:15px}
