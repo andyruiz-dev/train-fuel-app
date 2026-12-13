@@ -426,11 +426,13 @@ function renderWelcomeBackBanner() {
       <div class="meta" style="color:var(--text); flex:1;"><strong>Welcome back.</strong> ${gap} days away, nothing owed. Today's workout is ready.</div>
       <button class="danger-link" id="dismissWelcomeBackBtn" style="flex:none;">Dismiss</button>
     </div>`;
-  document.getElementById("dismissWelcomeBackBtn").addEventListener("click", async () => {
+  const gone = async () => {
     state.welcomeBackDismissedDate = today;
     await persistNow();
     renderWelcomeBackBanner();
-  });
+  };
+  document.getElementById("dismissWelcomeBackBtn").addEventListener("click", gone);
+  setTimeout(() => { if (state.welcomeBackDismissedDate !== today) gone(); }, 7000); // shows briefly, then clears itself
 }
 
 // ---- streaks, journey stats, and celebrations ----
