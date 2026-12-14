@@ -1678,9 +1678,7 @@ function renderBloatPatterns() {
     $("tfWalkT").textContent = fmt(Date.now() - w.start);
     $("tfWalkD").textContent = (w.dist / 1609.344).toFixed(2);
     $("tfWalkS").textContent = Math.round(w.dist / strideM()).toLocaleString();
-    pill();
   }
-  function pill() { const b = $("tfWalkPill"); if (!b) return; b.classList.toggle("on", !!w); b.textContent = w ? "● Walking " + fmt(Date.now() - w.start) : "Start walk"; }
   function status(t) { const g = $("tfWalkG"); if (g) g.textContent = t; }
   function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist })); } catch (e) {} }
   async function wake() { try { if ("wakeLock" in navigator && !lock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) { lock = null; } }
@@ -1706,7 +1704,7 @@ function renderBloatPatterns() {
     $("tfWalk").classList.toggle("hidden", !on);
     $("logWalkChip").textContent = on ? "Walking..." : "Start walk";
     window.tfWalking = on;
-    pill();
+    $("tfWalkCard").classList.toggle("walking", !!on);
   }
   function begin(resume) {
     w = resume || { start: Date.now(), dist: 0, last: null };
@@ -1721,11 +1719,6 @@ function renderBloatPatterns() {
     w = null; show(false);
   }
   $("logWalkChip").addEventListener("click", () => { if (!w) begin(null); });
-  $("tfWalkPill").addEventListener("click", () => {
-    if (!w) { begin(null); return; }
-    const t = document.querySelector('nav.tabs .tab-btn[data-tab="today"]'); if (t) t.click();
-    setTimeout(() => { try { $("tfWalk").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 250);
-  });
   $("tfWalkStop").addEventListener("click", async () => {
     if (!w) return;
     const ms = Date.now() - w.start, mi = Math.round(w.dist / 1609.344 * 100) / 100, steps = Math.round(w.dist / strideM());

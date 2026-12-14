@@ -1592,18 +1592,16 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 /* rest day: workout-only links (Regenerate, Arms, Complete workout) are hidden */
 .tf-today-col.tf-focus-chest #tfMore{display:none !important;}
 
-/* walk pill: one big walk button on every tab, above the tab bar */
-#tfWalkPill{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(82px + env(safe-area-inset-bottom)); z-index:30; min-height:48px; padding:0 30px; border:0; border-radius:999px; background:var(--accent); color:var(--ink); font-family:Manrope,sans-serif; font-size:16px; font-weight:800; letter-spacing:.3px; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08) inset; cursor:pointer}
-#tfWalkPill.on{background:#E0A21A; color:#1A1204; font-variant-numeric:tabular-nums}
-body:has(#sessionPanel:not(.hidden)) #tfWalkPill{display:none}
-#tfQuickRow .tf-qr{display:none !important}
-main{padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important}
-
-/* Steps today: a proper card so it stands out */
-.tf-steps{padding:12px 14px; margin-top:10px; background:var(--surface); border:1px solid var(--accent); border-radius:14px; box-shadow:0 0 0 1px rgba(91,155,255,.15)}
-.tf-steps label{font-size:15px; font-weight:800; color:var(--text); letter-spacing:.2px}
-.tf-steps input{min-height:46px; font-size:18px; font-weight:700; border-radius:12px}
-.tf-steps button{min-height:46px; min-width:72px; background:var(--accent); color:var(--ink); border:0; font-weight:800; font-size:15px}
-/* smaller walk pill, tucked closer to the tab bar */
-#tfWalkPill{min-height:38px; padding:0 20px; font-size:14px; bottom:calc(72px + env(safe-area-inset-bottom)); box-shadow:0 4px 14px rgba(0,0,0,.45)}
-main{padding-bottom:calc(130px + env(safe-area-inset-bottom)) !important}
+/* Walk card: Start walk, minutes today and the steps entry in one card */
+.tf-walkcard{margin-top:10px; padding:14px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px}
+.tf-walkcard .wh{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px}
+.tf-walkcard .wh span{font-size:12px; font-weight:700; letter-spacing:1.2px; color:var(--text-muted)}
+.tf-walkcard .wh b{font-size:15px; font-weight:700; color:var(--text)}
+#tab-today #tfQuickRow .tf-walkcard #logWalkChip{width:100%; min-height:56px; border:0 !important; border-radius:14px !important; background:var(--accent) !important; color:var(--ink) !important; font-size:18px; font-weight:800; justify-content:center}
+#tab-today #tfQuickRow .tf-walkcard.walking .tf-qr, #tab-today #tfQuickRow .tf-walkcard.walking .tf-steps{display:none !important}
+.tf-walkcard .tf-walk{margin:0; border:0; padding:0; background:none}
+.tf-steps{padding:0; margin-top:12px; background:none; border:0; border-radius:0; box-shadow:none}
+.tf-steps label{font-size:14px; font-weight:700; color:var(--text)}
+.tf-steps input{min-height:44px; font-size:17px; font-weight:700; border-radius:12px}
+.tf-steps button{min-height:44px; min-width:68px; border:1px solid var(--border-2); background:var(--surface-2); color:var(--text); font-weight:700; font-size:15px; border-radius:12px}
+.tf-t2s{grid-template-columns:repeat(2,1fr)}
