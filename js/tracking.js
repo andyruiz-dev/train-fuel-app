@@ -1754,7 +1754,42 @@ function renderBloatPatterns() {
     load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
     const card = document.getElementById("tfWalkCard"); if (card) card.classList.remove("stepsopen");
     try { renderTodayTop(); } catch (e) {}
+    try { renderStepsCard(); } catch (e) {}
   });
   inp.addEventListener("focus", () => { inp.value = inp.value.replace(/[^0-9]/g, ""); });
   load(); setInterval(load, 30000);
 })();
+
+
+// ---- Steps that mean something: goal ring, 7-day average, 7-day bars (Coach tab). Phone total is manual; walk estimates are shown separately. ----
+function stepsGoal() { const g = Number(state.settings && state.settings.stepGoal); return g >= 1000 ? g : 8000; }
+function renderStepsCard() {
+  const el = document.getElementById("tfStepsCard"); if (!el) return;
+  const goal = stepsGoal(), days = [], now = new Date(localDateStr() + "T12:00:00");
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
+  const phone = d => Number((state.dailySteps || {})[d]) || 0;
+  const walkEst = d => (state.cardioLogs || []).filter(c => c.type === "walk" && String(c.date).slice(0, 10) === d).reduce((a, c) => a + (Number(c.steps) || 0), 0);
+  const val = d => phone(d) || walkEst(d);
+  const vals = days.map(val), today = vals[6], logged = vals.filter(v => v > 0);
+  if (!logged.length) { el.innerHTML = ""; return; }
+  const avg = Math.round(logged.reduce((a, b) => a + b, 0) / logged.length);
+  const pct = Math.min(100, Math.round(today / goal * 100)), C = 2 * Math.PI * 42;
+  const max = Math.max(goal, ...vals), L = ["S", "M", "T", "W", "T", "F", "S"];
+  const bars = days.map((d, i) => `<div class="b"><i class="${i === 6 ? "t" : ""}${vals[i] >= goal ? " hit" : ""}" style="height:${Math.max(3, Math.round(vals[i] / max * 100))}%"></i><span>${L[new Date(d + "T12:00:00").getDay()]}</span></div>`).join("");
+  const est = !phone(days[6]) && walkEst(days[6]) ? " (walk estimate)" : "", wk = walkEst(days[6]);
+  el.innerHTML = `<div class="tf-label">Steps</div><div class="tf-stepscard">
+    <div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
+    <div><b>${today.toLocaleString()}</b><div class="s">of ${goal.toLocaleString()} goal today${est}</div><div class="s">7-day avg ${avg.toLocaleString()}</div></div></div>
+    <div class="bars" aria-label="Steps, last 7 days">${bars}</div>
+    <div class="rows"><button type="button" data-steps="goal"><span>Daily goal</span><b>${goal.toLocaleString()} &#9656;</b></button>
+    <div class="row"><span>Source</span><b>Phone total${wk ? " · walks ~" + wk.toLocaleString() + " est." : ""}</b></div></div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest('[data-steps="goal"]'); if (!b) return;
+  const v = prompt("Daily step goal (1,000 to 50,000):", stepsGoal()); if (v === null) return;
+  const n = parseInt(String(v).replace(/[^0-9]/g, ""), 10);
+  if (!(n >= 1000 && n <= 50000)) { alert("Enter a number from 1,000 to 50,000."); return; }
+  state.settings = state.settings || {}; state.settings.stepGoal = n;
+  try { await persistNow(); } catch (err) {}
+  renderStepsCard();
+});
