@@ -771,7 +771,13 @@ function quickRepsHtml(step) {
   if (hi < lo || hi - lo > 9) return "";
   // Target range plus two above it (so a strong set still has a button), at most 6 chips (one row); anything else goes through "Other".
   const top = Math.min(hi + 2, lo + 5);
-  const chips = []; for (let n = lo; n <= top; n++) chips.push(`<button class="secondary" data-quick-rep="${n}" style="flex:1; min-width:44px; height:52px; font-size:20px;">${n}</button>`);
+  const chips = [];
+  try {
+    const l = (state.logs || []).slice().reverse().find(x => x.exercise === step.name && Array.isArray(x.actuals) && x.actuals.length);
+    const si = (session.setsActual[step.exIndex] || []).length, rep = l ? parseInt(l.actuals[Math.min(si, l.actuals.length - 1)], 10) : 0;
+    if (rep > 0) chips.push(`<button class="primary" data-quick-rep="${rep}" style="flex:1 0 100%; height:52px; font-size:17px;">Same as last time: ${rep}${bestUnit(step.name)}</button>`);
+  } catch (e) {}
+  for (let n = lo; n <= top; n++) chips.push(`<button class="secondary" data-quick-rep="${n}" style="flex:1; min-width:44px; height:52px; font-size:20px;">${n}</button>`);
   return `<div class="meta" style="margin-top:14px;">Tap the reps you did</div><div id="sessionQuickReps" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">${chips.join("")}</div><button class="danger-link" id="repsOtherBtn" style="color:var(--accent); margin-top:6px;">Other number</button>`;
 }
 
@@ -797,6 +803,11 @@ function recordSetAndAdvance(step, val) {
   buzz(25);
   if (!session.setsActual[step.exIndex]) session.setsActual[step.exIndex] = [];
   session.setsActual[step.exIndex].push(val);
+  try {
+    const v = parseInt(val, 10) || 0, best = exBestEver(step.name);
+    session.prSeen = session.prSeen || {};
+    if (best > 0 && v > best && v > (session.prSeen[step.name] || 0)) { session.prSeen[step.name] = v; showToast(`New personal record: ${step.name} ${v}${bestUnit(step.name)}. Last best was ${best}.`); buzz([40, 60, 40]); }
+  } catch (e) {}
   session.pos++;
   if (session.minimalMode && session.checkpointAt !== null && session.pos === session.checkpointAt) {
     renderMinimumDayCheckpoint();

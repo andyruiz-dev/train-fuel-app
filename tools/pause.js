@@ -12,7 +12,7 @@ const ok=[];const t=(n,c)=>{ok.push((c?'PASS ':'FAIL ')+n)};
 await p.click('nav.tabs .tab-btn[data-tab="today"]');await p.waitForTimeout(500);await p.evaluate(w=>{currentWorkout=w;startSession();},WK);
 await p.waitForTimeout(200);
 t('pause button on set screen',await p.locator('#pauseSessionBtn').count()===1);
-await p.fill('#actualRepsInput','10');await p.click('#completeSetBtn');await p.waitForTimeout(200);
+await p.evaluate(()=>document.getElementById('repsTypedWrap')&&document.getElementById('repsTypedWrap').classList.remove('hidden'));await p.fill('#actualRepsInput','10');await p.click('#completeSetBtn');await p.waitForTimeout(200);
 t('pause button on rest screen',await p.locator('#pauseSessionBtn').count()===1);
 const left0=await p.evaluate(()=>session.restEndTime-Date.now());
 await p.click('#pauseSessionBtn');await p.waitForTimeout(1500);
@@ -29,7 +29,7 @@ await p.reload();await p.waitForTimeout(1500);
 await p.evaluate(()=>{document.querySelector('nav.tabs .tab-btn[data-tab="today"]').click()});await p.waitForTimeout(300);
 await p.evaluate(w=>{currentWorkout=w;renderTodayWorkout(w)},WK);
 t('resume card says paused',(await p.locator('#resumeSessionBtn').innerText()).startsWith('Resume workout'));
-await p.click('#resumeSessionBtn');await p.waitForTimeout(300);
+await p.evaluate(()=>{state.measurements=state.measurements||[];state.measurements.push({date:localDateStr(),weight:205});renderTodayTop();});await p.click('#resumeSessionBtn');await p.waitForTimeout(300);
 t('back in session after reload',await p.evaluate(()=>session&&!session.paused&&session.pos===1));
 // end early logs finished sets
 await p.evaluate(()=>{clearInterval(session.timerId);session.resting=false;renderSession()});

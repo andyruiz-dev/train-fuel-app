@@ -112,7 +112,79 @@ const PHOTO_ID = /^[0-9a-f-]{36}$/;
 const MAX_PHOTO_B64 = 700000;   // about 500 KB of image
 const MAX_PHOTOS = 300;
 
+// ---- Push reminders (Web Push with VAPID, no payload: the service worker asks /api/push-next what to say) ----
+const REMINDER_KINDS = {
+  weigh: { title: "Morning weigh-in", body: "Step on the scale and log your weight." },
+  walk: { title: "Walk", body: "Time for your walk." },
+  food: { title: "Log dinner", body: "Log what you ate today." },
+  review: { title: "Weekly review", body: "Your weekly review is ready on Coach." },
+  test: { title: "Reminders are on", body: "This is a test notification." },
+};
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function ensurePushTables(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS push_subs (hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL, reminders TEXT NOT NULL, tz INTEGER NOT NULL DEFAULT 0, sent TEXT NOT NULL DEFAULT '{}', pending TEXT, created_at TEXT NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY CHECK (id = 1), pub TEXT NOT NULL, priv TEXT NOT NULL)"),
+  ]);
+}
+async function vapidKeys(env) {
+  await ensurePushTables(env);
+  const row = await env.DB.prepare("SELECT pub, priv FROM push_keys WHERE id = 1").first();
+  if (row) return { pub: row.pub, jwk: JSON.parse(row.priv) };
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const pub = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  await env.DB.prepare("INSERT OR IGNORE INTO push_keys (id, pub, priv) VALUES (1, ?, ?)").bind(pub, JSON.stringify(jwk)).run();
+  const again = await env.DB.prepare("SELECT pub, priv FROM push_keys WHERE id = 1").first();
+  return { pub: again.pub, jwk: JSON.parse(again.priv) };
+}
+async function sendPush(env, endpoint) {
+  const { pub, jwk } = await vapidKeys(env);
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const head = enc({ typ: "JWT", alg: "ES256" });
+  const body = enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "https://andyruiz-dev.github.io/train-fuel-app/" });
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head + "." + body));
+  const r = await fetch(endpoint, { method: "POST", headers: { Authorization: `vapid t=${head}.${body}.${b64u(sig)}, k=${pub}`, TTL: "3600", Urgency: "normal", "Content-Length": "0" } });
+  return r.status;
+}
+async function alreadyDone(env, kind, localDate) {
+  try {
+    const row = await env.DB.prepare("SELECT data FROM app_state WHERE id = 1").first();
+    if (!row) return false;
+    const st = JSON.parse(row.data);
+    if (kind === "weigh") return (st.measurements || []).some(m => String(m.date).slice(0, 10) === localDate && m.weight);
+    if (kind === "walk") return (st.cardioLogs || []).some(c => c.type === "walk" && String(c.date).slice(0, 10) === localDate);
+    if (kind === "food") return (st.foodLogs || []).some(f => String(f.date).slice(0, 10) === localDate);
+  } catch (e) {}
+  return false;
+}
+// Runs every 5 minutes. A reminder is sent once per day inside its 5-minute window, and skipped if the thing is already done.
+async function runReminders(env) {
+  await ensurePushTables(env);
+  const { results } = await env.DB.prepare("SELECT hash, endpoint, reminders, tz, sent FROM push_subs").all();
+  for (const sub of results || []) {
+    let rem = {}, sent = {};
+    try { rem = JSON.parse(sub.reminders); sent = JSON.parse(sub.sent); } catch (e) { continue; }
+    const local = new Date(Date.now() - (Number(sub.tz) || 0) * 60000);   // tz = minutes behind UTC, like getTimezoneOffset()
+    const day = local.toISOString().slice(0, 10), nowMin = local.getUTCHours() * 60 + local.getUTCMinutes(), dow = local.getUTCDay();
+    for (const kind of ['weigh', 'walk', 'food', 'review']) {
+      const r = rem[kind]; if (!r || !r.on || !/^\d{2}:\d{2}$/.test(r.t || "")) continue;
+      if (kind === "review" && dow !== 0) continue;
+      const at = Number(r.t.slice(0, 2)) * 60 + Number(r.t.slice(3));
+      if (nowMin < at || nowMin >= at + 10 || sent[kind] === day) continue;
+      sent[kind] = day;
+      if (kind !== "review" && await alreadyDone(env, kind, day)) { await env.DB.prepare("UPDATE push_subs SET sent = ? WHERE hash = ?").bind(JSON.stringify(sent), sub.hash).run(); continue; }
+      await env.DB.prepare("UPDATE push_subs SET sent = ?, pending = ? WHERE hash = ?").bind(JSON.stringify(sent), kind, sub.hash).run();
+      const code = await sendPush(env, sub.endpoint).catch(() => 0);
+      if (code === 404 || code === 410) { await env.DB.prepare("DELETE FROM push_subs WHERE hash = ?").bind(sub.hash).run(); break; }
+    }
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env).catch(e => console.error(e))); },
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -136,6 +208,17 @@ export default {
           if (ks.ok) { await env.DB.prepare("INSERT OR IGNORE INTO auth_keys (hash, created_at) VALUES (?, ?)").bind(hash, now).run(); return json({ ok: true }); }
           return json({ error: "already claimed" }, 409);
         } catch (e) { console.error(e); return json({ error: "server error" }, 500); }
+      }
+      if (path === "/api/push-next" && request.method === "GET") {
+        // Public on purpose: the service worker has no passphrase. Returns only generic reminder text, keyed by a hash of the push endpoint.
+        try {
+          await ensurePushTables(env);
+          const h = (url.searchParams.get("h") || "").slice(0, 64);
+          const row = await env.DB.prepare("SELECT pending FROM push_subs WHERE hash = ?").bind(h).first();
+          const k = REMINDER_KINDS[row && row.pending] || { title: "Train & Fuel", body: "Open the app to check in." };
+          if (row && row.pending) await env.DB.prepare("UPDATE push_subs SET pending = NULL WHERE hash = ?").bind(h).run();
+          return json(k);
+        } catch (e) { return json({ title: "Train & Fuel", body: "Open the app to check in." }); }
       }
       if (!ks.ok) return json({ error: "unauthorized" }, 401);
     }
@@ -186,6 +269,62 @@ export default {
           .bind(body, new Date().toISOString())
           .run();
         return json({ ok: true });
+      }
+
+      // ---- automatic backups: one snapshot per day for the last 7 days, restorable ----
+      if (path === "/api/backups" && request.method === "GET") {
+        const { results } = await env.DB.prepare(
+          "SELECT id, saved_at, snapped_at, length(data) AS size FROM app_state_history ORDER BY id DESC LIMIT 96"
+        ).all();
+        const seen = new Set(), out = [];
+        for (const r of results || []) {
+          const day = String(r.snapped_at).slice(0, 10);
+          if (seen.has(day)) continue;
+          seen.add(day); out.push({ id: r.id, snapped_at: r.snapped_at, size: r.size });
+          if (out.length >= 7) break;
+        }
+        return json({ backups: out });
+      }
+      if (path === "/api/restore" && request.method === "POST") {
+        const { id } = await request.json().catch(() => ({}));
+        const row = await env.DB.prepare("SELECT data FROM app_state_history WHERE id = ?").bind(Number(id) || 0).first();
+        if (!row) return json({ error: "backup not found" }, 404);
+        // Keep a copy of what is there now, so a restore can itself be undone.
+        await env.DB.prepare(
+          "INSERT INTO app_state_history (data, saved_at) SELECT data, updated_at FROM app_state WHERE id = 1"
+        ).run();
+        return json({ ok: true, state: JSON.parse(row.data) });
+      }
+
+      // ---- push reminders ----
+      if (path === "/api/push-key" && request.method === "GET") return json({ key: (await vapidKeys(env)).pub });
+      if (path === "/api/push-sub" && request.method === "POST") {
+        await ensurePushTables(env);
+        const b = await request.json();
+        if (!b.endpoint || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000) return json({ error: "bad subscription" }, 400);
+        const rem = {};
+        for (const k of ['weigh', 'walk', 'food', 'review']) { const r = b.reminders && b.reminders[k]; if (r) rem[k] = { on: !!r.on, t: /^\d{2}:\d{2}$/.test(r.t || "") ? r.t : "08:00" }; }
+        const hash = await sha256hex(b.endpoint);
+        await env.DB.prepare(
+          `INSERT INTO push_subs (hash, endpoint, reminders, tz, created_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(hash) DO UPDATE SET reminders = excluded.reminders, tz = excluded.tz`
+        ).bind(hash, b.endpoint, JSON.stringify(rem), Math.max(-840, Math.min(840, Number(b.tz) || 0)), new Date().toISOString()).run();
+        return json({ ok: true, hash });
+      }
+      if (path === "/api/push-sub" && request.method === "DELETE") {
+        await ensurePushTables(env);
+        const b = await request.json().catch(() => ({}));
+        if (b.endpoint) await env.DB.prepare("DELETE FROM push_subs WHERE hash = ?").bind(await sha256hex(b.endpoint)).run();
+        return json({ ok: true });
+      }
+      if (path === "/api/push-test" && request.method === "POST") {
+        await ensurePushTables(env);
+        const b = await request.json().catch(() => ({}));
+        if (!b.endpoint) return json({ error: "no endpoint" }, 400);
+        const hash = await sha256hex(b.endpoint);
+        await env.DB.prepare("UPDATE push_subs SET pending = 'test' WHERE hash = ?").bind(hash).run();
+        const code = await sendPush(env, b.endpoint);
+        return json({ ok: code >= 200 && code < 300, status: code });
       }
 
       // ---- exercise library ----

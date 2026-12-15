@@ -713,6 +713,41 @@ document.getElementById("importInput").addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
+// ---- Automatic backups list (Settings): newest snapshot per day, one-tap restore with a safety copy ----
+async function loadBackupList() {
+  const el = document.getElementById("tfBackupList"); if (!el) return;
+  try {
+    const r = await apiFetch("/api/backups");
+    const list = (r && r.backups) || [];
+    if (!list.length) { el.textContent = "No automatic backups yet. They appear after your data changes."; return; }
+    el.innerHTML = list.map(b => {
+      const d = new Date(b.snapped_at);
+      const label = d.toDateString() === new Date().toDateString() ? "Today " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      return `<div class="tf-bk"><span>${escapeHtml(label)}</span><button type="button" class="secondary" data-restore="${b.id}" data-label="${escapeHtml(label)}">Restore</button></div>`;
+    }).join("");
+  } catch (e) { el.textContent = "Backups are not available right now."; }
+}
+document.getElementById("setDataDetails").addEventListener("toggle", (e) => { if (e.target.open) loadBackupList(); });
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-restore]"); if (!b) return;
+  const n = o => `${(o.logs || []).length} workouts, ${(o.foodLogs || []).length} food entries`;
+  try {
+    const peek = await apiFetch("/api/backups");
+    if (!peek) return;
+    // Download the current data first, then ask, then restore. The server also keeps a copy.
+    if (!confirm(`Restore the ${b.dataset.label} backup?\n\nA copy of your current data (${n(state)}) is saved first, so you can undo this.`)) return;
+    const blob = new Blob([JSON.stringify({ state, exercises, programs }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `train-fuel-before-restore-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    const r = await apiFetch("/api/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: Number(b.dataset.restore) }) });
+    if (!r || !r.state || !Array.isArray(r.state.logs)) { alert("That backup could not be read. Nothing was changed."); return; }
+    state = r.state;
+    await persistNow();
+    alert(`Restored: ${n(state)}. The app will reload.`);
+    location.reload();
+  } catch (err) { alert("Could not restore. Nothing was changed."); }
+});
+
 document.getElementById("startDateInput").addEventListener("change", async (e) => {
   state.settings.startDate = e.target.value;
   await persistNow();

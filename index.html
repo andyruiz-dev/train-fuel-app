@@ -55,6 +55,7 @@
             </div>
             <div class="tf-steps"><label for="dailyStepsIn">Steps today</label><input type="text" inputmode="numeric" id="dailyStepsIn" placeholder="Total steps" autocomplete="off"><button type="button" id="dailyStepsSave">Save</button></div>
             <div id="tfWalk" class="tf-walk hidden">
+              <div id="tfWalkOver" class="tf-walkover hidden" role="alert"></div>
               <div class="k">WALKING</div>
               <div class="t" id="tfWalkT">0:00</div>
               <div class="g3"><div><b id="tfWalkD">0.00</b><span>mi</span></div><div><b id="tfWalkS">0</b><span>steps, estimated</span></div></div>
@@ -84,7 +85,7 @@
       <div id="celebrationBanner" class="hidden"></div>
       <div id="welcomeBackBanner" class="hidden"></div>
       <div id="coachTeaser" class="hidden"></div>
-      <div id="tfPending" class="tf-pending hidden" role="button" tabindex="0"><span></span><b aria-hidden="true">›</b></div>
+      <div id="tfPending" class="tf-pending hidden" role="button" tabindex="0" aria-label="Pending item"><span></span><b aria-hidden="true">›</b></div>
 
     </div>
     <div id="sessionPanel" class="hidden"></div>
@@ -149,12 +150,12 @@
         <div class="row" id="scanServingChips" style="gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
       </div>
       <div class="row">
-        <div class="field"><div class="field-label">Calories</div><input type="text" inputmode="numeric" id="scanCalories"></div>
-        <div class="field"><div class="field-label">Protein (g)</div><input type="text" inputmode="numeric" id="scanProtein"></div>
+        <div class="field"><div class="field-label">Calories</div><input type="text" inputmode="numeric" id="scanCalories" aria-label="Calories"></div>
+        <div class="field"><div class="field-label">Protein (g)</div><input type="text" inputmode="numeric" id="scanProtein" aria-label="Protein in grams"></div>
       </div>
       <div class="row mt8">
-        <div class="field"><div class="field-label">Carbs (g)</div><input type="text" inputmode="numeric" id="scanCarbs"></div>
-        <div class="field"><div class="field-label">Fat (g)</div><input type="text" inputmode="numeric" id="scanFat"></div>
+        <div class="field"><div class="field-label">Carbs (g)</div><input type="text" inputmode="numeric" id="scanCarbs" aria-label="Carbs in grams"></div>
+        <div class="field"><div class="field-label">Fat (g)</div><input type="text" inputmode="numeric" id="scanFat" aria-label="Fat in grams"></div>
       </div>
       <button class="primary mt10" id="saveScanBtn">Add to log</button>
     </div>
@@ -167,12 +168,12 @@
     <div id="exactPanel" class="hidden tf-panel">
       <input class="mb8" type="text" id="manualName" placeholder="Food name">
       <div class="row">
-        <div class="field"><div class="field-label">Calories</div><input type="text" inputmode="numeric" id="manualCalories"></div>
-        <div class="field"><div class="field-label">Protein (g)</div><input type="text" inputmode="numeric" id="manualProtein"></div>
+        <div class="field"><div class="field-label">Calories</div><input type="text" inputmode="numeric" id="manualCalories" aria-label="Calories"></div>
+        <div class="field"><div class="field-label">Protein (g)</div><input type="text" inputmode="numeric" id="manualProtein" aria-label="Protein in grams"></div>
       </div>
       <div class="row mt8">
-        <div class="field"><div class="field-label">Carbs (g)</div><input type="text" inputmode="numeric" id="manualCarbs"></div>
-        <div class="field"><div class="field-label">Fat (g)</div><input type="text" inputmode="numeric" id="manualFat"></div>
+        <div class="field"><div class="field-label">Carbs (g)</div><input type="text" inputmode="numeric" id="manualCarbs" aria-label="Carbs in grams"></div>
+        <div class="field"><div class="field-label">Fat (g)</div><input type="text" inputmode="numeric" id="manualFat" aria-label="Fat in grams"></div>
       </div>
       <button class="primary mt10 w100" id="saveManualBtn">Add to log</button>
       <button class="danger-link" id="dayTotalBtn" style="color:var(--accent); margin-top:8px;">Log a whole-day total (estimate)</button>
@@ -355,6 +356,8 @@
       <div class="tf-hero2-k">Coach's note</div>
       <div id="coachNote" class="meta">Still gathering data.</div>
     </div>
+    <div id="tfWeeklyReview"></div>
+    <div id="tfStepsCard"></div>
     <div class="tf-label">Check in</div>
     <div class="tf-tiles">
       <div class="tf-tile tf-pend" id="weighInDetails">
@@ -612,6 +615,13 @@
       <button class="secondary mt10" id="saveTfTokenBtn">Save passphrase</button>
     </div>
     <div class="card">
+      <h2>Reminders</h2>
+      <p class="meta mt0">Optional push notifications. Nothing is sent when the item is already done.</p>
+      <div id="tfRemList"></div>
+      <div id="tfRemMsg" class="meta mt8"></div>
+      <button class="secondary mt10" id="tfRemTest">Send a test notification</button>
+    </div>
+    <div class="card">
       <h2>Backup</h2>
       <p class="meta mt0">A second safety copy, separate from cloud sync.</p>
       <div class="row">
@@ -619,11 +629,14 @@
         <button class="secondary" id="importBtn">Import backup file</button>
       </div>
       <input type="file" id="importInput" accept="application/json" style="display:none;">
+      <h3 class="mt12" style="margin-bottom:4px;">Automatic backups</h3>
+      <p class="meta mt0">Last 7 days. Restoring asks first and keeps a copy of what you have now.</p>
+      <div id="tfBackupList" class="meta">Open to load.</div>
     </div>
     <div class="card">
       <h2>Program start date</h2>
       <p class="meta mb10">Only used by programs paced by the calendar. Programs paced by workouts (the default) ignore it. Your progress there is the workout count on the Coach tab.</p>
-      <input type="date" id="startDateInput">
+      <input type="date" id="startDateInput" aria-label="Program start date">
     </div>
       </div>
     </details>

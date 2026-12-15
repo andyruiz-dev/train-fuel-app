@@ -1678,9 +1678,19 @@ function renderBloatPatterns() {
     $("tfWalkT").textContent = fmt(Date.now() - w.start);
     $("tfWalkD").textContent = (w.dist / 1609.344).toFixed(2);
     $("tfWalkS").textContent = Math.round(w.dist / strideM()).toLocaleString();
+    overWarn();
   }
   function status(t) { const g = $("tfWalkG"); if (g) g.textContent = t; }
-  function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist })); } catch (e) {} }
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist, last: w.last || null, warnAt: w.warnAt || 0 })); } catch (e) {} }
+  function overWarn() {
+    const el = $("tfWalkOver"); if (!el || !w) return;
+    const ms = Date.now() - w.start, at = w.warnAt || 3 * 3600 * 1000;
+    if (ms < at) return;
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    el.innerHTML = `<div class="k">WALK STILL RUNNING</div><b>${h} h ${m} min</b><div>Still walking? Tap Stop to save it, or keep going.</div><button type="button" id="tfWalkKeep">Keep going</button>`;
+    el.classList.remove("hidden");
+    const k = $("tfWalkKeep"); if (k) k.onclick = () => { w.warnAt = ms + 3600 * 1000; el.classList.add("hidden"); keep(); };
+  }
   async function wake() { try { if ("wakeLock" in navigator && !lock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) { lock = null; } }
   function onPos(p) {
     if (!w) return;
@@ -1694,6 +1704,7 @@ function renderBloatPatterns() {
       w.dist += d;
     }
     w.last = pt;
+    keep(); // every accepted point is saved, so a reload resumes with exact distance
   }
   function onErr(e) { status(e && e.code === 1 ? "Location is off, so only time is tracked." : "GPS not available right now. Time keeps running."); }
   function startWatch() {
@@ -1718,7 +1729,13 @@ function renderBloatPatterns() {
     try { localStorage.removeItem(LS); } catch (e) {}
     w = null; show(false);
   }
-  $("logWalkChip").addEventListener("click", () => { if (!w) begin(null); });
+  $("logWalkChip").addEventListener("click", async () => {
+    if (w) return;
+    let perm = "";
+    try { if (navigator.permissions && navigator.geolocation) perm = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {}
+    begin(null);
+    if (perm === "denied" || !navigator.geolocation) { status("Location is off, so only time is tracked. Allow location for this site in your browser settings to get distance and steps."); showToast("Location is off. Time only for this walk."); }
+  });
   $("tfWalkStop").addEventListener("click", async () => {
     if (!w) return;
     const ms = Date.now() - w.start, mi = Math.round(w.dist / 1609.344 * 100) / 100, steps = Math.round(w.dist / strideM());
@@ -1737,7 +1754,7 @@ function renderBloatPatterns() {
   setInterval(() => { if (w && !lock) wake(); }, 15000); // re-grab the screen lock if the phone dropped it
   try {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
-    if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: null });
+    if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: r.last && r.last.lat != null ? r.last : null, warnAt: r.warnAt || 0 });
   } catch (e) {}
 })();
 
@@ -1754,7 +1771,83 @@ function renderBloatPatterns() {
     load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
     const card = document.getElementById("tfWalkCard"); if (card) card.classList.remove("stepsopen");
     try { renderTodayTop(); } catch (e) {}
+    try { renderStepsCard(); } catch (e) {}
   });
   inp.addEventListener("focus", () => { inp.value = inp.value.replace(/[^0-9]/g, ""); });
   load(); setInterval(load, 30000);
 })();
+
+
+// ---- Steps that mean something: goal ring, 7-day average, 7-day bars (Coach tab). Phone total is manual; walk estimates are shown separately. ----
+function stepsGoal() { const g = Number(state.settings && state.settings.stepGoal); return g >= 1000 ? g : 8000; }
+function renderStepsCard() {
+  const el = document.getElementById("tfStepsCard"); if (!el) return;
+  const goal = stepsGoal(), days = [], now = new Date(localDateStr() + "T12:00:00");
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
+  const phone = d => Number((state.dailySteps || {})[d]) || 0;
+  const walkEst = d => (state.cardioLogs || []).filter(c => c.type === "walk" && String(c.date).slice(0, 10) === d).reduce((a, c) => a + (Number(c.steps) || 0), 0);
+  const val = d => phone(d) || walkEst(d);
+  const vals = days.map(val), today = vals[6], logged = vals.filter(v => v > 0);
+  if (!logged.length) { el.innerHTML = ""; return; }
+  const avg = Math.round(logged.reduce((a, b) => a + b, 0) / logged.length);
+  const pct = Math.min(100, Math.round(today / goal * 100)), C = 2 * Math.PI * 42;
+  const max = Math.max(goal, ...vals), L = ["S", "M", "T", "W", "T", "F", "S"];
+  const bars = days.map((d, i) => `<div class="b"><i class="${i === 6 ? "t" : ""}${vals[i] >= goal ? " hit" : ""}" style="height:${Math.max(3, Math.round(vals[i] / max * 100))}%"></i><span>${L[new Date(d + "T12:00:00").getDay()]}</span></div>`).join("");
+  const est = !phone(days[6]) && walkEst(days[6]) ? " (walk estimate)" : "", wk = walkEst(days[6]);
+  el.innerHTML = `<div class="tf-label">Steps</div><div class="tf-stepscard">
+    <div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
+    <div><b>${today.toLocaleString()}</b><div class="s">of ${goal.toLocaleString()} goal today${est}</div><div class="s">7-day avg ${avg.toLocaleString()}</div></div></div>
+    <div class="bars" aria-label="Steps, last 7 days">${bars}</div>
+    <div class="rows"><button type="button" data-steps="goal"><span>Daily goal</span><b>${goal.toLocaleString()} &#9656;</b></button>
+    <div class="row"><span>Source</span><b>Phone total${wk ? " · walks ~" + wk.toLocaleString() + " est." : ""}</b></div></div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest('[data-steps="goal"]'); if (!b) return;
+  const v = prompt("Daily step goal (1,000 to 50,000):", stepsGoal()); if (v === null) return;
+  const n = parseInt(String(v).replace(/[^0-9]/g, ""), 10);
+  if (!(n >= 1000 && n <= 50000)) { alert("Enter a number from 1,000 to 50,000."); return; }
+  state.settings = state.settings || {}; state.settings.stepGoal = n;
+  try { await persistNow(); } catch (err) {}
+  renderStepsCard();
+});
+
+
+// ---- Weekly review (Coach, shown Sunday and Monday): last 7 days at a glance plus one suggested focus ----
+function weeklyReviewData() {
+  const now = new Date(localDateStr() + "T12:00:00"), days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
+  const set = new Set(days);
+  const workoutDays = new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => set.has(d))).size;
+  const goal = Number(state.settings && state.settings.weeklyWorkoutGoal) || 3;
+  const m = (state.measurements || []).filter(x => x.weight && set.has(String(x.date).slice(0, 10))).sort((a, b) => String(a.date) < String(b.date) ? -1 : 1);
+  const wdelta = m.length >= 2 ? Math.round((m[m.length - 1].weight - m[0].weight) * 10) / 10 : null;
+  const st = days.map(d => Number((state.dailySteps || {})[d]) || 0).filter(v => v > 0);
+  const avgSteps = st.length ? Math.round(st.reduce((a, b) => a + b, 0) / st.length) : 0;
+  const walkMin = (state.cardioLogs || []).filter(c => c.type === "walk" && set.has(String(c.date).slice(0, 10))).reduce((a, c) => a + (Number(c.duration) || 0), 0);
+  const pt = Number(state.settings && state.settings.macroTargets && state.settings.macroTargets.protein) || 0;
+  let pLogged = 0, pHit = 0;
+  days.forEach(d => { const f = foodLogsForDate(d); if (!f.length) return; pLogged++; if (pt && f.reduce((a, x) => a + (x.protein || 0), 0) >= pt * 0.9) pHit++; });
+  const s = soberState(), slips = (s.slips || []).filter(d => set.has(d)).length;
+  const sinceStart = days.filter(d => d >= s.start).length;
+  return { workoutDays, goal, wdelta, avgSteps, walkMin: Math.round(walkMin), pHit, pLogged, dry: Math.max(0, sinceStart - slips), sinceStart, stepGoal: stepsGoal() };
+}
+function renderWeeklyReview() {
+  const el = document.getElementById("tfWeeklyReview"); if (!el) return;
+  const dow = new Date().getDay();
+  if (dow !== 0 && dow !== 1) { el.innerHTML = ""; return; }
+  const r = weeklyReviewData();
+  if (!r.workoutDays && !r.avgSteps && !r.pLogged && r.wdelta === null) { el.innerHTML = ""; return; }
+  let focus = "Keep the same plan. Consistency is the lever.";
+  if (r.workoutDays < r.goal) focus = `Get ${r.goal - r.workoutDays} more ${r.goal - r.workoutDays === 1 ? "session" : "sessions"} in next week. Plan them now.`;
+  else if (r.pLogged >= 3 && r.pHit < r.pLogged) focus = `Protein hit target on ${r.pHit} of ${r.pLogged} logged days. Add a shake or Greek yogurt on the short days.`;
+  else if (r.avgSteps && r.avgSteps < r.stepGoal) focus = `Average steps ${r.avgSteps.toLocaleString()} vs a ${r.stepGoal.toLocaleString()} goal. One extra 20-minute walk closes most of it.`;
+  const head = r.workoutDays >= r.goal ? "Strong week. Keep stacking it." : "Solid base. One thing to tighten.";
+  const cell = (k, v, s) => `<div class="c"><div class="k">${k}</div><b>${v}</b><div class="s">${s}</div></div>`;
+  el.innerHTML = `<div class="tf-label">Weekly review</div><div class="tf-wreview"><div class="h">${head}</div><div class="g">
+    ${cell("WEIGHT", r.wdelta === null ? "&mdash;" : (r.wdelta > 0 ? "+" : r.wdelta < 0 ? "&minus;" : "") + Math.abs(r.wdelta) + " lb", "this week")}
+    ${cell("WORKOUTS", r.workoutDays + " / " + r.goal, "done")}
+    ${cell("AVG STEPS", r.avgSteps ? r.avgSteps.toLocaleString() : "&mdash;", "goal " + r.stepGoal.toLocaleString())}
+    ${cell("ALCOHOL-FREE", r.dry + " / " + r.sinceStart, "days")}</div>
+    <div class="p">Walks ${r.walkMin} min${r.pLogged ? " · Protein hit target " + r.pHit + " of " + r.pLogged + " logged days" : ""}</div>
+    <div class="f"><div class="k">FOCUS NEXT WEEK</div>${escapeHtml(focus)}</div></div>`;
+}

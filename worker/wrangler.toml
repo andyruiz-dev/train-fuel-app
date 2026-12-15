@@ -9,3 +9,6 @@ database_id = "8d5156e4-b94e-4487-821f-629bc54b2716"
 
 # Secret — do NOT put the key here. Set it with:
 #   wrangler secret put ANTHROPIC_API_KEY
+
+[triggers]
+crons = ["*/5 * * * *"]
