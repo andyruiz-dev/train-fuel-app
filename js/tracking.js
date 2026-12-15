@@ -1752,6 +1752,8 @@ function renderBloatPatterns() {
     if (!n) { delete state.dailySteps[day()]; } else state.dailySteps[day()] = Math.min(n, 100000);
     try { await persistNow(); } catch (e) {}
     load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
+    const card = document.getElementById("tfWalkCard"); if (card) card.classList.remove("stepsopen");
+    try { renderTodayTop(); } catch (e) {}
   });
   inp.addEventListener("focus", () => { inp.value = inp.value.replace(/[^0-9]/g, ""); });
   load(); setInterval(load, 30000);

@@ -1620,3 +1620,31 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-today-col.tf-sessdone .tf-nextup{order:1 !important}
 .tf-today-col.tf-sessdone:has(.tf-nextup[open]) #startSessionBtn{order:1 !important; margin:12px 20px 0 !important}
 .tf-today-col.tf-sessdone:has(.tf-nextup[open]) #recoveryCautionNote{order:0 !important; margin:8px 0 0 !important}
+
+/* Today: headline weigh-in, chip rows and the 2x2 grid */
+.tf-headweigh{margin:0 0 10px; padding:16px; background:var(--surface); border:1px solid var(--border-2); border-radius:20px}
+.tf-headweigh .k{font-size:11px; letter-spacing:.12em; font-weight:700; color:var(--accent)}
+.tf-headweigh .t{font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; color:var(--text)}
+.tf-headweigh .s{font-size:14px; color:var(--text-muted)}
+.tf-headweigh .r{display:flex; gap:8px; margin-top:12px}
+.tf-headweigh input{flex:1; min-width:0; min-height:48px; font-size:22px; font-weight:700; text-align:right; border-radius:12px; margin:0}
+.tf-headweigh button{min-width:84px; min-height:48px; border:0; border-radius:12px; background:var(--accent); color:var(--ink); font-weight:800; font-size:16px}
+.tf-chip{display:flex; justify-content:space-between; align-items:center; margin:0 0 10px; padding:0 14px; min-height:44px; background:var(--surface); border:1px solid var(--border-2); border-radius:14px; font-size:14px; color:var(--text); cursor:pointer}
+.tf-chip em{font-style:normal; font-weight:700; color:var(--accent)}
+.tf-g4{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0}
+.tf-gt{display:block; text-align:left; min-height:92px; padding:12px 14px; background:var(--surface); border:1px solid var(--border-2); border-radius:16px; color:var(--text); font-family:inherit; cursor:pointer}
+.tf-gt .k{font-size:11px; letter-spacing:.12em; font-weight:700; color:var(--text-muted)}
+.tf-gt b{display:block; font-size:20px; font-weight:800; margin-top:6px}
+.tf-gt .s{font-size:12px; color:var(--text-muted); margin-top:2px}
+.tf-gt.go{background:var(--accent); border-color:var(--accent); color:var(--ink)}
+.tf-gt.go .k, .tf-gt.go .s{color:var(--ink); opacity:.75}
+/* the old Walk card only appears while walking or entering steps */
+#tab-today #tfQuickRow .tf-walkcard{display:none}
+#tab-today #tfQuickRow .tf-walkcard.walking, #tab-today #tfQuickRow .tf-walkcard.stepsopen{display:block}
+#tab-today #tfQuickRow .tf-walkcard .wh, #tab-today #tfQuickRow .tf-walkcard .tf-qr{display:none !important}
+#tab-today #tfQuickRow .tf-walkcard:not(.stepsopen) .tf-steps{display:none !important}
+/* the closed Back care row is replaced by the grid tile */
+[data-back-care-open]{display:none !important}
+/* while the weigh-in headline is up, the workout card steps aside (the "Then:" chip previews it) */
+#tab-today:has(.tf-headweigh):not(:has(#tfWalkCard.walking)):not(:has(#tfWalkCard.stepsopen)) #todayWorkoutDetails{display:none}
+#tab-today:has(.tf-headweigh) #tfPending{display:none}
