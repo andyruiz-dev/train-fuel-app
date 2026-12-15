@@ -30,7 +30,7 @@
     --font-mono:'Manrope', ui-monospace, monospace;
   }
   html[data-mode="dark"]{--bg:#14151B;--surface:#2C2F3D;--surface-2:#363A4A;--surface-3:#424759;--surface-deep:#0F1015;--surface-deep-2:#101117;--surface-warm:#262833;--surface-neutral:#2A2C35;--border:#505568;--border-2:#60657A;--border-3:#50556A;--border-4:#2F3240;--text:#F2F0EA;--text-muted:#BCBEC9;--text-dim:#B0B2BE;--text-faint:#B0B2BE;--text-faint-2:#C0C2CC;--text-faint-3:#B0B2BE;--track:#363948;--ink:#14151B;--danger:#F0645C;--danger-soft:#F5A398;--warn:#B7B9C4;--gold:#B7B9C4;--gold-bg:#2A2B31;--gold-deep:#4A4C57;--gold-rgb:183,185,196;--slate:#858898;--sand:#6B6D78;--sand-pale:#5F6270;--fat:#C9CAD3;--ink-rgb:20,21,27;}
-  html[data-mode="light"]{--bg:#F6F4F0;--surface:#ECE9E3;--surface-2:#E4E0D8;--surface-3:#DAD6CC;--surface-deep:#E4E0D8;--surface-deep-2:#F6F4F0;--surface-warm:#EAE6DE;--surface-neutral:#E4E1DA;--border:#DDD9D1;--border-2:#CFCAC0;--border-3:#B9B4A9;--border-4:#D4D0C6;--text:#14151B;--text-muted:#5F6270;--text-dim:#80838F;--text-faint:#8A8D98;--text-faint-2:#6E717D;--text-faint-3:#767985;--track:#D8D4CB;--ink:#FFFFFF;--danger:#C93A2B;--danger-soft:#D0695C;--warn:#3E414D;--gold:#3E414D;--gold-bg:#E4E1DA;--gold-deep:#CFCAC0;--gold-rgb:62,65,77;--slate:#80838F;--sand:#9A9DA8;--sand-pale:#B3B6C0;--fat:#14151B;--ink-rgb:255,255,255;}
+  html[data-mode="light"]{--bg:#F6F4F0;--surface:#ECE9E3;--surface-2:#E4E0D8;--surface-3:#DAD6CC;--surface-deep:#E4E0D8;--surface-deep-2:#F6F4F0;--surface-warm:#EAE6DE;--surface-neutral:#E4E1DA;--border:#DDD9D1;--border-2:#CFCAC0;--border-3:#B9B4A9;--border-4:#D4D0C6;--text:#14151B;--text-muted:#5F6270;--text-dim:#62656F;--text-faint:#62656F;--text-faint-2:#5C5F6B;--text-faint-3:#62656F;--track:#D8D4CB;--ink:#FFFFFF;--danger:#C93A2B;--danger-soft:#D0695C;--warn:#3E414D;--gold:#3E414D;--gold-bg:#E4E1DA;--gold-deep:#CFCAC0;--gold-rgb:62,65,77;--slate:#80838F;--sand:#9A9DA8;--sand-pale:#B3B6C0;--fat:#14151B;--ink-rgb:255,255,255;}
   html[data-kind="rest"]{--field:#2A2C35;--onfield:#F2F0EA;}
   html[data-kind="train"]{--field:#F2F0EA;--onfield:#14151B;}
   html[data-kind="chest"]{--field:#FFC531;--onfield:#14151B;}
@@ -1706,3 +1706,6 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-bk{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--border-4);color:var(--text);}
 .tf-bk:last-child{border-bottom:0;}
 .tf-bk button{min-height:40px;padding:0 16px;}
+
+/* Accessibility (item 11): visible keyboard/switch focus ring on every control */
+:where(button,a,input,select,textarea,summary,[role="button"],[tabindex]):focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
