@@ -522,11 +522,12 @@ function renderFoodHero(totals, t, entryCount) {
   const wkPct = wk.budget ? Math.min(100, Math.round(wk.eaten / wk.budget * 100)) : 0;
   const side = (k, cur, goal, unit) => `<div class="fh-t"><span class="fh-k">${k}</span><b class="fh-v"><em>${cur}</em>${goal ? `<i>/ ${goal}${unit}</i>` : `<i>${unit}</i>`}</b></div>`;
   const wkTxt = wk.left >= 0 ? `<em>${wk.left.toLocaleString()}</em> left` : `<em class="over">${Math.abs(wk.left).toLocaleString()}</em> over`;
-  el.innerHTML = `<div class="fh-row">
-      <div class="fh-half">${pRing}${side("Protein", totals.protein, pT, " g")}</div>
-      <div class="fh-half">${cRing}${side("Calories", totals.calories.toLocaleString(), cT ? cT.toLocaleString() : 0, "")}</div>
-    </div>
-    <div class="fh-week" data-today-toggle role="button" tabindex="0" aria-label="This week of ${wk.budget.toLocaleString()} calories"><span class="fh-k">Week</span><div class="fh-bar"><i style="width:${wkPct}%; ${wk.left < 0 ? "background:var(--warn);" : ""}"></i></div><span class="fh-wn">${wkTxt} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></span></div>`;
+  const pPct = pT ? Math.min(100, Math.round(totals.protein / pT * 100)) : 0;
+  el.innerHTML = `<div class="fh2"><div class="k">PROTEIN</div>
+    <div class="pn"><b>${totals.protein}</b><span>${pT ? " / " + pT + " g" : " g today"}</span></div>
+    <div class="pb"><i style="width:${pPct}%"></i></div>
+    <div class="ps">${pT ? (pLeft === 0 ? "Target hit" : pLeft + " g to go") : ""}</div>
+    <div class="fh2-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><span>Calories</span><b>${totals.calories.toLocaleString()}${cT ? ` <em>of ${cT.toLocaleString()}</em>` : ""} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></b></div></div>`;
   const det = document.getElementById("todayDetails");
   if (det) det.classList.toggle("hidden", !todayOpen);
   const tm = document.getElementById("todayMacros");
@@ -564,10 +565,10 @@ function renderRecentFoods() {
   recentFoodList = Object.values(map)
     .sort((a, b) => b.count - a.count || new Date(b.last.date) - new Date(a.last.date))
     .slice(0, 12).map(m => m.last)
-    .sort((a, b) => (a.alcohol ? 1 : 0) - (b.alcohol ? 1 : 0)).slice(0, 6);
+    .sort((a, b) => (a.alcohol ? 1 : 0) - (b.alcohol ? 1 : 0)).slice(0, 3);
   wrap.classList.toggle("hidden", !recentFoodList.length && !(state.foodLogs || []).length);
   const shownRecent = recentFoodList.length;
-  el.innerHTML = recentFoodList.slice(0, shownRecent).map((f, i) => `<div class="chip" data-recent-food="${i}"><span class="rn">${escapeHtml(f.name)}</span>${f.calories ? `<span class="rp">${f.calories}</span>` : ""}</div>`).join("") + '<div class="chip tf-all" data-my-foods-open role="button" tabindex="0">All ›</div>';
+  el.innerHTML = recentFoodList.slice(0, shownRecent).map((f, i) => `<div class="chip" data-recent-food="${i}"><span class="rn">${escapeHtml(f.name)}</span>${f.protein ? `<span class="rp">+${f.protein} g</span>` : (f.calories ? `<span class="rp">${f.calories}</span>` : "")}</div>`).join("") + '<div class="chip tf-all" data-my-foods-open role="button" tabindex="0">All ›</div>';
 }
 document.getElementById("recentFoods").addEventListener("click", async (e) => {
   if (e.target.closest("[data-recent-more]")) { recentFoodsOpen = !recentFoodsOpen; renderRecentFoods(); return; }
@@ -687,23 +688,24 @@ function renderDayStrip() {
   const el = document.getElementById("dayStrip");
   if (!el) return;
   const now = new Date();
-  const dailyBudget = (state.settings.weeklyCalBudget || DEFAULT_WEEK_BUDGET) / 7;
+  const pT = (state.settings.macroTargets && state.settings.macroTargets.protein) || 0;
   const sel = (document.getElementById("foodLogDate").value || localDateStr());
   const cols = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), k = localDateStr(d);
-    const logs = foodLogsForDate(k), cal = logs.reduce((n, f) => n + (f.calories || 0), 0);
-    cols.push({ k, cal, n: logs.length, lab: d.toLocaleDateString("en-US", { weekday: "short" })[0] });
+    const logs = foodLogsForDate(k), p = logs.reduce((n, f) => n + (f.protein || 0), 0);
+    cols.push({ k, p, n: logs.length, lab: d.toLocaleDateString("en-US", { weekday: "short" })[0] });
   }
-  const top = Math.max(dailyBudget * 1.3, ...cols.map(c => c.cal)) * 1.05, H = 40;
-  const yb = H - (dailyBudget / top) * H;
-  el.innerHTML = `<div style="position:relative;"><div style="display:flex; align-items:flex-end; gap:6px; height:${H}px; position:relative;">${cols.map(c => {
-    const h = c.n ? Math.max(4, Math.round(c.cal / top * H)) : 4;
-    const col = !c.n ? "var(--border)" : c.cal <= dailyBudget * 1.1 ? "var(--accent)" : c.cal <= dailyBudget * 1.3 ? "var(--warn)" : "var(--danger)";
-    return `<div data-strip-date="${c.k}" role="button" tabindex="0" style="flex:1; height:${H}px; display:flex; align-items:flex-end; cursor:pointer;"><i style="display:block; width:100%; height:${h}px; border-radius:4px; background:${col};${c.k === sel ? " outline:2px solid var(--text); outline-offset:1px;" : ""}"></i></div>`;
+  const H = 52, top = Math.max(pT, ...cols.map(c => c.p), 1);
+  const hits = cols.filter(c => pT && c.p >= pT * 0.9).length;
+  const wk = weekBudgetNumbers();
+  el.innerHTML = `<div class="k tf-ds-k">7 DAYS · PROTEIN</div><div style="display:flex; align-items:flex-end; gap:8px; height:${H}px;">${cols.map(c => {
+    const h = c.n ? Math.max(4, Math.round(c.p / top * H)) : 4;
+    const hit = pT && c.p >= pT * 0.9, col = !c.n ? "var(--border)" : hit ? "var(--blue-deep)" : "var(--surface-3)";
+    return `<div data-strip-date="${c.k}" role="button" tabindex="0" aria-label="${c.lab} protein ${c.p} grams" style="flex:1; height:${H}px; display:flex; align-items:flex-end; cursor:pointer;"><i style="display:block; width:100%; height:${h}px; border-radius:4px; background:${c.k === localDateStr() && !hit ? "var(--blue)" : col};${c.k === sel ? " outline:2px solid var(--text); outline-offset:1px;" : ""}"></i></div>`;
   }).join("")}</div>
-  <div style="display:flex; gap:6px; margin-top:4px;">${cols.map(c => `<div style="flex:1; text-align:center; font-size:11px; color:${c.k === sel ? "var(--text)" : "var(--text-muted)"};">${c.lab}</div>`).join("")}</div></div>
-`;
+  <div style="display:flex; gap:8px; margin-top:4px;">${cols.map(c => `<div style="flex:1; text-align:center; font-size:11px; color:${c.k === sel ? "var(--text)" : "var(--text-muted)"};">${c.lab}</div>`).join("")}</div>
+  <div class="tf-ds-s">${pT ? `Hit target ${hits} of 7 days` : "Set a protein target in Settings"} · Week: ${Math.abs(wk.left).toLocaleString()} cal ${wk.left >= 0 ? "left" : "over"}</div>`;
 }
 document.getElementById("foodHistoryOpen").addEventListener("click", () => {
   const d = document.getElementById("foodHistoryDetails"); d.open = !d.open;

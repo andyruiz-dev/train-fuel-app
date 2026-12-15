@@ -1743,3 +1743,26 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tab-coach #coachNoteCard .tf-hero2-k{color:var(--blue) !important;text-transform:uppercase;font-size:11px !important;}
 #tab-coach #coachNoteCard .meta{color:var(--text) !important;}
 #tab-coach:has(#tfWeeklyReview .tf-wreview) > #coachNoteCard{display:none !important;}
+
+/* Food: one screen (protein first, repeat chips, log, actions, 7-day protein) */
+#tab-food > .tf-screen-head, #tab-food > #foodNow, #tab-food > #pastDayBanner, #tab-food > #proteinRemaining, #tab-food > #macroSummary{order:0 !important;}
+#tab-food > #todayCard{order:1 !important;}
+#tab-food > #recentWrap{order:2 !important;}
+#tab-food > .tf-label:has(#tfLogLabel), #tab-food > #foodLogList{order:3 !important;}
+#tab-food > .tf-adds, #tab-food > #photoOptions, #tab-food > #foodScanStatus, #tab-food > #foodScanReview, #tab-food > #quickAddPanel, #tab-food > #exactPanel, #tab-food > #myFoodsPanel{order:4 !important;}
+#tab-food > .tf-label:has(#foodHistoryOpen), #tab-food > #dayStrip{order:5 !important;}
+#tab-food > #foodHistoryDetails, #tab-food > #markTodayPartialBtn{order:6 !important;}
+#tab-food > .tf-label:has(#foodHistoryOpen){display:none !important;}
+#todayCard .fh2 .k{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--blue);margin-bottom:4px;}
+#todayCard .fh2 .pn b{font-size:44px;font-weight:800;line-height:1;}
+#todayCard .fh2 .pn span{font-size:18px;font-weight:700;color:var(--text-muted);}
+#todayCard .fh2 .pb{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin:10px 0 6px;}
+#todayCard .fh2 .pb i{display:block;height:100%;background:var(--blue);border-radius:4px;}
+#todayCard .fh2 .ps{color:var(--text-muted);font-size:14px;min-height:18px;}
+#todayCard .fh2-cal{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-4);color:var(--text-muted);font-size:14px;cursor:pointer;min-height:44px;}
+#todayCard .fh2-cal b{color:var(--text);font-weight:800;}
+#todayCard .fh2-cal em{font-style:normal;color:var(--text-muted);font-weight:600;}
+#tab-food #dayStrip .tf-ds-k{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--blue);margin-bottom:8px;}
+#tab-food #dayStrip .tf-ds-s{color:var(--text-muted);font-size:13px;margin-top:8px;}
+#tab-food:not(.hidden){display:flex;flex-direction:column;}
+#tab-food > #dayStrip{margin-top:12px !important;}
