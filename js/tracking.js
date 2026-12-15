@@ -1678,9 +1678,19 @@ function renderBloatPatterns() {
     $("tfWalkT").textContent = fmt(Date.now() - w.start);
     $("tfWalkD").textContent = (w.dist / 1609.344).toFixed(2);
     $("tfWalkS").textContent = Math.round(w.dist / strideM()).toLocaleString();
+    overWarn();
   }
   function status(t) { const g = $("tfWalkG"); if (g) g.textContent = t; }
-  function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist })); } catch (e) {} }
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ start: w.start, dist: w.dist, last: w.last || null, warnAt: w.warnAt || 0 })); } catch (e) {} }
+  function overWarn() {
+    const el = $("tfWalkOver"); if (!el || !w) return;
+    const ms = Date.now() - w.start, at = w.warnAt || 3 * 3600 * 1000;
+    if (ms < at) return;
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    el.innerHTML = `<div class="k">WALK STILL RUNNING</div><b>${h} h ${m} min</b><div>Still walking? Tap Stop to save it, or keep going.</div><button type="button" id="tfWalkKeep">Keep going</button>`;
+    el.classList.remove("hidden");
+    const k = $("tfWalkKeep"); if (k) k.onclick = () => { w.warnAt = ms + 3600 * 1000; el.classList.add("hidden"); keep(); };
+  }
   async function wake() { try { if ("wakeLock" in navigator && !lock && !document.hidden) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) { lock = null; } }
   function onPos(p) {
     if (!w) return;
@@ -1694,6 +1704,7 @@ function renderBloatPatterns() {
       w.dist += d;
     }
     w.last = pt;
+    keep(); // every accepted point is saved, so a reload resumes with exact distance
   }
   function onErr(e) { status(e && e.code === 1 ? "Location is off, so only time is tracked." : "GPS not available right now. Time keeps running."); }
   function startWatch() {
@@ -1718,7 +1729,13 @@ function renderBloatPatterns() {
     try { localStorage.removeItem(LS); } catch (e) {}
     w = null; show(false);
   }
-  $("logWalkChip").addEventListener("click", () => { if (!w) begin(null); });
+  $("logWalkChip").addEventListener("click", async () => {
+    if (w) return;
+    let perm = "";
+    try { if (navigator.permissions && navigator.geolocation) perm = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {}
+    begin(null);
+    if (perm === "denied" || !navigator.geolocation) { status("Location is off, so only time is tracked. Allow location for this site in your browser settings to get distance and steps."); showToast("Location is off. Time only for this walk."); }
+  });
   $("tfWalkStop").addEventListener("click", async () => {
     if (!w) return;
     const ms = Date.now() - w.start, mi = Math.round(w.dist / 1609.344 * 100) / 100, steps = Math.round(w.dist / strideM());
@@ -1737,7 +1754,7 @@ function renderBloatPatterns() {
   setInterval(() => { if (w && !lock) wake(); }, 15000); // re-grab the screen lock if the phone dropped it
   try {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
-    if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: null });
+    if (r && r.start && Date.now() - r.start < 6 * 3600 * 1000) begin({ start: r.start, dist: r.dist || 0, last: r.last && r.last.lat != null ? r.last : null, warnAt: r.warnAt || 0 });
   } catch (e) {}
 })();
 
