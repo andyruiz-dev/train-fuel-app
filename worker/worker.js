@@ -188,6 +188,31 @@ export default {
         return json({ ok: true });
       }
 
+      // ---- automatic backups: one snapshot per day for the last 7 days, restorable ----
+      if (path === "/api/backups" && request.method === "GET") {
+        const { results } = await env.DB.prepare(
+          "SELECT id, saved_at, snapped_at, length(data) AS size FROM app_state_history ORDER BY id DESC LIMIT 96"
+        ).all();
+        const seen = new Set(), out = [];
+        for (const r of results || []) {
+          const day = String(r.snapped_at).slice(0, 10);
+          if (seen.has(day)) continue;
+          seen.add(day); out.push({ id: r.id, snapped_at: r.snapped_at, size: r.size });
+          if (out.length >= 7) break;
+        }
+        return json({ backups: out });
+      }
+      if (path === "/api/restore" && request.method === "POST") {
+        const { id } = await request.json().catch(() => ({}));
+        const row = await env.DB.prepare("SELECT data FROM app_state_history WHERE id = ?").bind(Number(id) || 0).first();
+        if (!row) return json({ error: "backup not found" }, 404);
+        // Keep a copy of what is there now, so a restore can itself be undone.
+        await env.DB.prepare(
+          "INSERT INTO app_state_history (data, saved_at) SELECT data, updated_at FROM app_state WHERE id = 1"
+        ).run();
+        return json({ ok: true, state: JSON.parse(row.data) });
+      }
+
       // ---- exercise library ----
       if (path === "/api/exercises" && request.method === "GET") {
         const { results } = await env.DB.prepare(

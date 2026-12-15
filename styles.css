@@ -1701,3 +1701,8 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-walkover .k{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--amber);}
 .tf-walkover b{display:block;font-size:30px;font-weight:800;}
 .tf-walkover button{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);font:700 15px Manrope,sans-serif;}
+
+/* Backups list (item 9) */
+.tf-bk{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--border-4);color:var(--text);}
+.tf-bk:last-child{border-bottom:0;}
+.tf-bk button{min-height:40px;padding:0 16px;}
