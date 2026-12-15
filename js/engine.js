@@ -1095,6 +1095,7 @@ function renderCoachNote() {
   renderBellCoach();
   try { renderStepsCard(); } catch (e) {}
   try { renderWeeklyReview(); } catch (e) {}
+  try { setTimeout(renderCoachFocus, 0); } catch (e) {}
   const el = document.getElementById("coachNote");
   if (!el) return;
   const card = document.getElementById("coachNoteCard");

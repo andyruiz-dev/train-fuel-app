@@ -1716,3 +1716,30 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-rem label{display:flex;align-items:center;gap:12px;font-weight:600;}
 .tf-rem input[type=checkbox]{width:24px;height:24px;flex:none;}
 .tf-rem input[type=time]{width:auto;min-width:110px;}
+
+/* Coach: one screen (focus first, weigh-in, two tiles, rest behind Progress and history) */
+#coachNoteCard{margin:0 0 12px !important;border:1px solid var(--border) !important;border-radius:20px !important;background:var(--surface-2);padding:16px 18px !important;}
+#coachNoteCard .tf-hero2-k{display:block !important;color:var(--blue);font-weight:800;letter-spacing:1.2px;font-size:11px;text-transform:uppercase;margin-bottom:6px;}
+#coachNoteCard .meta{-webkit-line-clamp:4 !important;font-size:20px !important;font-weight:800;line-height:1.25 !important;color:var(--text);}
+#tab-coach:has(#tfWeeklyReview .tf-wreview) #coachNoteCard{display:none;}
+.tf-stepscard .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tf-stepscard .tl{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--surface-2);text-align:left;color:var(--text);font-family:inherit;}
+.tf-stepscard .tl .k{font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--text-muted);}
+.tf-stepscard .tl b{display:block;font-size:22px;font-weight:800;margin:2px 0;}
+.tf-stepscard .tl .s{font-size:13px;color:var(--text-muted);margin:0;}
+.tf-stepscard{border:0;background:none;padding:0;}
+.tf-stepscard .more{display:none;border:1px solid var(--border);border-radius:20px;background:var(--surface-2);padding:16px 18px;margin-top:10px;}
+.tf-stepscard.open .more{display:block;}
+/* Coach order, one place (overrides the older stacked order rules above) */
+#tab-coach > .tf-screen-head, #tab-coach > #startHereBanner, #tab-coach > #morningChecklist, #tab-coach > #flagsBanner{order:0 !important;}
+#tab-coach > #tfWeeklyReview{order:1 !important;}
+#tab-coach > #coachNoteCard{order:2 !important;}
+#tab-coach > .tf-label, #tab-coach > .tf-tiles, #tab-coach > #weightCheckInPanel{order:3 !important;}
+#tab-coach > #tfStepsCard{order:4 !important;}
+#tab-coach > #bellCoachCard{order:5 !important;}
+#tab-coach > #coachMoreDetails{order:6 !important;}
+#tab-coach #coachNoteCard{display:block !important;}
+#tab-coach #coachNoteCard::before{content:none !important;}
+#tab-coach #coachNoteCard .tf-hero2-k{color:var(--blue) !important;text-transform:uppercase;font-size:11px !important;}
+#tab-coach #coachNoteCard .meta{color:var(--text) !important;}
+#tab-coach:has(#tfWeeklyReview .tf-wreview) > #coachNoteCard{display:none !important;}
