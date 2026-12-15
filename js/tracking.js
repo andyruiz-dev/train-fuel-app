@@ -1788,19 +1788,25 @@ function renderStepsCard() {
   const walkEst = d => (state.cardioLogs || []).filter(c => c.type === "walk" && String(c.date).slice(0, 10) === d).reduce((a, c) => a + (Number(c.steps) || 0), 0);
   const val = d => phone(d) || walkEst(d);
   const vals = days.map(val), today = vals[6], logged = vals.filter(v => v > 0);
-  if (!logged.length) { el.innerHTML = ""; return; }
-  const avg = Math.round(logged.reduce((a, b) => a + b, 0) / logged.length);
+  const avg = logged.length ? Math.round(logged.reduce((a, b) => a + b, 0) / logged.length) : 0;
   const pct = Math.min(100, Math.round(today / goal * 100)), C = 2 * Math.PI * 42;
   const max = Math.max(goal, ...vals), L = ["S", "M", "T", "W", "T", "F", "S"];
   const bars = days.map((d, i) => `<div class="b"><i class="${i === 6 ? "t" : ""}${vals[i] >= goal ? " hit" : ""}" style="height:${Math.max(3, Math.round(vals[i] / max * 100))}%"></i><span>${L[new Date(d + "T12:00:00").getDay()]}</span></div>`).join("");
   const est = !phone(days[6]) && walkEst(days[6]) ? " (walk estimate)" : "", wk = walkEst(days[6]);
-  el.innerHTML = `<div class="tf-label">Steps</div><div class="tf-stepscard">
-    <div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
+  const wr = weeklyReviewData(), open = el.querySelector(".tf-stepscard.open") ? " open" : "";
+  el.innerHTML = `<div class="tf-stepscard${open}">
+    <div class="pair"><button type="button" class="tl" data-steps="toggle" aria-expanded="${open ? "true" : "false"}"><div class="k">STEPS</div><b>${today.toLocaleString()}</b><div class="s">${pct}% of goal${est}</div></button>
+    <div class="tl"><div class="k">WORKOUTS</div><b>${wr.workoutDays} / ${wr.goal}</b><div class="s">this week</div></div></div>
+    <div class="more"><div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
     <div><b>${today.toLocaleString()}</b><div class="s">of ${goal.toLocaleString()} goal today${est}</div><div class="s">7-day avg ${avg.toLocaleString()}</div></div></div>
     <div class="bars" aria-label="Steps, last 7 days">${bars}</div>
     <div class="rows"><button type="button" data-steps="goal"><span>Daily goal</span><b>${goal.toLocaleString()} &#9656;</b></button>
-    <div class="row"><span>Source</span><b>Phone total${wk ? " · walks ~" + wk.toLocaleString() + " est." : ""}</b></div></div></div>`;
+    <div class="row"><span>Source</span><b>Phone total${wk ? " · walks ~" + wk.toLocaleString() + " est." : ""}</b></div></div></div></div>`;
 }
+document.addEventListener("click", (e) => {
+  const tg = e.target.closest('[data-steps="toggle"]'); if (!tg) return;
+  const c = tg.closest(".tf-stepscard"); c.classList.toggle("open"); tg.setAttribute("aria-expanded", c.classList.contains("open"));
+});
 document.addEventListener("click", async (e) => {
   const b = e.target.closest('[data-steps="goal"]'); if (!b) return;
   const v = prompt("Daily step goal (1,000 to 50,000):", stepsGoal()); if (v === null) return;
@@ -1850,4 +1856,18 @@ function renderWeeklyReview() {
     ${cell("ALCOHOL-FREE", r.dry + " / " + r.sinceStart, "days")}</div>
     <div class="p">Walks ${r.walkMin} min${r.pLogged ? " · Protein hit target " + r.pHit + " of " + r.pLogged + " logged days" : ""}</div>
     <div class="f"><div class="k">FOCUS NEXT WEEK</div>${escapeHtml(focus)}</div></div>`;
+}
+
+
+// Coach's note falls back to the weekly focus when there is no specific insight yet.
+function renderCoachFocus() {
+  const n = document.getElementById("coachNote"); if (!n) return;
+  if (n.textContent.trim() && !/^Still gathering data/i.test(n.textContent.trim())) return;
+  const r = weeklyReviewData();
+  let f = "";
+  if (r.workoutDays < r.goal) f = `${r.workoutDays} of ${r.goal} workouts this week. Get the next one in today.`;
+  else if (r.pLogged >= 3 && r.pHit < r.pLogged) f = `Protein hit target on ${r.pHit} of ${r.pLogged} logged days. Add a shake on your short days.`;
+  else if (r.avgSteps && r.avgSteps < r.stepGoal) f = `Average steps ${r.avgSteps.toLocaleString()} vs a ${r.stepGoal.toLocaleString()} goal. One extra walk closes most of it.`;
+  else if (r.workoutDays || r.avgSteps) f = "On track this week. Keep the same plan.";
+  if (f) n.textContent = f;
 }
