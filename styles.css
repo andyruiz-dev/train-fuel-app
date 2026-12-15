@@ -1605,3 +1605,18 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-steps input{min-height:44px; font-size:17px; font-weight:700; border-radius:12px}
 .tf-steps button{min-height:44px; min-width:68px; border:1px solid var(--border-2); background:var(--surface-2); color:var(--text); font-weight:700; font-size:15px; border-radius:12px}
 .tf-t2s{grid-template-columns:repeat(2,1fr)}
+
+/* session already logged: next-up preview folds away */
+.tf-nextup{margin-top:10px}
+.tf-nextup > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; min-height:56px; padding:0 16px; background:var(--surface); border:1px solid var(--border-2); border-radius:16px; font-size:16px; font-weight:700; color:var(--text); cursor:pointer}
+.tf-nextup > summary::-webkit-details-marker{display:none}
+.tf-nextup > summary::after{content:"\25B8"; color:var(--text-muted); font-size:14px}
+.tf-nextup[open] > summary::after{content:"\25BE"}
+.tf-nextup[open] > summary{margin-bottom:10px}
+.tf-today-col.tf-sessdone #tfMore{display:none !important}
+.tf-today-col.tf-sessdone:not(:has(.tf-nextup[open])) #startSessionBtn,
+.tf-today-col.tf-sessdone:not(:has(.tf-nextup[open])) #minimumDayBtn,
+.tf-today-col.tf-sessdone:not(:has(.tf-nextup[open])) #recoveryCautionNote{display:none !important}
+.tf-today-col.tf-sessdone .tf-nextup{order:1 !important}
+.tf-today-col.tf-sessdone:has(.tf-nextup[open]) #startSessionBtn{order:1 !important; margin:12px 20px 0 !important}
+.tf-today-col.tf-sessdone:has(.tf-nextup[open]) #recoveryCautionNote{order:0 !important; margin:8px 0 0 !important}

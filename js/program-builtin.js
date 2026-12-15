@@ -1257,9 +1257,14 @@ function renderTodayWorkoutInner(workout) {
     </div>` : "";
   const showFocus = !hasLoggedWorkoutToday();
    const chestMount = !showFocus ? doneBannerHtml() : focusSwitchHtml(String(workout.day || "").split(/[:·—-]/)[0].trim()) + `<div class="mt6" id="chestBoosterToday"></div>`;
-   box.innerHTML = resumeHtml + todayHeroHtml(workout) + warmupHtml + movesListHtml(workout) + workoutHtml + cooldownHtml + chestMount;
+   const mainHtml = todayHeroHtml(workout) + warmupHtml + movesListHtml(workout) + workoutHtml + cooldownHtml;
+   // Session already logged today: the preview of what's next folds away behind one row.
+   const nextLabel = escapeHtml(String(workout.day || "next session").split(/[:·—-]/)[0].trim());
+   const wrapped = showFocus ? mainHtml : `<details class="tf-nextup"${window.tfNextUpOpen ? " open" : ""} ontoggle="window.tfNextUpOpen=this.open"><summary>Next up · ${nextLabel}</summary>${mainHtml}</details>`;
+   box.innerHTML = resumeHtml + wrapped + chestMount;
    renderChestBoosters();
    applyTodayFocus(showFocus);
+   { const c = document.querySelector("#tab-today .tf-today-col"); if (c) c.classList.toggle("tf-sessdone", !showFocus); }
   const resumeBtnEl = document.getElementById("resumeSessionBtn");
   if (resumeBtnEl) resumeBtnEl.addEventListener("click", resumeSessionFromSnapshot);
   const dismissLegendBtn = document.getElementById("dismissExerciseLegendBtn");
