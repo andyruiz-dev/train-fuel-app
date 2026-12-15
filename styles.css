@@ -1683,3 +1683,15 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 .tf-stepscard .b i.t{background:var(--blue);}
 .tf-stepscard .rows button,.tf-stepscard .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--border-4);color:var(--text);font:600 15px Manrope,sans-serif;padding:0;}
 .tf-stepscard .rows b{font-weight:700;color:var(--text-muted);}
+
+/* Weekly review (item 5) */
+.tf-wreview{border:1px solid var(--border);border-radius:20px;background:var(--surface-2);padding:16px 18px;margin-bottom:14px;}
+.tf-wreview .h{font-size:22px;font-weight:800;line-height:1.2;margin-bottom:12px;}
+.tf-wreview .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tf-wreview .c{border:1px solid var(--border-4);border-radius:14px;padding:10px 12px;}
+.tf-wreview .k{font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--text-muted);}
+.tf-wreview .c b{display:block;font-size:24px;font-weight:800;margin:2px 0;}
+.tf-wreview .s{font-size:13px;color:var(--text-muted);}
+.tf-wreview .p{margin:12px 0;color:var(--text-muted);font-size:14px;}
+.tf-wreview .f{border:1px solid var(--blue);border-radius:14px;padding:12px 14px;line-height:1.4;}
+.tf-wreview .f .k{color:var(--blue);margin-bottom:4px;}

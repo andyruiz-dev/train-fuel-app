@@ -1793,3 +1793,44 @@ document.addEventListener("click", async (e) => {
   try { await persistNow(); } catch (err) {}
   renderStepsCard();
 });
+
+
+// ---- Weekly review (Coach, shown Sunday and Monday): last 7 days at a glance plus one suggested focus ----
+function weeklyReviewData() {
+  const now = new Date(localDateStr() + "T12:00:00"), days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
+  const set = new Set(days);
+  const workoutDays = new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => set.has(d))).size;
+  const goal = Number(state.settings && state.settings.weeklyWorkoutGoal) || 3;
+  const m = (state.measurements || []).filter(x => x.weight && set.has(String(x.date).slice(0, 10))).sort((a, b) => String(a.date) < String(b.date) ? -1 : 1);
+  const wdelta = m.length >= 2 ? Math.round((m[m.length - 1].weight - m[0].weight) * 10) / 10 : null;
+  const st = days.map(d => Number((state.dailySteps || {})[d]) || 0).filter(v => v > 0);
+  const avgSteps = st.length ? Math.round(st.reduce((a, b) => a + b, 0) / st.length) : 0;
+  const walkMin = (state.cardioLogs || []).filter(c => c.type === "walk" && set.has(String(c.date).slice(0, 10))).reduce((a, c) => a + (Number(c.duration) || 0), 0);
+  const pt = Number(state.settings && state.settings.macroTargets && state.settings.macroTargets.protein) || 0;
+  let pLogged = 0, pHit = 0;
+  days.forEach(d => { const f = foodLogsForDate(d); if (!f.length) return; pLogged++; if (pt && f.reduce((a, x) => a + (x.protein || 0), 0) >= pt * 0.9) pHit++; });
+  const s = soberState(), slips = (s.slips || []).filter(d => set.has(d)).length;
+  const sinceStart = days.filter(d => d >= s.start).length;
+  return { workoutDays, goal, wdelta, avgSteps, walkMin: Math.round(walkMin), pHit, pLogged, dry: Math.max(0, sinceStart - slips), sinceStart, stepGoal: stepsGoal() };
+}
+function renderWeeklyReview() {
+  const el = document.getElementById("tfWeeklyReview"); if (!el) return;
+  const dow = new Date().getDay();
+  if (dow !== 0 && dow !== 1) { el.innerHTML = ""; return; }
+  const r = weeklyReviewData();
+  if (!r.workoutDays && !r.avgSteps && !r.pLogged && r.wdelta === null) { el.innerHTML = ""; return; }
+  let focus = "Keep the same plan. Consistency is the lever.";
+  if (r.workoutDays < r.goal) focus = `Get ${r.goal - r.workoutDays} more ${r.goal - r.workoutDays === 1 ? "session" : "sessions"} in next week. Plan them now.`;
+  else if (r.pLogged >= 3 && r.pHit < r.pLogged) focus = `Protein hit target on ${r.pHit} of ${r.pLogged} logged days. Add a shake or Greek yogurt on the short days.`;
+  else if (r.avgSteps && r.avgSteps < r.stepGoal) focus = `Average steps ${r.avgSteps.toLocaleString()} vs a ${r.stepGoal.toLocaleString()} goal. One extra 20-minute walk closes most of it.`;
+  const head = r.workoutDays >= r.goal ? "Strong week. Keep stacking it." : "Solid base. One thing to tighten.";
+  const cell = (k, v, s) => `<div class="c"><div class="k">${k}</div><b>${v}</b><div class="s">${s}</div></div>`;
+  el.innerHTML = `<div class="tf-label">Weekly review</div><div class="tf-wreview"><div class="h">${head}</div><div class="g">
+    ${cell("WEIGHT", r.wdelta === null ? "&mdash;" : (r.wdelta > 0 ? "+" : r.wdelta < 0 ? "&minus;" : "") + Math.abs(r.wdelta) + " lb", "this week")}
+    ${cell("WORKOUTS", r.workoutDays + " / " + r.goal, "done")}
+    ${cell("AVG STEPS", r.avgSteps ? r.avgSteps.toLocaleString() : "&mdash;", "goal " + r.stepGoal.toLocaleString())}
+    ${cell("ALCOHOL-FREE", r.dry + " / " + r.sinceStart, "days")}</div>
+    <div class="p">Walks ${r.walkMin} min${r.pLogged ? " · Protein hit target " + r.pHit + " of " + r.pLogged + " logged days" : ""}</div>
+    <div class="f"><div class="k">FOCUS NEXT WEEK</div>${escapeHtml(focus)}</div></div>`;
+}
