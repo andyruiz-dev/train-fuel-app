@@ -1709,3 +1709,10 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 
 /* Accessibility (item 11): visible keyboard/switch focus ring on every control */
 :where(button,a,input,select,textarea,summary,[role="button"],[tabindex]):focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+
+/* Reminders (item 7) */
+.tf-rem{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--border-4);gap:10px;}
+.tf-rem:last-child{border-bottom:0;}
+.tf-rem label{display:flex;align-items:center;gap:12px;font-weight:600;}
+.tf-rem input[type=checkbox]{width:24px;height:24px;flex:none;}
+.tf-rem input[type=time]{width:auto;min-width:110px;}

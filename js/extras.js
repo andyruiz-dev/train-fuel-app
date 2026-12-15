@@ -385,3 +385,69 @@ document.addEventListener("click", (e) => {
     try { showToast("Check-in saved."); } catch (x) {}
   }
 });
+
+
+// ---- Reminders (Settings): optional push notifications sent by the Worker at the times you choose ----
+const REM_DEFAULTS = { weigh: { t: "07:00", label: "Morning weigh-in" }, walk: { t: "17:30", label: "Walk" }, food: { t: "19:30", label: "Log dinner" }, review: { t: "18:00", label: "Weekly review (Sundays)" } };
+function remState() {
+  state.settings = state.settings || {};
+  const r = state.settings.reminders || {};
+  const out = {};
+  Object.keys(REM_DEFAULTS).forEach(k => { out[k] = { on: !!(r[k] && r[k].on), t: (r[k] && r[k].t) || REM_DEFAULTS[k].t }; });
+  return out;
+}
+function renderReminders() {
+  const el = document.getElementById("tfRemList"); if (!el) return;
+  const r = remState();
+  el.innerHTML = Object.keys(REM_DEFAULTS).map(k => `<div class="tf-rem"><label><input type="checkbox" data-rem-on="${k}" ${r[k].on ? "checked" : ""} aria-label="${escapeHtml(REM_DEFAULTS[k].label)}"><span>${escapeHtml(REM_DEFAULTS[k].label)}</span></label><input type="time" data-rem-t="${k}" value="${r[k].t}" aria-label="${escapeHtml(REM_DEFAULTS[k].label)} time"></div>`).join("");
+}
+const remMsg = t => { const m = document.getElementById("tfRemMsg"); if (m) m.textContent = t; };
+async function remSubscribe() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { remMsg("This browser can't receive push notifications. On iPhone, add the app to the Home Screen first."); return null; }
+  const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+  if (perm !== "granted") { remMsg("Notifications are blocked. Allow them for this site in your browser settings."); return null; }
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const k = (await apiFetch("/api/push-key")).key;
+    const pad = "=".repeat((4 - k.length % 4) % 4), raw = atob((k + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+  }
+  return sub;
+}
+async function remSync() {
+  const r = remState(), any = Object.values(r).some(x => x.on);
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
+    if (!any) {
+      const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { await apiFetch("/api/push-sub", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
+      remMsg("Reminders are off."); return;
+    }
+    const sub = await remSubscribe(); if (!sub) return false;
+    await apiFetch("/api/push-sub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, reminders: r, tz: new Date().getTimezoneOffset() }) });
+    remMsg("Saved. Reminders will arrive at the times you chose."); return true;
+  } catch (err) { remMsg("Could not set up reminders right now. Try again in a moment."); return false; }
+}
+document.addEventListener("change", async (e) => {
+  const on = e.target.closest("[data-rem-on]"), tt = e.target.closest("[data-rem-t]"); if (!on && !tt) return;
+  const k = (on || tt).dataset.remOn || (on || tt).dataset.remT, r = remState();
+  if (on) r[k].on = on.checked; else r[k].t = tt.value || r[k].t;
+  state.settings.reminders = r;
+  const ok = await remSync();
+  if (ok === false && on && on.checked) { r[k].on = false; on.checked = false; state.settings.reminders = r; }
+  try { await persistNow(); } catch (err) {}
+});
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest("#tfRemTest")) return;
+  try {
+    const sub = await remSubscribe(); if (!sub) return;
+    await apiFetch("/api/push-sub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint, reminders: remState(), tz: new Date().getTimezoneOffset() }) });
+    const r = await apiFetch("/api/push-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+    remMsg(r && r.ok ? "Sent. It should arrive in a few seconds." : "The push service did not accept it. Try again.");
+  } catch (err) { remMsg("Could not send a test right now."); }
+});
+document.addEventListener("DOMContentLoaded", renderReminders);
+renderReminders();
+// Keep the server's time zone right after travel or daylight saving.
+setTimeout(() => { try { if (Object.values(remState()).some(x => x.on) && Notification.permission === "granted") remSync(); } catch (e) {} }, 8000);
