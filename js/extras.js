@@ -295,11 +295,13 @@ function soberCardHtml() {
     return `<div class="tf-sober c" data-sober="toggle"><div class="r"><span class="k">ALCOHOL-FREE</span><b>Day ${n}</b><span class="n">${next ? (next - n) + (next - n === 1 ? " day to " : " days to ") + next : "Goal reached"}</span></div>
       <div class="bar"><i style="width:${Math.max(4, Math.round(frac * 100))}%"></i></div>
       <div class="msg">${escapeHtml(line)}</div>
+      <button type="button" class="tf-urge-go" data-sober="urge">I want a drink</button>
       <div class="act"><span class="bst">Best ${bestN} ${bestN === 1 ? "day" : "days"}</span><button type="button" data-sober="edit">Edit start</button><button type="button" data-sober="slip">I slipped</button></div></div>`;
   } catch (e) { return ""; }
 }
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-sober]"); if (!b) return;
+  if (b.dataset.sober === "urge") { e.stopPropagation(); openUrgeToolkit(); return; }
   if (b.dataset.sober === "toggle") { b.classList.toggle("open"); return; }
   const s = JSON.parse(JSON.stringify(soberState())); const n = soberDays(s);
   if (b.dataset.sober === "today") {
@@ -315,4 +317,71 @@ document.addEventListener("click", async (e) => {
   state.sober = s;
   try { await persistNow(); } catch (err) {}
   try { renderTodayTop(); } catch (err) {}
+});
+
+
+// ---- Urge toolkit: 10-minute timer, 3 prompts, urge log, optional money saved, weekly check-in (all private, stored in state.sober) ----
+const URGE_SECONDS = 600;
+const URGE_PROMPTS = ["Drink a full glass of water", "Walk outside for 5 minutes", "Text one person"];
+let tfUrgeTimer = null, tfUrgeEnd = 0;
+function urgeWeek() {
+  const s = soberState(), cut = Date.now() - 7 * 864e5;
+  const u = (s.urges || []).filter(x => new Date(x.t).getTime() >= cut);
+  const rode = u.filter(x => x.o === "rode").length;
+  const n = soberDays(s), wk = Number(s.weekly) || 0;
+  const saved = wk ? Math.round(wk * Math.min(n, 7) / 7) : 0;
+  return `${u.length} ${u.length === 1 ? "urge" : "urges"} · ${rode} rode out` + (wk ? ` · $${saved} saved` : "");
+}
+function urgeSave(mut) {
+  const s = JSON.parse(JSON.stringify(soberState())); mut(s); state.sober = s;
+  Promise.resolve().then(() => persistNow()).catch(() => {});
+}
+function closeUrgeToolkit() {
+  clearInterval(tfUrgeTimer); tfUrgeTimer = null;
+  const o = document.getElementById("tfUrge"); if (o) o.remove();
+  try { renderTodayTop(); } catch (e) {}
+}
+function openUrgeToolkit() {
+  if (document.getElementById("tfUrge")) return;
+  if (!tfUrgeEnd || tfUrgeEnd < Date.now()) tfUrgeEnd = Date.now() + URGE_SECONDS * 1000;
+  const o = document.createElement("div"); o.id = "tfUrge"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Urge toolkit");
+  o.innerHTML = `<div class="u-head"><h2>Alcohol-free</h2><button type="button" class="u-x" data-urge="close" aria-label="Close">&times;</button></div>
+    <div class="u-card"><div class="u-k">RIDING IT OUT</div><div class="u-t" id="tfUrgeT">10:00</div><div class="u-s">Urges peak and pass. Stay with this for 10 minutes.</div><div class="u-bar"><i id="tfUrgeBar"></i></div></div>
+    <div class="u-card u-list">${URGE_PROMPTS.map((t, i) => `<label><span>${i + 1}. ${escapeHtml(t)}</span><input type="checkbox" aria-label="${escapeHtml(t)}"></label>`).join("")}</div>
+    <button type="button" class="u-go" data-urge="rode">I rode it out</button>
+    <button type="button" class="u-alt" data-urge="slip">I slipped</button>
+    <div class="u-card u-wk"><div class="u-k">THIS WEEK</div><div id="tfUrgeWk">${escapeHtml(urgeWeek())}</div>
+      <div class="u-links"><button type="button" data-urge="spend">${Number(soberState().weekly) ? "Change weekly amount" : "Track money saved"}</button><button type="button" data-urge="checkin">Weekly check-in</button></div></div>`;
+  document.body.appendChild(o);
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((tfUrgeEnd - Date.now()) / 1000));
+    const t = document.getElementById("tfUrgeT"); if (!t) return;
+    t.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    document.getElementById("tfUrgeBar").style.width = Math.round((1 - left / URGE_SECONDS) * 100) + "%";
+    if (!left) { t.textContent = "Done"; clearInterval(tfUrgeTimer); tfUrgeTimer = null; }
+  };
+  tick(); tfUrgeTimer = setInterval(tick, 1000);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-urge]"); if (!b) return;
+  const k = b.dataset.urge, ref = () => { const w = document.getElementById("tfUrgeWk"); if (w) w.textContent = urgeWeek(); };
+  if (k === "close") { closeUrgeToolkit(); return; }
+  if (k === "rode") { urgeSave(s => { s.urges = (s.urges || []).concat({ t: new Date().toISOString(), o: "rode" }); }); tfUrgeEnd = 0; try { showToast("Urge ridden out. Well done."); } catch (x) {} closeUrgeToolkit(); return; }
+  if (k === "slip") {
+    const s0 = soberState(), n = soberDays(s0);
+    if (!confirm(`Reset the count? You keep your best of ${Math.max(s0.best || 0, n)} days. One night does not erase the work. Day 1 starts today.`)) return;
+    urgeSave(s => { s.urges = (s.urges || []).concat({ t: new Date().toISOString(), o: "slip" }); s.best = Math.max(s.best || 0, n); s.slips = (s.slips || []).concat(localDateStr()); s.start = localDateStr(); });
+    tfUrgeEnd = 0; closeUrgeToolkit(); return;
+  }
+  if (k === "spend") {
+    const v = prompt("About how much did you spend on alcohol in a normal week? (leave blank to turn off)", soberState().weekly || ""); if (v === null) return;
+    const num = Math.max(0, Math.min(5000, Number(String(v).replace(/[^0-9.]/g, "")) || 0));
+    urgeSave(s => { s.weekly = num; }); ref(); return;
+  }
+  if (k === "checkin") {
+    const v = prompt("How was this week? 1 (rough) to 5 (great)"); if (v === null) return;
+    const sc = Math.round(Number(v)); if (!(sc >= 1 && sc <= 5)) { alert("Enter a number from 1 to 5."); return; }
+    urgeSave(s => { s.checkins = (s.checkins || []).concat({ d: localDateStr(), s: sc }).slice(-52); });
+    try { showToast("Check-in saved."); } catch (x) {}
+  }
 });

@@ -1649,3 +1649,24 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 /* while the weigh-in headline is up, the workout card steps aside (the "Then:" chip previews it) */
 #tab-today:has(.tf-headweigh):not(:has(#tfWalkCard.walking)):not(:has(#tfWalkCard.stepsopen)) #todayWorkoutDetails{display:none}
 #tab-today:has(.tf-headweigh) #tfPending{display:none}
+
+/* Urge toolkit (item 3) */
+.tf-urge-go{display:block;width:100%;margin:10px 0 4px;min-height:44px;border-radius:14px;border:1px solid var(--amber);background:transparent;color:var(--amber);font:700 15px Manrope,sans-serif;}
+#tfUrge{position:fixed;inset:0;z-index:400;background:var(--bg);overflow-y:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));}
+#tfUrge .u-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+#tfUrge h2{margin:0;font-size:28px;font-weight:800;}
+#tfUrge .u-x{background:none;border:0;color:var(--text-muted);font-size:32px;min-width:44px;min-height:44px;}
+#tfUrge .u-card{border:1px solid var(--border);border-radius:20px;background:var(--surface-2);padding:16px 18px;margin-bottom:12px;}
+#tfUrge .u-k{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--blue);margin-bottom:6px;}
+#tfUrge .u-t{font-size:56px;font-weight:800;line-height:1.05;}
+#tfUrge .u-s{color:var(--text-muted);margin:8px 0 12px;}
+#tfUrge .u-bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;}
+#tfUrge .u-bar i{display:block;height:100%;width:0;background:var(--amber);}
+#tfUrge .u-list label{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--border-4);}
+#tfUrge .u-list label:last-child{border-bottom:0;}
+#tfUrge .u-list input{width:24px;height:24px;}
+#tfUrge .u-go,#tfUrge .u-alt{display:block;width:100%;min-height:52px;border-radius:16px;font:800 17px Manrope,sans-serif;margin-bottom:10px;}
+#tfUrge .u-go{background:var(--amber);color:#14151B;border:0;}
+#tfUrge .u-alt{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+#tfUrge .u-links{display:flex;gap:10px;margin-top:10px;}
+#tfUrge .u-links button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--blue-soft);font:700 14px Manrope,sans-serif;}
