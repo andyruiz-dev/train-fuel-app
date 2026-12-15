@@ -33,6 +33,7 @@ function tfWeekCircles() {
 // Today's top block, Fitloop-style: this week's days, three tiles (weight, walking minutes today, workouts this week) and one coach line.
 function renderTodayTop() {
   const el = document.getElementById("tfTodayTop"); if (!el) return;
+  if (document.activeElement && document.activeElement.id === "tfHeadWeight") return; // don't wipe a weight being typed
   const strip = tfWeekCircles(), todayS = localDateStr();
   let weight = "—";
   try { const ws = sortedWeights(); if (ws.length) weight = String(Math.round(ws[ws.length - 1].weight * 10) / 10); } catch (e) {}
@@ -44,12 +45,37 @@ function renderTodayTop() {
     const w = typeof currentWorkout !== "undefined" ? currentWorkout : null;
     msg = w && w.exercises && w.exercises.length ? (todayReasonText(w) || "Ready when you are.") : "Rest day. Recover well.";
   } catch (e) {}
-  el.innerHTML = `<div class="tf-wk">${strip}</div>`;
+  // Morning, no weigh-in yet: the weigh-in is the headline, with a one-line peek at what's next.
+  const hour = new Date().getHours();
+  let weighed = false; try { weighed = (state.measurements || []).some(m => m.date === todayS); } catch (e) {}
+  let headHtml = "";
+  if (!weighed && hour < 12) {
+    let last = "", nextName = "";
+    try { const ws = sortedWeights(); if (ws.length) { const l = ws[ws.length - 1]; last = `Last: ${Math.round(l.weight * 10) / 10} lb`; } } catch (e) {}
+    try { const w = (typeof currentWorkout !== "undefined" && currentWorkout) || (state.pendingWorkout && state.pendingWorkout.workout); if (w && w.exercises && w.exercises.length) nextName = String(w.day || "").split(/[:·—-]/)[0].trim(); } catch (e) {}
+    headHtml = `<div class="tf-headweigh"><div class="k">${hour < 5 ? "EARLY START" : "GOOD MORNING"}</div><div class="t">Log your weight</div>${last ? `<div class="s">${last}</div>` : ""}
+      <div class="r"><input type="text" inputmode="decimal" id="tfHeadWeight" placeholder="lb" aria-label="Weight in pounds" autocomplete="off"><button type="button" data-gt="weigh-save">Save</button></div></div>${nextName ? `<div class="tf-chip" data-gt="plan"><span>Then: ${escapeHtml(nextName)}</span><em>Preview &#9656;</em></div>` : ""}`;
+  }
+  el.innerHTML = `<div class="tf-wk">${strip}</div>${headHtml}`;
   const wm = document.getElementById("tfWalkMins"); if (wm) wm.textContent = Math.round(mins) + " min today";
+  // Evening: one line on food so far.
+  let foodHtml = "";
+  if (hour >= 16) {
+    try {
+      const eaten = Math.round(foodLogsForDate(todayS).reduce((n, f) => n + (f.calories || 0), 0));
+      const tgt = state.settings && state.settings.macroTargets && state.settings.macroTargets.calories;
+      foodHtml = `<div class="tf-chip" data-gt="food"><span>Food: ${eaten.toLocaleString()}${tgt ? " of " + Number(tgt).toLocaleString() : ""} cal</span><em>${hour >= 17 ? "Log dinner" : "Log food"} &#9656;</em></div>`;
+    } catch (e) {}
+  }
+  let stepsToday = 0; try { stepsToday = Number((state.dailySteps || {})[todayS]) || 0; } catch (e) {}
+  let bcDone = 0, bcAll = 0; try { bcDone = backCareDone().length; bcAll = BACK_CARE.length; } catch (e) {}
   const tl = document.getElementById("tfTodayTiles");
-  if (tl) tl.innerHTML = `<div class="tf-t2s">
-      <div class="tf-t2"><div class="k">WEIGHT</div><div class="v">${weight}</div><div class="s">${weight === "—" ? "Not logged" : "lb"}</div></div>
-      <div class="tf-t2"><div class="k">WEEK</div><div class="rg">${ring(wk / goal, "var(--gold)")}<b>${wk}/${goal}</b></div><div class="s">Workouts</div></div>
+  const walking = !!window.tfWalking;
+  if (tl) tl.innerHTML = `${foodHtml}<div class="tf-g4">
+      <button type="button" class="tf-gt go" data-gt="walk"><div class="k">WALK</div><b>${walking ? "Walking..." : "Start walk"}</b><div class="s">${Math.round(mins)} min today</div></button>
+      <button type="button" class="tf-gt" data-gt="steps"><div class="k">STEPS</div><b>${stepsToday ? stepsToday.toLocaleString() : "&mdash;"}</b><div class="s">${stepsToday ? "today" : "Tap to enter"}</div></button>
+      <button type="button" class="tf-gt" data-gt="back"><div class="k">BACK CARE</div><b>3 min</b><div class="s">${bcAll && bcDone ? bcDone + "/" + bcAll + " done" : "Optional"}</div></button>
+      <button type="button" class="tf-gt" data-gt="weight"><div class="k">WEIGHT</div><b>${weight}</b><div class="s">lb &middot; ${wk}/${goal} workouts</div></button>
     </div>
     ${typeof soberCardHtml === "function" ? soberCardHtml() : ""}`;
 }
@@ -1139,3 +1165,21 @@ document.addEventListener("click", (e) => {
 
 // Two-frame move photos: flip start/end every 0.8 s (script-driven so it still moves with Android's "remove animations" on).
 setInterval(() => { if (document.hidden) return; document.querySelectorAll(".tf-exfig img.b").forEach(i => i.classList.toggle("on")); }, 800);
+
+// Today headline + grid taps
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#tab-today [data-gt]"); if (!b) return;
+  const a = b.dataset.gt;
+  if (a === "walk") { if (window.tfWalking) { const w = document.getElementById("tfWalk"); if (w) w.scrollIntoView({ block: "center", behavior: "smooth" }); } else { const c = document.getElementById("logWalkChip"); if (c) c.click(); } }
+  else if (a === "steps") { const card = document.getElementById("tfWalkCard"); if (card) { card.classList.toggle("stepsopen"); const i = document.getElementById("dailyStepsIn"); if (card.classList.contains("stepsopen") && i) { i.focus(); card.scrollIntoView({ block: "center", behavior: "smooth" }); } } }
+  else if (a === "back") { try { backCareOpen = true; renderChestBoosters(); } catch (err) {} const c = document.getElementById("chestBoosterToday"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  else if (a === "weight") { const c = document.querySelector('nav.tabs .tab-btn[data-tab="coach"]'); if (c) c.click(); }
+  else if (a === "food") { const f = document.querySelector('nav.tabs .tab-btn[data-tab="food"]'); if (f) f.click(); }
+  else if (a === "plan") { const f = document.querySelector('nav.tabs .tab-btn[data-tab="programs"]'); if (f) f.click(); }
+  else if (a === "weigh-save") {
+    const v = document.getElementById("tfHeadWeight"), w = document.getElementById("weightInput"), l = document.getElementById("logWeightBtn");
+    if (!v || !w || !l) return;
+    w.value = v.value.trim(); l.click();
+    setTimeout(() => { try { renderTodayTop(); } catch (err) {} }, 900);
+  }
+});
