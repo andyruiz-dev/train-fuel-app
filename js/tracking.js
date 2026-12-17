@@ -482,6 +482,7 @@ function renderMacroSummary() {
     macroBar("Carbs (g)", totals.carbs, t.carbs) +
     macroBar("Fat (g)", totals.fat, t.fat);
   renderFoodHero(totals, t, today.length);
+  if (window.renderFastCard) window.renderFastCard();
   renderRecentFoods();
   renderFoodHistory();
   renderWeeklyIntake();
@@ -1873,3 +1874,61 @@ function renderCoachFocus() {
   else if (r.workoutDays || r.avgSteps) f = "On track this week. Keep the same plan.";
   if (f) n.textContent = f;
 }
+
+
+// ---- Fasting timer: state.fast = { goal: hours, startedAt: ms|null, history: [{s, e}] } ----
+(function () {
+  const el = () => document.getElementById("tfFastCard");
+  const fs = () => { if (!state.fast) state.fast = { goal: 16, startedAt: null, history: [] }; if (!state.fast.history) state.fast.history = []; return state.fast; };
+  const dur = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m"; };
+  const clock = ms => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", " ").toLowerCase();
+  const localDT = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  function render() {
+    const c = el(); if (!c) return;
+    const f = fs(), goalMs = f.goal * 3600000;
+    if (f.startedAt) {
+      const run = Date.now() - f.startedAt, done = run >= goalMs;
+      c.innerHTML = `<div class="k">FASTING</div><div class="big">${dur(run)} <span>/ <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button></span></div>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(run / goalMs * 100))}%"></i></div>
+        <div class="row"><span><button class="tf-fast-goal" data-fast="edit" aria-label="Edit start time">Started ${clock(f.startedAt)} ✎</button><input type="datetime-local" class="tf-fast-dt" aria-label="Fast start time" value="${localDT(f.startedAt)}" max="${localDT(Date.now())}"></span><span>${done ? "Goal reached" : "Eat from " + clock(f.startedAt + goalMs)}</span></div>
+        <button class="btn o" data-fast="end">End fast</button>`;
+    } else {
+      const h = f.history, last = h[h.length - 1], wk = h.filter(x => x.e > Date.now() - 7 * 86400000);
+      const avg = wk.length ? wk.reduce((n, x) => n + (x.e - x.s), 0) / wk.length : 0;
+      const hit = wk.filter(x => x.e - x.s >= goalMs).length;
+      c.innerHTML = `<div class="k">FASTING</div>` + (last
+        ? `<div class="big sm">Last fast ${dur(last.e - last.s)}</div><div class="row"><span>Avg this week ${dur(avg)}</span><span>${hit} of ${wk.length} hit ${f.goal}h</span></div>`
+        : `<div class="big sm">No fasts yet</div><div class="row"><span>Goal <button class="tf-fast-goal" data-fast="goal">${f.goal}h</button></span><span></span></div>`) +
+        `<button class="btn" data-fast="start">Start fast</button>`;
+    }
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-fast]"); if (!b || !b.closest("#tfFastCard")) return;
+    const f = fs(), a = b.dataset.fast;
+    if (a === "start") f.startedAt = Date.now();
+    else if (a === "end") {
+      const dur = Date.now() - f.startedAt;
+      if (dur >= 60000) { f.history.push({ s: f.startedAt, e: Date.now() }); f.history = f.history.slice(-60); }
+      f.startedAt = null;
+    } else if (a === "edit") {
+      const i = b.parentElement.querySelector(".tf-fast-dt");
+      if (i) { i.classList.add("show"); try { i.showPicker(); } catch (x) { i.focus(); } }
+      return;
+    } else if (a === "goal") {
+      const v = parseFloat(prompt("Fasting goal in hours", f.goal));
+      if (!(v >= 1 && v <= 72)) return;
+      f.goal = Math.round(v * 2) / 2;
+    }
+    persist(); render();
+  });
+  document.addEventListener("change", e => {
+    const i = e.target; if (!i.classList || !i.classList.contains("tf-fast-dt")) return;
+    const t = new Date(i.value).getTime(), f = fs();
+    if (!isFinite(t) || t > Date.now() || Date.now() - t > 72 * 3600000) { render(); return; }
+    f.startedAt = t; persist(); render();
+  });
+  window.renderFastCard = render;
+  render();
+  setInterval(() => { const t = document.getElementById("tab-food"); if (t && !t.classList.contains("hidden") && !document.hidden && fs().startedAt) render(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+})();
