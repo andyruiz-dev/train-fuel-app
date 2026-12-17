@@ -1766,3 +1766,21 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tab-food #dayStrip .tf-ds-s{color:var(--text-muted);font-size:13px;margin-top:8px;}
 #tab-food:not(.hidden){display:flex;flex-direction:column;}
 #tab-food > #dayStrip{margin-top:12px !important;}
+
+/* Fasting timer card */
+#tfFastCard{background:var(--card,var(--surface));border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:0 0 12px;}
+#tfFastCard .k{font-size:11px;letter-spacing:.12em;color:var(--text-muted);margin-bottom:6px;font-weight:700;}
+#tfFastCard .big{font-family:"Big Shoulders Display",sans-serif;font-size:42px;font-weight:700;line-height:1;color:var(--text);}
+#tfFastCard .big.sm{font-size:26px;}
+#tfFastCard .big span{font-size:16px;color:var(--text-muted);font-weight:500;font-family:Manrope,sans-serif;}
+#tfFastCard .bar{height:8px;background:var(--track);border-radius:4px;margin:12px 0 8px;overflow:hidden;}
+#tfFastCard .bar i{display:block;height:100%;background:var(--accent);border-radius:4px;}
+#tfFastCard .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text-muted);margin-top:6px;}
+#tfFastCard .btn{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:0;background:var(--accent);color:#0E1014;font-weight:700;font-size:15px;font-family:inherit;}
+#tfFastCard .btn.o{background:transparent;border:1px solid var(--border);color:var(--text);}
+#tfFastCard .tf-fast-goal{background:none;border:0;padding:0 2px;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;}
+#tab-food > #tfFastCard{order:5 !important;margin-top:12px !important;}
+#tfFastCard .tf-fast-dt{display:none;margin-top:6px;background:var(--surface,transparent);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px;font:inherit;font-size:14px;}
+#tfFastCard .tf-fast-dt.show{display:block;}
+#tfFastCard .row > span:first-child{display:flex;flex-direction:column;align-items:flex-start;}
+#tfFastCard .tf-fast-goal{min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;}
