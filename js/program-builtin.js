@@ -275,6 +275,23 @@ async function generateTodayWorkout(program, dayIndex = 0, avoidNames = []) {
   // level-1 option — but equipment gaps in a custom/imported library could
   // create one), fall back to the OTHER plane for that group rather than
   // handing the AI an empty push or pull slot.
+  // A plane with fewer than 4 eligible moves (vertical push has one at the current level) also gets the other plane's
+  // eligible moves, so the picker has something to vary.
+  ["push", "pull"].forEach(mg => {
+    const have = mg === "push" ? planeFilteredPush.length : planeFilteredPull.length;
+    if (have === 0 || have >= 4) return;
+    const other = planeFor[mg] === "h" ? "v" : "h";
+    exercises.forEach(e => {
+      if (e.muscle_group !== mg || availableExercises.includes(e)) return;
+      if (state.travelMode && !TRAVEL_EQUIPMENT.has(e.equipment || "bodyweight")) return;
+      if (e.equipment === "weighted vest" || SKILL_LADDER_MAP[e.id] || ARM_ONLY_IDS.has(e.id) || e.id === "bw-complex") return;
+      if (program?.structure?.equipment && !program.structure.equipment.includes(e.equipment || "bodyweight")) return;
+      if (program?.structure?.avoid && program.structure.avoid.includes(e.id)) return;
+      if ((state.dislikedExercises || []).includes(e.id)) return;
+      if (planeOf(e.id, mg) !== other) return;
+      if (levelOf(e.id) <= (planeLevels[`${mg}_${other}`] ?? 1)) availableExercises.push(e);
+    });
+  });
   ["push", "pull"].forEach(mg => {
     const has = mg === "push" ? planeFilteredPush.length : planeFilteredPull.length;
     if (has > 0) return;
@@ -419,12 +436,21 @@ superset_group is a letter shared by paired exercises, or null if standalone.`;
 function addBackBlock(result, program) {
   if (!result || !(program?.structure?.backBlock || /^prog-daily-/.test(program?.id || ""))) return result;
   const inMain = name => (result.exercises || []).some(e => e && e.name && e.name.toLowerCase() === name.toLowerCase());
-  const want = [["cat-cow", "6 slow reps"], ["bird-dog", "5 each side, hold 3 seconds"], ["dead-bug", "6 each side, slow"]];
+  // Loosen, switch on, brace: one of each, rotating by day so it is not the same three every time. A move that is already
+  // in today's main work is skipped for the next one in its list.
+  const n = Math.floor(Date.now() / 86400000);
+  const lists = [
+    [n, [["cat-cow", "6 slow reps"], ["thread-the-needle", "5 each side"], ["open-book-rotation", "6 each side"]]],
+    [n, [["bird-dog", "5 each side, hold 3 seconds"], ["glute-bridge-march", "6 each side, slow"]]],
+    [Math.floor(n / 2), [["dead-bug", "6 each side, slow"], ["side-plank", "20 seconds each side"]]],
+  ];
   const block = [];
-  want.forEach(([id, detail]) => {
-    let ex = exercises.find(x => x.id === id);
-    if (ex && inMain(ex.name)) { ex = exercises.find(x => x.id === "glute-bridge"); detail = "10 slow reps"; }
-    if (ex && !block.some(b => b.name === ex.name)) block.push({ name: ex.name, detail });
+  lists.forEach(([start, opts]) => {
+    for (let k = 0; k < opts.length; k++) {
+      const [id, detail] = opts[(start + k) % opts.length];
+      const ex = exercises.find(x => x.id === id);
+      if (ex && !inMain(ex.name) && !block.some(b => b.name === ex.name)) { block.push({ name: ex.name, detail }); return; }
+    }
   });
   const have = new Set(block.map(b => b.name.toLowerCase()));
   result.warmup = [...block, ...(result.warmup || []).filter(w => w && w.name && !have.has(w.name.toLowerCase()))];
@@ -895,19 +921,28 @@ function chestTickRest() {
   if (left <= 0) { clearInterval(chestRestTimer); chestRestTimer = null; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} renderChestBoosters(); }
 }
 // Optional 3-minute back-care routine for rest days (daily short program). Tap each move as you do it. Not counted as training.
-const BACK_CARE = [
+const BACK_CARE_B = [
+  { n: "Thread the needle", d: "5 each side · slow, follow your hand" },
+  { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
+  { n: "Side-lying open book", d: "6 each side · open as far as is easy" },
+  { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
+  { n: "Child's pose", d: "30 seconds · let your lower back soften" },
+];
+const BACK_CARE_A = [
   { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
   { n: "Child's pose", d: "30 seconds · let your lower back soften" },
   { n: "Glute bridge", d: "10 slow reps · squeeze at the top" },
   { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
   { n: "Knees-to-chest hold", d: "30 seconds · gentle, no pulling hard" },
 ];
+// Two routines, one per day, alternating by date.
+function backCareList() { return Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A; }
 function backCareDone() { const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
 let backCareOpen = false;
 function backCareHtml() {
-  const done = backCareDone(), all = done.length >= BACK_CARE.length;
-  if (!backCareOpen) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Back care · optional, 3 min ${done.length ? done.length + "/" + BACK_CARE.length : ""} ▸</div>`;
-  const rows = BACK_CARE.map((m, i) => { const ok = done.includes(i); return `<div data-back-care="${i}" style="display:flex; align-items:center; gap:10px; padding:11px 0; ${i < BACK_CARE.length - 1 ? "border-bottom:1px solid var(--surface-3);" : ""} cursor:pointer;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; flex:none;">${ok ? "✓" : ""}</span><div class="fx1"><div style="font-size:15px; ${ok ? "color:var(--text-muted);" : ""}">${escapeHtml(m.n)}</div><div class="meta" style="font-size:12px;">${escapeHtml(m.d)}</div></div></div>`; }).join("");
+  const done = backCareDone(), all = done.length >= backCareList().length;
+  if (!backCareOpen) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Back care · optional, 3 min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
+  const rows = backCareList().map((m, i) => { const ok = done.includes(i); return `<div data-back-care="${i}" style="display:flex; align-items:center; gap:10px; padding:11px 0; ${i < backCareList().length - 1 ? "border-bottom:1px solid var(--surface-3);" : ""} cursor:pointer;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; flex:none;">${ok ? "✓" : ""}</span><div class="fx1"><div style="font-size:15px; ${ok ? "color:var(--text-muted);" : ""}">${escapeHtml(m.n)}</div><div class="meta" style="font-size:12px;">${escapeHtml(m.d)}</div></div></div>`; }).join("");
   return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about 3 minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Back care done" : "Back care"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice. Your back thanks you." : "Slow and easy. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
 }
 function chestBoosterHtml(opts) {

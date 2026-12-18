@@ -232,6 +232,8 @@ const BUILTIN_EXERCISES = [
   { id: "doorway-chest-stretch", name: "Doorway chest stretch", muscle_group: "mobility", equipment: "bodyweight", cue: "Forearm on the frame, gently lean through until you feel the stretch." },
   { id: "thread-the-needle", name: "Thread the needle", muscle_group: "mobility", equipment: "bodyweight", cue: "From all fours, thread one arm under the other, rotate through the upper back." },
   { id: "wrist-circles", name: "Wrist circles", muscle_group: "mobility", equipment: "bodyweight", cue: "Both directions, then shake out." },
+  { id: "wrist-extension-slow", name: "Slow wrist extension", muscle_group: "prehab", equipment: "dumbbell", cue: "Forearm on your knee, palm down, light dumbbell or a band. Lift the back of the hand up, lower for 3 seconds. Elbow-tendon work for the outside of the elbow." },
+  { id: "wrist-curl-slow", name: "Slow wrist curl", muscle_group: "prehab", equipment: "dumbbell", cue: "Forearm on your knee, palm up, light dumbbell or a band. Curl the hand up, lower for 3 seconds. Elbow-tendon work for the inside of the elbow." },
   { id: "wrist-flexor-stretch", name: "Wrist flexor/extensor stretch", muscle_group: "mobility", equipment: "bodyweight", cue: "Straighten the arm, gently pull fingers back, then the reverse." },
   { id: "childs-pose-reach", name: "Child's pose reach", muscle_group: "mobility", equipment: "bodyweight", cue: "Hips back to heels, walk hands out, sink the chest." },
   { id: "cat-cow", name: "Cat-cow", muscle_group: "mobility", equipment: "bodyweight", cue: "Arch and round the spine slowly, following the breath." },

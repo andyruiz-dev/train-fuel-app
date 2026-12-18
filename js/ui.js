@@ -68,7 +68,7 @@ function renderTodayTop() {
     } catch (e) {}
   }
   let stepsToday = 0; try { stepsToday = Number((state.dailySteps || {})[todayS]) || 0; } catch (e) {}
-  let bcDone = 0, bcAll = 0; try { bcDone = backCareDone().length; bcAll = BACK_CARE.length; } catch (e) {}
+  let bcDone = 0, bcAll = 0; try { bcDone = backCareDone().length; bcAll = backCareList().length; } catch (e) {}
   const tl = document.getElementById("tfTodayTiles");
   const walking = !!window.tfWalking;
   if (tl) tl.innerHTML = `${foodHtml}<div class="tf-g4">

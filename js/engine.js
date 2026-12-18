@@ -2013,8 +2013,18 @@ function ensureShoulderStaples(result, allowedRegions, slots) {
     list.push({ name: ex.name, detail: d });
   };
   if (allowedRegions.has("upper")) {
+    // Upper-body days keep one AI pick each for warm-up and cool-down; the rest are the fixed shoulder and elbow staples,
+    // so the lists stay short.
+    result.warmup = (result.warmup || []).slice(0, 1);
+    result.cooldown = (result.cooldown || []).slice(0, 1);
     add("warmup", SHOULDER_STAPLE_WARMUP_ID, "10 slow reps");
+    // Elbow care: pull-aparts and wrist circles before the work, slow wrist extension and curl after it (needs a light
+    // dumbbell or band, so travel mode swaps them for stretches).
+    add("warmup", state.travelMode ? "towel-pull-apart" : "band-pull-apart", "15 slow reps");
+    add("warmup", "wrist-circles", "10 each way");
     add("cooldown", SHOULDER_STAPLE_COOLDOWN_ID, "hold 30s each side, extra round on the tight side");
+    if (state.travelMode) add("cooldown", "wrist-flexor-stretch", "hold 20s each side");
+    else { add("cooldown", "wrist-extension-slow", "2 × 12, lower for 3 seconds"); add("cooldown", "wrist-curl-slow", "2 × 12, lower for 3 seconds"); }
   }
   // Desk + driving staples for leg / hinge / ruck / full-body days.
   // Core-only days (no upper/lower region of their own) get the hip pair too.
@@ -2037,7 +2047,8 @@ function enforceWarmupCooldownVariety(result, allowedRegions) {
   const fix = (item) => {
     if (!item || !item.name) return item;
     const nameLower = item.name.toLowerCase();
-    const isStaple = [SHOULDER_STAPLE_WARMUP_ID, SHOULDER_STAPLE_COOLDOWN_ID, HIP_STAPLE_WARMUP_ID, HIP_STAPLE_COOLDOWN_ID]
+    const isStaple = [SHOULDER_STAPLE_WARMUP_ID, SHOULDER_STAPLE_COOLDOWN_ID, HIP_STAPLE_WARMUP_ID, HIP_STAPLE_COOLDOWN_ID,
+      "band-pull-apart", "towel-pull-apart", "wrist-circles", "wrist-extension-slow", "wrist-curl-slow"]
       .some(id => exercises.find(e => e.id === id)?.name.toLowerCase() === nameLower);
     if (isStaple || !lastNames.has(nameLower)) {
       usedThisWorkout.add(nameLower);
