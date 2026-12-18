@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "Elbow care + rotating warm-ups";
+const APP_BUILD = "Levels follow what you do";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {

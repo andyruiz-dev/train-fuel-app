@@ -956,6 +956,7 @@ async function init() {
   await Promise.all([loadState(), loadExercises(), loadPrograms()]);
   try { applyMode(state.settings?.mode || localStorage.getItem("tf_mode") || "dark"); } catch (e) {}
   await migrateKbProgramArms();
+  await catchUpDemonstratedLevels();
   try { localStorage.setItem("tf_ex_cache", JSON.stringify(exercises)); localStorage.setItem("tf_prog_cache", JSON.stringify(programs)); } catch (e) {}
   document.getElementById("foodLogDate").value = localDateStr();
   if (!fast || tfSig() !== sig0) refreshViews();

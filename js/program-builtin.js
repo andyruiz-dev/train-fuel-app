@@ -920,13 +920,15 @@ function chestTickRest() {
   document.querySelectorAll("[data-chest-rest-clock]").forEach(el => { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; });
   if (left <= 0) { clearInterval(chestRestTimer); chestRestTimer = null; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} renderChestBoosters(); }
 }
-// Optional 3-minute back-care routine for rest days (daily short program). Tap each move as you do it. Not counted as training.
+// Optional 4-minute back and elbow care routine for rest days (daily short program). Tap each move as you do it. Not counted as training.
 const BACK_CARE_B = [
   { n: "Thread the needle", d: "5 each side · slow, follow your hand" },
   { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
   { n: "Side-lying open book", d: "6 each side · open as far as is easy" },
   { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
   { n: "Child's pose", d: "30 seconds · let your lower back soften" },
+  { n: "Slow wrist extension", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
+  { n: "Slow wrist curl", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
 ];
 const BACK_CARE_A = [
   { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
@@ -934,6 +936,8 @@ const BACK_CARE_A = [
   { n: "Glute bridge", d: "10 slow reps · squeeze at the top" },
   { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
   { n: "Knees-to-chest hold", d: "30 seconds · gentle, no pulling hard" },
+  { n: "Slow wrist extension", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
+  { n: "Slow wrist curl", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
 ];
 // Two routines, one per day, alternating by date.
 function backCareList() { return Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A; }
@@ -941,9 +945,9 @@ function backCareDone() { const w = state.backCare; return w && w.day === localD
 let backCareOpen = false;
 function backCareHtml() {
   const done = backCareDone(), all = done.length >= backCareList().length;
-  if (!backCareOpen) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Back care · optional, 3 min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
+  if (!backCareOpen) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Back and elbow care · optional, 4 min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
   const rows = backCareList().map((m, i) => { const ok = done.includes(i); return `<div data-back-care="${i}" style="display:flex; align-items:center; gap:10px; padding:11px 0; ${i < backCareList().length - 1 ? "border-bottom:1px solid var(--surface-3);" : ""} cursor:pointer;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; flex:none;">${ok ? "✓" : ""}</span><div class="fx1"><div style="font-size:15px; ${ok ? "color:var(--text-muted);" : ""}">${escapeHtml(m.n)}</div><div class="meta" style="font-size:12px;">${escapeHtml(m.d)}</div></div></div>`; }).join("");
-  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about 3 minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Back care done" : "Back care"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice. Your back thanks you." : "Slow and easy. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
+  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about 4 minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Back and elbow care done" : "Back and elbow care"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice. Your back thanks you." : "Slow and easy. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
 }
 function chestBoosterHtml(opts) {
   if (!chestBoosterOn()) return backCareHtml();
@@ -1853,6 +1857,44 @@ function isLosingTooFast() {
   return !!(trend && trend.pctPerWeek < -0.75);
 }
 
+// A move you finished (max or hold, not missed) counts as proof you are at least at that move's level. Levels used to rise
+// only after two all-max sessions on served moves, so swapping up to harder moves never moved them and the picker kept
+// offering the same easy ones. Only moves with a set level count, and only upward; a miss still drops a level as before.
+function demonstratedLevelBump(items) {
+  state.planeLevels = state.planeLevels || { push_h: 1, push_v: 1, pull_h: 1, pull_v: 1 };
+  state.progressLevels = state.progressLevels || {};
+  let changed = false;
+  (items || []).forEach(({ name, result }) => {
+    if (!result || result === "missed") return;
+    const ex = exercises.find(e => e.name === name);
+    if (!ex || EXERCISE_LEVEL_MAP[ex.id] === undefined || isBellExercise(ex) || ARM_ONLY_IDS.has(ex.id) || SKILL_LADDER_MAP[ex.id]) return;
+    const mg = ex.muscle_group, lvl = Math.min(5, EXERCISE_LEVEL_MAP[ex.id]);
+    if (mg === "legs" || mg === "hinge" || mg === "core") {
+      if (lvl > (state.progressLevels[mg] || 1)) { state.progressLevels[mg] = lvl; changed = true; }
+    } else if (mg === "push" || mg === "pull") {
+      const key = `${mg}_${planeOf(ex.id, mg)}`;
+      if (lvl > (state.planeLevels[key] || 1)) {
+        state.planeLevels[key] = lvl;
+        state.progressLevels[mg] = Math.max(state.planeLevels[`${mg}_h`] || 1, state.planeLevels[`${mg}_v`] || 1);
+        changed = true;
+      }
+    }
+  });
+  return changed;
+}
+// One-time catch-up from the last 3 weeks of logs, so levels match what you have actually been doing.
+async function catchUpDemonstratedLevels() {
+  try {
+    if (state.levelCatchup) return;
+    const cutoff = Date.now() - 21 * 86400000;
+    const items = (state.logs || []).filter(l => new Date(l.date).getTime() >= cutoff).map(l => ({ name: l.exercise, result: l.result }));
+    const changed = demonstratedLevelBump(items);
+    state.levelCatchup = localDateStr();
+    await persistNow();
+    if (changed) { try { refreshViews(); } catch (e) {} }
+  } catch (e) { /* retried next open */ }
+}
+
 async function applyWorkoutResults(results) {
   // Guard against a duplicate submission — a fast double-tap or a mobile
   // "ghost click" firing the completion handler twice for one tap. This
@@ -1874,6 +1916,7 @@ async function applyWorkoutResults(results) {
   const oldLevels = { ...state.progressLevels };
   state.planeLevels = state.planeLevels || { push_h: 1, push_v: 1, pull_h: 1, pull_v: 1 };
   state.lastPlaneServed = state.lastPlaneServed || { push: null, pull: null };
+  if (!holdProgression) demonstratedLevelBump(results.map(r => ({ name: r.exercise.name, result: r.result })));
   // Requires 2 CONSECUTIVE max-reps sessions (not one) before a muscle
   // group/plane advances a difficulty tier. One strong session used to be
   // enough to jump a full level — on this user's own log, that meant going
