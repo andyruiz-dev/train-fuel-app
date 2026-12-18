@@ -858,7 +858,7 @@ function movesListHtml(workout) {
   const ex = workout.exercises || [];
   const secNote = (e) => /^\s*seconds?\b/i.test(String(e.note || ""));
   // Names and numbers only on the list: sets x reps (and s for seconds). Notes like "each side" or "pause 2 seconds" live in the how-to sheet.
-  const det = (e) => `${e.sets} × ${escapeHtml(String(e.reps))}${isHoldExercise(e.name) || secNote(e) ? " s" : ""}`;
+  const det = (e) => `${e.sets} × ${escapeHtml(String(e.reps))}${(isHoldExercise(e.name) || secNote(e)) && !/[a-z]/i.test(String(e.reps)) ? " s" : ""}`;
   // Keep the (i) glued to the last word so it never wraps onto a line of its own.
   const nameHtml = (n) => { const t = String(n); const k = t.lastIndexOf(" "); const head = k > 0 ? escapeHtml(t.slice(0, k)) + " " : ""; const last = escapeHtml(k > 0 ? t.slice(k + 1) : t); return `${head}<span class="tf-nw">${last}<span class="tf-mv-i" aria-label="How to">i</span></span>`; };
   const blocks = workoutBlocks(workout);

@@ -1252,7 +1252,7 @@ html[data-mode="dark"] #tab-today .tf-today-col{background:none !important; bord
 #tab-today .tf-hero2.tf-photo .tf-hero2-stats{gap:8px;}
 #tab-today .tf-hero2.tf-photo .tf-hero2-stats > div{background:rgba(255,255,255,.14); border-radius:99px; padding:6px 12px; backdrop-filter:blur(8px);}
 #tab-today .tf-hero2.tf-photo .tf-hero2-stats > div::before{display:none !important;}
-#tab-today .tf-hero2.tf-photo ~ #startSessionBtn, #tab-today #startSessionBtn{margin:-76px 20px 0 !important; position:relative !important; z-index:2;}
+#tab-today .tf-hero2.tf-photo ~ #startSessionBtn{margin:-76px 20px 0 !important; position:relative !important; z-index:2;}
 #tab-today .tf-moves-head2{font-size:12px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--text-muted); margin:22px 4px 10px;}
 #tab-today .tf-ph-main{border:0 !important; padding:0 !important; background:none !important;}
 .tf-mcards{display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; padding:0 2px 4px; -webkit-overflow-scrolling:touch;}
