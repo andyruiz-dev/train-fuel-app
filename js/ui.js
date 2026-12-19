@@ -1150,6 +1150,8 @@ const DEMO_IDS = {
   "pike push-up (hands elevated)": "XckEEwa1BPI", "push-up (3-second lower)": "zF0jbubK_jU", "step-up (high step)": "Rw2G90nhgSg",
   "ring close-grip push-up": "dSRY2IHqOsI", "ring pullover": "kBYUaWb9h-E", "advanced tuck l-sit": "NeJDHqCt-Iw",
   "assisted tuck front lever": "EkdHh8DYlQ0", "l-sit archer pull-up": "qX8xmmmG4Q4", "parallette pseudo planche push-up": "tCTdAf0iz_o",
+  "bird-dog": "ZdAHe9_HeEw", "child's pose": "_ZX_zTOBgp8", "knees-to-chest hold": "nzBIEtLAUSQ",
+  "slow wrist extension": "0-VJoF6Y4dU", "slow wrist curl": "O3a3K4y63mc", "forearm finger and wrist routine": "plhhkBFnB0M",
   "parallette plank shoulder taps": "NV55raYCP0E", "parallette l-sit compression": "SSObIetKzoE",
 };
 function openDemoPlayer(name) {
