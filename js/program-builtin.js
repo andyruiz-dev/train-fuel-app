@@ -1844,7 +1844,9 @@ Already in use today — do not repeat any of these: ${[...alreadyUsed].join(", 
   }
   if (state.pendingWorkout) state.pendingWorkout.workout = currentWorkout;
   await persistNow();
-  renderTodayWorkout(currentWorkout);
+  // Mid-session the session screen re-renders itself; redrawing Today here would kick you out of the session.
+  const sp = document.getElementById("sessionPanel");
+  if (!(session && sp && !sp.classList.contains("hidden"))) renderTodayWorkout(currentWorkout);
 }
 
 async function swapExercise(index, newName) {
