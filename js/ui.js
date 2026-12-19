@@ -696,6 +696,15 @@ document.getElementById("exerciseList").addEventListener("click", async (e) => {
     document.querySelector(`[data-howto-panel="${howtoBtn.dataset.howtoOpen}"]`)?.classList.toggle("hidden");
     return;
   }
+  const hideId = e.target.dataset.hideEx;
+  if (hideId) {
+    if (!confirm("Remove this move from the library?")) return;
+    if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = [];
+    if (!state.hiddenWarmCool.includes(hideId)) state.hiddenWarmCool.push(hideId);
+    syncHiddenMovesLabel(); await persistNow();
+    renderExercises(document.getElementById("exerciseSearch").value, currentMg, currentLevel, currentEquip);
+    return;
+  }
   const id = e.target.dataset.delEx;
   if (!id) return;
   if (!confirm("Remove this exercise from the library?")) return;

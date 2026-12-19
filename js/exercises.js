@@ -800,7 +800,7 @@ function renderExercises(filterText = "", muscleGroup = "all", levelFilter = "al
     const matchesMg = muscleGroup === "all" || e.muscle_group === muscleGroup;
     const matchesLevel = levelFilter === "all" || levelBucket(levelOf(e.id)) === levelFilter;
     const matchesEquip = equipFilter === "all" || equipmentBucket(e.equipment) === equipFilter;
-    return matchesText && matchesMg && matchesLevel && matchesEquip;
+    return matchesText && matchesMg && matchesLevel && matchesEquip && !((e.muscle_group === "mobility" || e.muscle_group === "prehab") && isHiddenMove(e.id));
   });
   if (!filtered.length) { list.innerHTML = '<div class="empty">No matches.</div>'; return; }
 
@@ -819,7 +819,7 @@ function renderExercises(filterText = "", muscleGroup = "all", levelFilter = "al
               <div class="meta">${e.equipment || "bodyweight"} · level ${levelOf(e.id)}${e.source === "builtin" ? "" : " · " + e.source}</div>
               ${howToHtml("lib-" + e.id, e.name, e.cue)}
             </div>
-            ${e.source !== "builtin" ? `<button class="danger-link" data-del-ex="${e.id}">Delete</button>` : ""}
+            ${e.source !== "builtin" ? `<button class="danger-link" data-del-ex="${e.id}">Delete</button>` : (e.muscle_group === "mobility" || e.muscle_group === "prehab") ? `<button class="danger-link" data-hide-ex="${e.id}">Delete</button>` : ""}
           </div>
         `).join("")}
       </div>
