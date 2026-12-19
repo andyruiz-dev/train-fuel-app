@@ -1784,3 +1784,11 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tfFastCard .tf-fast-dt.show{display:block;}
 #tfFastCard .row > span:first-child{display:flex;flex-direction:column;align-items:flex-start;}
 #tfFastCard .tf-fast-goal{min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;}
+
+#tfBackSheet{position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .18s;}
+#tfBackSheet.open{opacity:1; pointer-events:auto;}
+#tfBackSheet .sheet{width:100%; max-height:88vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:22px 22px 0 0; padding:10px 20px 28px;}
+#tfBackSheet .grab{width:40px; height:4px; border-radius:2px; background:var(--border-2); margin:0 auto 6px;}
+#tfBackSheet .tf-hero2{background:none !important; border:0 !important; margin:0 !important; padding:0 !important;}
+#tfBackSheet .tf-hero2-in{padding:8px 0 0 !important;}
+@media (prefers-reduced-motion: reduce){#tfBackSheet{transition:none;}}

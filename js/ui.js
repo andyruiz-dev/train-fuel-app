@@ -1208,7 +1208,7 @@ document.addEventListener("click", (e) => {
   const a = b.dataset.gt;
   if (a === "walk") { if (window.tfWalking) { const w = document.getElementById("tfWalk"); if (w) w.scrollIntoView({ block: "center", behavior: "smooth" }); } else { const c = document.getElementById("logWalkChip"); if (c) c.click(); } }
   else if (a === "steps") { const card = document.getElementById("tfWalkCard"); if (card) { card.classList.toggle("stepsopen"); const i = document.getElementById("dailyStepsIn"); if (card.classList.contains("stepsopen") && i) { i.focus(); card.scrollIntoView({ block: "center", behavior: "smooth" }); } } }
-  else if (a === "back") { try { backCareOpen = true; renderChestBoosters(); } catch (err) {} const c = document.getElementById("chestBoosterToday"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  else if (a === "back") { try { openBackSheet(); } catch (err) {} }
   else if (a === "weight") { const c = document.querySelector('nav.tabs .tab-btn[data-tab="coach"]'); if (c) c.click(); }
   else if (a === "food") { const f = document.querySelector('nav.tabs .tab-btn[data-tab="food"]'); if (f) f.click(); }
   else if (a === "plan") { const f = document.querySelector('nav.tabs .tab-btn[data-tab="programs"]'); if (f) f.click(); }
