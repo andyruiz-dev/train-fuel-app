@@ -324,7 +324,7 @@ async function generateTodayWorkout(program, dayIndex = 0, avoidNames = []) {
   // pattern used elsewhere (skill-ladder gating, the variety backstop below).
   const todayMobilityRegions = allowedMobilityRegions(day?.slots);
   const mobilityList = exercises.filter(e =>
-    e.muscle_group === "mobility" && todayMobilityRegions.has(MOBILITY_REGION_MAP[e.id] || "full")
+    e.muscle_group === "mobility" && todayMobilityRegions.has(MOBILITY_REGION_MAP[e.id] || "full") && !isHiddenMove(e.id)
   ).map(e => `${e.name}${isHoldExercise(e.id) ? " (hold)" : " (dynamic)"}`).join("; ");
   const recoveryCaution = isLosingTooFast();
   const system = `You pick specific exercises from a provided library to fill a day's
@@ -423,6 +423,7 @@ superset_group is a letter shared by paired exercises, or null if standalone.`;
   if (day?.day) result.day = dayTitle(day.day); // the AI sometimes rewrites the day label; keep the plan's own name, in Title Case
   addBackStrength(result, program);
   addArmFinisher(result, program);
+  stripHiddenMoves(result);
   state.lastWarmupCooldownNames = [
     ...(result.warmup || []).map(w => w.name),
     ...(result.cooldown || []).map(c => c.name),
@@ -1282,14 +1283,14 @@ function renderTodayWorkoutInner(workout) {
     <details class="exercise-group tf-ph-warm mb10">
       <summary>Warmup (~3-4 min)</summary>
       <div style="padding-top:6px;">
-        ${workout.warmup.map((w, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${w.name}</div><div class="meta">${w.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="warmup:${i}">Swap</button></div>${howToHtml(`warmup-${i}`, w.name, mobilityCue(w.name))}</div>`).join("")}
+        ${workout.warmup.map((w, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${w.name}</div><div class="meta">${w.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="warmup:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="warmup:${i}">Remove</button></div>${howToHtml(`warmup-${i}`, w.name, mobilityCue(w.name))}</div>`).join("")}
       </div>
     </details>` : "";
   const cooldownHtml = (workout.cooldown && workout.cooldown.length) ? `
     <details class="exercise-group tf-ph-cool mt10">
       <summary>Cool-down (~2 min)</summary>
       <div style="padding-top:6px;">
-        ${workout.cooldown.map((c, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${c.name}</div><div class="meta">${c.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="cooldown:${i}">Swap</button></div>${howToHtml(`cooldown-${i}`, c.name, mobilityCue(c.name))}</div>`).join("")}
+        ${workout.cooldown.map((c, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${c.name}</div><div class="meta">${c.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="cooldown:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="cooldown:${i}">Remove</button></div>${howToHtml(`cooldown-${i}`, c.name, mobilityCue(c.name))}</div>`).join("")}
       </div>
     </details>` : "";
 
@@ -1414,6 +1415,8 @@ async function previewNextDayExercises(program, dayIndex, key) {
 // toggle-based actions (opening a swap panel) appear to silently do nothing
 // since multiple listeners would open-then-immediately-close it per click.
 async function todayClickHandler(e) {
+  const rmBtn = e.target.closest("[data-warmcool-remove]");
+  if (rmBtn) { const [t, ix] = rmBtn.dataset.warmcoolRemove.split(":"); await removeWarmCoolMove(t, parseInt(ix, 10)); return; }
   const warmcoolBtn = e.target.closest("[data-warmcool-swap]");
   if (warmcoolBtn) {
     const [type, idx] = warmcoolBtn.dataset.warmcoolSwap.split(":");
@@ -1779,6 +1782,17 @@ Give adjusted sets/reps for the replacement so effort stays comparable.`;
   }
 }
 
+// "Remove": never show this warm-up / cool-down move again, then swap it for another right away. Settings > Hidden moves brings them back.
+async function removeWarmCoolMove(type, idx) {
+  const item = (currentWorkout[type] || [])[idx]; if (!item) return;
+  const ex = exercises.find(e => String(e.name).toLowerCase() === String(item.name).toLowerCase());
+  const id = ex ? ex.id : String(item.name).toLowerCase();
+  if (!confirm(`Never show "${item.name}" again?`)) return;
+  if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = [];
+  if (!state.hiddenWarmCool.includes(id)) state.hiddenWarmCool.push(id);
+  await persistNow();
+  await swapWarmupCooldownItem(type, idx);
+}
 async function swapWarmupCooldownItem(type, idx) {
   const list = currentWorkout[type];
   if (!list || !list[idx]) return;
@@ -1802,7 +1816,7 @@ async function swapWarmupCooldownItem(type, idx) {
   // actual day instead of maintaining a second notion of "today's groups."
   const allowedRegions = allowedMobilityRegions(currentWorkout.exercises);
   const mobilityPool = exercises.filter(e =>
-    e.muscle_group === "mobility" && allowedRegions.has(MOBILITY_REGION_MAP[e.id] || "full")
+    e.muscle_group === "mobility" && allowedRegions.has(MOBILITY_REGION_MAP[e.id] || "full") && !isHiddenMove(e.id)
   );
   const mobilityList = mobilityPool
     .map(e => `${e.name}${isHoldExercise(e.id) ? " (hold)" : " (dynamic)"}`).join("; ");

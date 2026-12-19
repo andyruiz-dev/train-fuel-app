@@ -408,7 +408,7 @@ function renderWarmupCooldownStep(phase) {
           <div><div class="name">${it.name}</div><div class="meta">${it.detail || ""}</div></div>
           <div style="display:flex; gap:14px; align-items:center;">
             ${wcHoldInfo(it.detail) ? `<button class="danger-link" style="color:var(--accent); min-width:64px; text-align:right;" data-wc-timer="${i}" id="wcT${i}">Timer</button>` : ""}
-            <button class="danger-link" style="color:var(--accent);" data-warmcool-swap="${phase}:${i}">Swap</button>
+            <button class="danger-link" style="color:var(--accent);" data-warmcool-swap="${phase}:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted);" data-warmcool-remove="${phase}:${i}">Remove</button>
           </div>
         </div>`).join("")}
       <div class="sx-spacer"></div><button class="primary" id="warmCoolContinueBtn" style="margin-top:18px; width:100%;">${isWarmup ? "Start workout" : "Finish session"}</button>
@@ -422,6 +422,13 @@ function renderWarmupCooldownStep(phase) {
     btn.addEventListener("click", async () => {
       const [type, idx] = btn.dataset.warmcoolSwap.split(":");
       await swapWarmupCooldownItem(type, parseInt(idx, 10));
+      renderWarmupCooldownStep(phase);
+    });
+  });
+  panel.querySelectorAll("[data-warmcool-remove]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const [type, idx] = btn.dataset.warmcoolRemove.split(":");
+      await removeWarmCoolMove(type, parseInt(idx, 10));
       renderWarmupCooldownStep(phase);
     });
   });

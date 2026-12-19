@@ -1131,3 +1131,18 @@ function computeWeightTrend(windowDays = 14) {
 
   return { pctPerWeek, lbPerWeek: slopePerDay * 7, days, n, excludedFlagged };
 }
+
+// Warm-up / cool-down moves the user removed (by library id). Checked wherever those lists are built.
+function isHiddenMove(idOrName) {
+  const h = (typeof state !== "undefined" && state.hiddenWarmCool) || [];
+  if (!h.length) return false;
+  const k = String(idOrName).toLowerCase();
+  if (h.includes(k)) return true;
+  const ex = exercises.find(e => e.id === idOrName || String(e.name).toLowerCase() === k);
+  return !!ex && h.includes(ex.id);
+}
+function stripHiddenMoves(result) {
+  if (!result) return result;
+  ["warmup", "cooldown"].forEach(k => { if (Array.isArray(result[k])) result[k] = result[k].filter(i => !(i && isHiddenMove(i.name))); });
+  return result;
+}

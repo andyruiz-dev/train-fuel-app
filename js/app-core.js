@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "Swap stays in session";
+const APP_BUILD = "Remove warm-up moves";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -298,6 +298,7 @@ async function loadState(skipRemote) {
   if (typeof state.macroSuggestionAppliedAt !== "string") state.macroSuggestionAppliedAt = "";
   if (!Array.isArray(state.macroSuggestionHistory)) state.macroSuggestionHistory = [];
   if (!Array.isArray(state.dislikedExercises)) state.dislikedExercises = ["bear-crawl"]; // never generated; add more ids here to drop a move
+  if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = []; // warm-up / cool-down moves you removed
   if (typeof state.dismissedExerciseLegend !== "boolean") state.dismissedExerciseLegend = false;
   if (typeof state.dismissedTravelModeLegend !== "boolean") state.dismissedTravelModeLegend = false;
   if (typeof state.dismissedSkillPracticeIntro !== "boolean") state.dismissedSkillPracticeIntro = false;

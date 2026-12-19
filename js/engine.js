@@ -2001,6 +2001,7 @@ function ensureShoulderStaples(result, allowedRegions, slots) {
   // fallback goes in instead.
   const inMain = (name) => (result.exercises || []).some(i => i && i.name && i.name.toLowerCase() === name.toLowerCase());
   const add = (listKey, id, detail, fallbackId, fallbackDetail) => {
+    if (isHiddenMove(id)) return;
     let ex = exercises.find(e => e.id === id);
     let d = detail;
     if (ex && inMain(ex.name)) {
@@ -2042,7 +2043,7 @@ function enforceWarmupCooldownVariety(result, allowedRegions) {
   if (!lastNames.size) return result;
   const regions = allowedRegions || new Set(["upper", "lower", "full"]); // no day info — don't restrict
   const mobilityPool = exercises.filter(e =>
-    e.muscle_group === "mobility" && regions.has(MOBILITY_REGION_MAP[e.id] || "full")
+    e.muscle_group === "mobility" && regions.has(MOBILITY_REGION_MAP[e.id] || "full") && !isHiddenMove(e.id)
   );
   const usedThisWorkout = new Set();
   const fix = (item) => {

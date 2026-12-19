@@ -1792,3 +1792,13 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tfBackSheet .tf-hero2{background:none !important; border:0 !important; margin:0 !important; padding:0 !important;}
 #tfBackSheet .tf-hero2-in{padding:8px 0 0 !important;}
 @media (prefers-reduced-motion: reduce){#tfBackSheet{transition:none;}}
+
+#tfLibSheet{position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .18s;}
+#tfLibSheet.open{opacity:1; pointer-events:auto;}
+#tfLibSheet .sheet{width:100%; max-height:88vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:22px 22px 0 0; padding:10px 20px 28px;}
+#tfLibSheet .grab{width:40px; height:4px; border-radius:2px; background:var(--border-2); margin:0 auto 6px;}
+.tf-lib-row{display:flex; justify-content:space-between; align-items:center; width:100%; padding:13px 2px; background:none; border:0; border-bottom:1px solid var(--border); color:var(--text); font:inherit; text-align:left;}
+.tf-lib-row b{font-weight:600; color:var(--accent);}
+.tf-lib-row.off span{color:var(--text-muted); text-decoration:line-through;}
+.tf-lib-row.off b{color:var(--text-muted);}
+@media (prefers-reduced-motion: reduce){#tfLibSheet{transition:none;}}

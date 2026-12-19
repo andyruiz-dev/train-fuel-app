@@ -584,6 +584,43 @@ function buzz(p) { try { if (state.settings?.feedback !== false && navigator.vib
 document.getElementById("feedbackToggle").addEventListener("change", async (e) => {
   state.settings.feedback = e.target.checked; applyFeedbackSetting(); buzz(20); await persistNow();
 });
+function syncHiddenMovesLabel() { const el = document.getElementById("hiddenMovesState"); if (el) el.textContent = (state.hiddenWarmCool || []).length ? (state.hiddenWarmCool.length + " hidden") : "All on"; }
+// Warm-up and cool-down library: tap a move to hide it everywhere (or bring it back).
+function warmCoolLibrary() {
+  const staples = ["Band pull-apart", "Towel pull-apart", "Glute bridge"];
+  const seen = new Set();
+  return exercises.filter(e => e.muscle_group === "mobility" || e.muscle_group === "prehab" || staples.includes(e.name))
+    .filter(e => !seen.has(e.id) && seen.add(e.id)).sort((a, b) => a.name.localeCompare(b.name));
+}
+function renderWarmCoolLibrary() {
+  const el = document.getElementById("tfLibSheet"); if (!el) return;
+  const h = state.hiddenWarmCool || [];
+  el.querySelector(".sheet").innerHTML = `<div class="grab"></div><h2 style="margin:4px 0 10px;">Warm-up and cool-down moves</h2>
+    <div class="tf-lib">${warmCoolLibrary().map(e => { const off = h.includes(e.id);
+      return `<button type="button" class="tf-lib-row${off ? " off" : ""}" data-lib-id="${e.id}"><span>${escapeHtml(e.name)}</span><b>${off ? "Hidden" : "On"}</b></button>`; }).join("")}</div>
+    <button class="primary" data-libclose style="margin-top:12px; width:100%;">Done</button>`;
+}
+function openWarmCoolLibrary() {
+  let el = document.getElementById("tfLibSheet");
+  if (!el) {
+    el = document.createElement("div"); el.id = "tfLibSheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = '<div class="sheet"></div>'; document.body.appendChild(el);
+    el.addEventListener("click", async (e) => {
+      const row = e.target.closest("[data-lib-id]");
+      if (row) {
+        const id = row.dataset.libId; if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = [];
+        const k = state.hiddenWarmCool.indexOf(id);
+        if (k >= 0) state.hiddenWarmCool.splice(k, 1); else state.hiddenWarmCool.push(id);
+        const top = el.querySelector(".sheet").scrollTop; renderWarmCoolLibrary(); el.querySelector(".sheet").scrollTop = top;
+        syncHiddenMovesLabel(); await persistNow(); return;
+      }
+      if (e.target === el || e.target.closest("[data-libclose]")) el.classList.remove("open");
+    });
+  }
+  renderWarmCoolLibrary();
+  requestAnimationFrame(() => el.classList.add("open"));
+}
+document.getElementById("hiddenMovesRow").addEventListener("click", openWarmCoolLibrary);
 document.getElementById("travelModeToggle").addEventListener("click", async () => {
   state.travelMode = !state.travelMode;
   syncTravelModeLabel(); syncArmToolLabel();
@@ -1000,7 +1037,7 @@ function refreshViews() {
   document.getElementById("weeklyGoalInput").value = state.settings.weeklyWorkoutGoal || 3;
   document.getElementById("feedbackToggle").checked = state.settings.feedback !== false;
   try { renderSettingsTiles(); } catch (e) {}
-  syncTravelModeLabel(); syncArmToolLabel();
+  syncTravelModeLabel(); syncArmToolLabel(); syncHiddenMovesLabel();
   syncTravelModeLegendVisibility();
   syncSkillPracticeIntroVisibility();
   syncWaistExplainerVisibility();
