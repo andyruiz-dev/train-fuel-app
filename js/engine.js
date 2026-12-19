@@ -1994,6 +1994,12 @@ const SHOULDER_STAPLE_WARMUP_ID = "wall-slides";
 const SHOULDER_STAPLE_COOLDOWN_ID = "levator-scapulae-stretch";
 const HIP_STAPLE_WARMUP_ID = "glute-bridge";
 const HIP_STAPLE_COOLDOWN_ID = "kneeling-hip-flexor-stretch";
+// One move per slot, rotating by day through a short list (skipping hidden moves), so the same few never fill every day.
+function rotatePick(ids, offset) {
+  const ok = ids.filter(id => !isHiddenMove(id));
+  if (!ok.length) return null;
+  return ok[(Math.floor(Date.now() / 86400000) + (offset || 0)) % ok.length];
+}
 function ensureShoulderStaples(result, allowedRegions, slots) {
   if (!allowedRegions) return result;
   // A staple never duplicates something already in today's main work. If it
@@ -2001,7 +2007,7 @@ function ensureShoulderStaples(result, allowedRegions, slots) {
   // fallback goes in instead.
   const inMain = (name) => (result.exercises || []).some(i => i && i.name && i.name.toLowerCase() === name.toLowerCase());
   const add = (listKey, id, detail, fallbackId, fallbackDetail) => {
-    if (isHiddenMove(id)) return;
+    if (!id || isHiddenMove(id)) return;
     let ex = exercises.find(e => e.id === id);
     let d = detail;
     if (ex && inMain(ex.name)) {
@@ -2018,12 +2024,12 @@ function ensureShoulderStaples(result, allowedRegions, slots) {
     // so the lists stay short.
     result.warmup = (result.warmup || []).slice(0, 1);
     result.cooldown = (result.cooldown || []).slice(0, 1);
-    add("warmup", SHOULDER_STAPLE_WARMUP_ID, "10 slow reps");
+    add("warmup", rotatePick(["wall-slides", "wall-angels", "scapular-shrug-depress", "scapular-pushup-floor"]), "10 slow reps");
     // Elbow care: pull-aparts and wrist circles before the work, slow wrist extension and curl after it (needs a light
     // dumbbell or band, so travel mode swaps them for stretches).
     add("warmup", state.travelMode ? "towel-pull-apart" : "band-pull-apart", "15 slow reps");
     add("warmup", "wrist-circles", "10 each way");
-    add("cooldown", SHOULDER_STAPLE_COOLDOWN_ID, "hold 30s each side, extra round on the tight side");
+    add("cooldown", rotatePick(["levator-scapulae-stretch", "doorway-chest-stretch", "cross-body-shoulder-stretch"], 1), "hold 30s each side");
     if (state.travelMode) add("cooldown", "wrist-flexor-stretch", "hold 20s each side");
     else if (Math.floor(Date.now() / 86400000) % 2) add("cooldown", "forearm-finger-routine", "10 per position, 4 positions");
     else { add("cooldown", "wrist-extension-slow", "2 × 12, lower for 3 seconds"); add("cooldown", "wrist-curl-slow", "2 × 12, lower for 3 seconds"); }
@@ -2032,8 +2038,8 @@ function ensureShoulderStaples(result, allowedRegions, slots) {
   // Core-only days (no upper/lower region of their own) get the hip pair too.
   const coreDay = !allowedRegions.has("upper") && (slots || []).some(sl => sl && sl.muscle_group === "core");
   if (allowedRegions.has("lower") || coreDay) {
-    add("warmup", HIP_STAPLE_WARMUP_ID, "12 slow reps, squeeze at the top", "worlds-greatest-stretch", "5 per side, slow");
-    add("cooldown", HIP_STAPLE_COOLDOWN_ID, "hold 30s each side");
+    add("warmup", rotatePick(["glute-bridge", "worlds-greatest-stretch", "deep-squat-hold", "leg-swings-front"], 2), "10 slow reps", "worlds-greatest-stretch", "5 per side, slow");
+    add("cooldown", rotatePick(["standing-hamstring-stretch", "side-lunge-stretch", "standing-quad-stretch", "wall-calf-stretch"], 3), "hold 30s each side");
   }
   return result;
 }
