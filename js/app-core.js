@@ -299,6 +299,11 @@ async function loadState(skipRemote) {
   if (!Array.isArray(state.macroSuggestionHistory)) state.macroSuggestionHistory = [];
   if (!Array.isArray(state.dislikedExercises)) state.dislikedExercises = ["bear-crawl"]; // never generated; add more ids here to drop a move
   if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = []; // warm-up / cool-down moves you removed
+  if (!state.hiddenSeedDec19) { // moves removed from the library on Dec 19 (chosen by the user in chat)
+    ["hip-90-90-stretch", "figure-4-glute-stretch", "kneeling-hip-flexor-stretch", "pigeon-pose", "prone-ytw-raise", "scorpion-stretch", "towel-pull-apart"]
+      .forEach(id => { if (!state.hiddenWarmCool.includes(id)) state.hiddenWarmCool.push(id); });
+    state.hiddenSeedDec19 = true;
+  }
   if (typeof state.dismissedExerciseLegend !== "boolean") state.dismissedExerciseLegend = false;
   if (typeof state.dismissedTravelModeLegend !== "boolean") state.dismissedTravelModeLegend = false;
   if (typeof state.dismissedSkillPracticeIntro !== "boolean") state.dismissedSkillPracticeIntro = false;
