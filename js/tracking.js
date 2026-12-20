@@ -1746,19 +1746,24 @@ function renderBloatPatterns() {
     state.cardioLogs = state.cardioLogs || [];
     // A phone with the screen off or in a pocket loses GPS, so a 44 min walk can come back as 0.29 mi. If the pace is slower than any real walk,
     // keep the time only (no made-up distance or steps) and point to the Steps tile for the watch count.
-    const gpsBad = true; // time only; steps come from the watch
-    const e = { date: new Date().toISOString(), type: "walk", distance: mi >= 0.02 && !gpsBad ? mi : null, duration: mins, weight: null };
-    if (mi >= 0.02 && !gpsBad) e.steps = steps;
+    // Steps per minute learned from past walks that have a step count. With no data yet, the walk is time only.
+    const past = (state.cardioLogs || []).filter(c => c && c.type === "walk" && c.steps > 0 && c.duration >= 10).slice(-10);
+    const rate = past.length ? past.reduce((a, c) => a + c.steps / c.duration, 0) / past.length : 0;
+    const estimate = Math.round(rate * mins / 10) * 10;
+    state.dailySteps = state.dailySteps || {};
+    const todayKey = localDateStr(), baseTotal = Number(state.dailySteps[todayKey]) || 0;
+    const e = { date: new Date().toISOString(), type: "walk", distance: null, duration: mins, weight: null, baseTotal };
+    if (estimate > 0) {
+      e.steps = estimate;
+      e.distance = Math.round(estimate * ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254 / 1609.344 * 100) / 100;
+      state.dailySteps[todayKey] = baseTotal + estimate;
+    }
     state.cardioLogs.push(e);
     try { await persistNow(); } catch (err) {}
-    try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
-    // Learn steps per minute from walks where you typed the watch count, and offer that estimate for this one (default 100/min).
-    const past = (state.cardioLogs || []).filter(c => c && c.type === "walk" && c.steps > 0 && c.duration >= 10).slice(-10);
-    const rate = past.length ? past.reduce((a, c) => a + c.steps / c.duration, 0) / past.length : 100;
-    const estimate = Math.round(rate * mins / 10) * 10;
-    if (gpsBad) { const fill = () => { try { const inp = document.getElementById("dailyStepsIn"); if (inp && document.activeElement !== inp) inp.value = estimate.toLocaleString(); } catch (err) {} }; setTimeout(fill, 700); setTimeout(fill, 1600); }
-    showToast(gpsBad ? `Walk saved · ${mins} min · confirm steps (est. ${estimate.toLocaleString()})` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
-    if (gpsBad) { const open = () => { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }; open(); setTimeout(open, 500); setTimeout(open, 1500); } // Today redraws shortly after a save, so re-open the Steps box
+    try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); renderStepsCard(); } catch (err) {}
+    try { const inp = document.getElementById("dailyStepsIn"); if (inp && estimate > 0) inp.value = (baseTotal + estimate).toLocaleString(); } catch (err) {}
+    showToast(estimate > 0 ? `Walk saved · ${mins} min · +${estimate.toLocaleString()} steps added` : `Walk saved · ${mins} min · enter your steps total`);
+    const open = () => { try { const card = document.getElementById("tfWalkCard"); if (card && !(estimate > 0)) card.classList.add("stepsopen"); } catch (err) {} }; open(); setTimeout(open, 500); setTimeout(open, 1500);
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
   document.addEventListener("visibilitychange", () => { if (w && !document.hidden) { wake(); paint(); } });
@@ -1777,11 +1782,14 @@ function renderBloatPatterns() {
   btn.addEventListener("click", async () => {
     const n = parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10);
     state.dailySteps = state.dailySteps || {};
+    const priorTotal = Number(state.dailySteps[day()]) || 0;
     if (!n) { delete state.dailySteps[day()]; } else state.dailySteps[day()] = Math.min(n, 100000);
     // Phone in a pocket: GPS lost the walk. If a walk with no distance was saved in the last 3 hours (or one with a lower GPS count), the watch count you type fills in its steps and distance.
     try {
-      const last = (state.cardioLogs || []).slice().reverse().find(c => c && c.type === "walk" && (!c.steps || c.steps < n) && Date.now() - new Date(c.date).getTime() < 3 * 3600000);
-      if (last && n) { last.steps = Math.min(n, 100000); last.distance = Math.round(last.steps * ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254 / 1609.344 * 100) / 100; }
+      // Daily total is the watch total. A recent walk gets the steps added since the last total (needs an earlier total today).
+      const last = (state.cardioLogs || []).slice().reverse().find(c => c && c.type === "walk" && Date.now() - new Date(c.date).getTime() < 3 * 3600000);
+      const added = last ? n - (Number(last.baseTotal) || 0) : 0;
+      if (last && n && Number(last.baseTotal) > 0 && added > 0) { last.steps = Math.min(added, 100000); last.distance = Math.round(last.steps * ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254 / 1609.344 * 100) / 100; }
     } catch (e) {}
     try { await persistNow(); } catch (e) {}
     load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
