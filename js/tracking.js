@@ -1754,7 +1754,7 @@ function renderBloatPatterns() {
     try { await persistNow(); } catch (err) {}
     try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
     showToast(gpsBad ? `Walk saved · ${mins} min · GPS lost, enter your watch steps in Steps` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
-    if (gpsBad) { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }
+    if (gpsBad) { const open = () => { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }; open(); setTimeout(open, 500); setTimeout(open, 1500); } // Today redraws shortly after a save, so re-open the Steps box
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
   document.addEventListener("visibilitychange", () => { if (w && !document.hidden) { wake(); paint(); } });
