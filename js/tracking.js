@@ -1745,12 +1745,16 @@ function renderBloatPatterns() {
     const mins = Math.max(1, Math.round(ms / 60000));
     end();
     state.cardioLogs = state.cardioLogs || [];
-    const e = { date: new Date().toISOString(), type: "walk", distance: mi >= 0.02 ? mi : null, duration: mins, weight: null };
-    if (mi >= 0.02) e.steps = steps;
+    // A phone with the screen off or in a pocket loses GPS, so a 44 min walk can come back as 0.29 mi. If the pace is slower than any real walk,
+    // keep the time only (no made-up distance or steps) and point to the Steps tile for the watch count.
+    const gpsBad = mins >= 8 && mi / (mins / 60) < 1.2;
+    const e = { date: new Date().toISOString(), type: "walk", distance: mi >= 0.02 && !gpsBad ? mi : null, duration: mins, weight: null };
+    if (mi >= 0.02 && !gpsBad) e.steps = steps;
     state.cardioLogs.push(e);
     try { await persistNow(); } catch (err) {}
     try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
-    showToast(`Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
+    showToast(gpsBad ? `Walk saved · ${mins} min · GPS lost, enter your watch steps in Steps` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
+    if (gpsBad) { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
   document.addEventListener("visibilitychange", () => { if (w && !document.hidden) { wake(); paint(); } });

@@ -299,6 +299,13 @@ async function loadState(skipRemote) {
   if (!Array.isArray(state.macroSuggestionHistory)) state.macroSuggestionHistory = [];
   if (!Array.isArray(state.dislikedExercises)) state.dislikedExercises = ["bear-crawl"]; // never generated; add more ids here to drop a move
   if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = []; // warm-up / cool-down moves you removed
+  // One-time: walks where GPS was lost (pace slower than 1.2 mph) lose their made-up distance and steps; the time stays.
+  if (!state.walkGpsCleanup) {
+    (state.cardioLogs || []).forEach(c => {
+      if (c && c.type === "walk" && c.distance && c.duration >= 8 && c.distance / (c.duration / 60) < 1.2) { c.distance = null; delete c.steps; }
+    });
+    state.walkGpsCleanup = true;
+  }
   if (!state.hiddenSeedDec19) { // moves removed from the library on Dec 19 (chosen by the user in chat)
     ["hip-90-90-stretch", "figure-4-glute-stretch", "kneeling-hip-flexor-stretch", "pigeon-pose", "prone-ytw-raise", "scorpion-stretch", "towel-pull-apart"]
       .forEach(id => { if (!state.hiddenWarmCool.includes(id)) state.hiddenWarmCool.push(id); });
