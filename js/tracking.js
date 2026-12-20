@@ -1711,6 +1711,8 @@ function renderBloatPatterns() {
   }
   function onErr(e) { status(e && e.code === 1 ? "Location is off, so only time is tracked." : "GPS not available right now. Time keeps running."); }
   function startWatch() {
+    // GPS is off on purpose: the phone lives in a pocket, so it can't track a walk. Time only; steps come from the watch.
+    return;
     if (!navigator.geolocation) { onErr({}); return; }
     try { watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 }); } catch (e) { onErr({}); }
   }
@@ -1722,7 +1724,7 @@ function renderBloatPatterns() {
   }
   function begin(resume) {
     w = resume || { start: Date.now(), dist: 0, last: null };
-    show(true); status("Finding GPS..."); paint(); startWatch(); wake();
+    show(true); status("Timing your walk. Enter watch steps when you stop."); paint(); startWatch(); wake();
     tick = setInterval(paint, 1000); saveT = setInterval(keep, 10000); keep();
   }
   function end() {
@@ -1734,10 +1736,7 @@ function renderBloatPatterns() {
   }
   $("logWalkChip").addEventListener("click", async () => {
     if (w) return;
-    let perm = "";
-    try { if (navigator.permissions && navigator.geolocation) perm = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {}
     begin(null);
-    if (perm === "denied" || !navigator.geolocation) { status("Location is off, so only time is tracked. Allow location for this site in your browser settings to get distance and steps."); showToast("Location is off. Time only for this walk."); }
   });
   $("tfWalkStop").addEventListener("click", async () => {
     if (!w) return;
@@ -1747,13 +1746,13 @@ function renderBloatPatterns() {
     state.cardioLogs = state.cardioLogs || [];
     // A phone with the screen off or in a pocket loses GPS, so a 44 min walk can come back as 0.29 mi. If the pace is slower than any real walk,
     // keep the time only (no made-up distance or steps) and point to the Steps tile for the watch count.
-    const gpsBad = mins >= 8 && mi / (mins / 60) < 1.2;
+    const gpsBad = true; // time only; steps come from the watch
     const e = { date: new Date().toISOString(), type: "walk", distance: mi >= 0.02 && !gpsBad ? mi : null, duration: mins, weight: null };
     if (mi >= 0.02 && !gpsBad) e.steps = steps;
     state.cardioLogs.push(e);
     try { await persistNow(); } catch (err) {}
     try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
-    showToast(gpsBad ? `Walk saved · ${mins} min · GPS lost, enter your watch steps in Steps` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
+    showToast(gpsBad ? `Walk saved · ${mins} min · enter your watch steps` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
     if (gpsBad) { const open = () => { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }; open(); setTimeout(open, 500); setTimeout(open, 1500); } // Today redraws shortly after a save, so re-open the Steps box
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
@@ -1774,6 +1773,11 @@ function renderBloatPatterns() {
     const n = parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10);
     state.dailySteps = state.dailySteps || {};
     if (!n) { delete state.dailySteps[day()]; } else state.dailySteps[day()] = Math.min(n, 100000);
+    // Phone in a pocket: GPS lost the walk. If a walk with no distance was saved in the last 30 min, the watch count you type fills in its steps and distance.
+    try {
+      const last = (state.cardioLogs || []).slice().reverse().find(c => c && c.type === "walk" && !c.steps && Date.now() - new Date(c.date).getTime() < 30 * 60000);
+      if (last && n) { last.steps = Math.min(n, 100000); last.distance = Math.round(last.steps * ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254 / 1609.344 * 100) / 100; }
+    } catch (e) {}
     try { await persistNow(); } catch (e) {}
     load(); showToast(n ? "Steps saved · " + n.toLocaleString() : "Steps cleared");
     const card = document.getElementById("tfWalkCard"); if (card) card.classList.remove("stepsopen");
