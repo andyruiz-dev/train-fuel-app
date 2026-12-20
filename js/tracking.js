@@ -1752,7 +1752,12 @@ function renderBloatPatterns() {
     state.cardioLogs.push(e);
     try { await persistNow(); } catch (err) {}
     try { renderRecentCardio(); renderProgressCharts(); renderTodayTop(); } catch (err) {}
-    showToast(gpsBad ? `Walk saved · ${mins} min · enter your watch steps` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
+    // Learn steps per minute from walks where you typed the watch count, and offer that estimate for this one (default 100/min).
+    const past = (state.cardioLogs || []).filter(c => c && c.type === "walk" && c.steps > 0 && c.duration >= 10).slice(-10);
+    const rate = past.length ? past.reduce((a, c) => a + c.steps / c.duration, 0) / past.length : 100;
+    const estimate = Math.round(rate * mins / 10) * 10;
+    if (gpsBad) { const fill = () => { try { const inp = document.getElementById("dailyStepsIn"); if (inp && document.activeElement !== inp) inp.value = estimate.toLocaleString(); } catch (err) {} }; setTimeout(fill, 700); setTimeout(fill, 1600); }
+    showToast(gpsBad ? `Walk saved · ${mins} min · confirm steps (est. ${estimate.toLocaleString()})` : `Walk saved · ${mins} min${e.distance ? ` · ${mi} mi · ~${steps.toLocaleString()} steps` : ""}`);
     if (gpsBad) { const open = () => { try { const card = document.getElementById("tfWalkCard"); if (card) card.classList.add("stepsopen"); } catch (err) {} }; open(); setTimeout(open, 500); setTimeout(open, 1500); } // Today redraws shortly after a save, so re-open the Steps box
   });
   $("tfWalkCancel").addEventListener("click", () => { if (w && confirm("Discard this walk?")) end(); });
