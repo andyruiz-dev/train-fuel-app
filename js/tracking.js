@@ -1746,9 +1746,9 @@ function renderBloatPatterns() {
     state.cardioLogs = state.cardioLogs || [];
     // A phone with the screen off or in a pocket loses GPS, so a 44 min walk can come back as 0.29 mi. If the pace is slower than any real walk,
     // keep the time only (no made-up distance or steps) and point to the Steps tile for the watch count.
-    // Steps per minute learned from past walks that have a step count. With no data yet, the walk is time only.
+    // Steps per minute learned from past walks that have a step count (100/min until there is data). Added to the running daily total after every walk.
     const past = (state.cardioLogs || []).filter(c => c && c.type === "walk" && c.steps > 0 && c.duration >= 10).slice(-10);
-    const rate = past.length ? past.reduce((a, c) => a + c.steps / c.duration, 0) / past.length : 0;
+    const rate = past.length ? past.reduce((a, c) => a + c.steps / c.duration, 0) / past.length : 100;
     const estimate = Math.round(rate * mins / 10) * 10;
     state.dailySteps = state.dailySteps || {};
     const todayKey = localDateStr(), baseTotal = Number(state.dailySteps[todayKey]) || 0;
