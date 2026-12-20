@@ -1778,9 +1778,9 @@ function renderBloatPatterns() {
     const n = parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10);
     state.dailySteps = state.dailySteps || {};
     if (!n) { delete state.dailySteps[day()]; } else state.dailySteps[day()] = Math.min(n, 100000);
-    // Phone in a pocket: GPS lost the walk. If a walk with no distance was saved in the last 30 min, the watch count you type fills in its steps and distance.
+    // Phone in a pocket: GPS lost the walk. If a walk with no distance was saved in the last 3 hours (or one with a lower GPS count), the watch count you type fills in its steps and distance.
     try {
-      const last = (state.cardioLogs || []).slice().reverse().find(c => c && c.type === "walk" && !c.steps && Date.now() - new Date(c.date).getTime() < 30 * 60000);
+      const last = (state.cardioLogs || []).slice().reverse().find(c => c && c.type === "walk" && (!c.steps || c.steps < n) && Date.now() - new Date(c.date).getTime() < 3 * 3600000);
       if (last && n) { last.steps = Math.min(n, 100000); last.distance = Math.round(last.steps * ((state.settings && state.settings.heightInches) || 68) * 0.413 * 0.0254 / 1609.344 * 100) / 100; }
     } catch (e) {}
     try { await persistNow(); } catch (e) {}
