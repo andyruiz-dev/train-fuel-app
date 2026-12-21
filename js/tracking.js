@@ -1871,6 +1871,9 @@ function renderWeeklyReview() {
   const dow = new Date().getDay();
   if (dow !== 0 && dow !== 1) { el.innerHTML = ""; return; }
   const r = weeklyReviewData();
+  // This card reviews the week that just ended: on Monday that is last Mon to Sun, on Sunday it is the current week.
+  const revDays = new Set(weekDayList(dow === 1 ? -1 : 0).filter(d => d <= localDateStr()));
+  r.workoutDays = new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => revDays.has(d))).size;
   if (!r.workoutDays && !r.avgSteps && !r.pLogged && r.wdelta === null) { el.innerHTML = ""; return; }
   let focus = "Keep the same plan. Consistency is the lever.";
   if (r.workoutDays < r.goal) focus = `Get ${r.goal - r.workoutDays} more ${r.goal - r.workoutDays === 1 ? "session" : "sessions"} in next week. Plan them now.`;
