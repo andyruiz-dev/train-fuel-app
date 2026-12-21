@@ -1820,7 +1820,7 @@ function renderStepsCard() {
   const wr = weeklyReviewData(), open = el.querySelector(".tf-stepscard.open") ? " open" : "";
   el.innerHTML = `<div class="tf-stepscard${open}">
     <div class="pair"><button type="button" class="tl" data-steps="toggle" aria-expanded="${open ? "true" : "false"}"><div class="k">STEPS</div><b>${today.toLocaleString()}</b><div class="s">${pct}% of goal${est}</div></button>
-    <div class="tl"><div class="k">WORKOUTS</div><b>${wr.workoutDays} / ${wr.goal}</b><div class="s">this week</div></div></div>
+    <div class="tl"><div class="k">WORKOUTS</div><b>${calWeekWorkoutDays()} / ${wr.goal}</b><div class="s">this week</div></div></div>
     <div class="more"><div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
     <div><b>${today.toLocaleString()}</b><div class="s">of ${goal.toLocaleString()} goal today${est}</div><div class="s">7-day avg ${avg.toLocaleString()}</div></div></div>
     <div class="bars" aria-label="Steps, last 7 days">${bars}</div>
@@ -1843,6 +1843,11 @@ document.addEventListener("click", async (e) => {
 
 
 // ---- Weekly review (Coach, shown Sunday and Monday): last 7 days at a glance plus one suggested focus ----
+// Workout days in the calendar week (Mon to Sun), the same week the Today ring and Progress tile use.
+function calWeekWorkoutDays() {
+  const set = new Set(weekDayList(0).filter(d => d <= localDateStr()));
+  return new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => set.has(d))).size;
+}
 function weeklyReviewData() {
   const now = new Date(localDateStr() + "T12:00:00"), days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
