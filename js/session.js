@@ -107,9 +107,9 @@ function renderSessionSummary(summary, opts = {}) {
   const panel = document.getElementById("sessionPanel");
   panel.setAttribute("data-sx", "done");
   const duration = formatDuration(summary.elapsedMs);
-  // Distinct training days in the last 7 days (this includes today, since the session is already logged).
-  const weekCut = Date.now() - 7 * 86400000;
-  const thisWeek = new Set((state.logs || []).filter(l => new Date(l.date).getTime() >= weekCut).map(l => new Date(l.date).toDateString())).size;
+  // Distinct training days this calendar week (Mon to Sun), including today since the session is already logged.
+  const thisWeek = calWeekWorkoutDays();
+  const weekGoal = Number(state.settings && state.settings.weeklyWorkoutGoal) || 5;
   const dayName = escapeHtml(dayTitle(String(currentWorkout?.day || "Workout")));
   const note = opts.partial
     ? "You logged what you did, and that counts. The full workout waits for next time."
@@ -128,7 +128,7 @@ function renderSessionSummary(summary, opts = {}) {
       <div class="tf-fin-kicker">${opts.partial ? "SESSION STOPPED" : "WORKOUT COMPLETE"}</div>
       <div class="tf-fin-big">${opts.partial ? "Logged" : "Done"}</div>
       <div class="tf-fin-day">${dayName}${streak > 1 ? ` · ${streak} day streak` : ""}</div>
-      <div class="tf-fin-goal"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#4D94FF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.round(163 * Math.min(1, thisWeek / 5))} 163" transform="rotate(-90 32 32)"/></svg><div class="t"><b>${thisWeek}/5</b><span>${thisWeek >= 5 ? "Week goal hit. Nice." : (5 - thisWeek) + " more workout" + (5 - thisWeek === 1 ? "" : "s") + " to hit your week."}</span></div></div>
+      <div class="tf-fin-goal"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#4D94FF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.round(163 * Math.min(1, thisWeek / weekGoal))} 163" transform="rotate(-90 32 32)"/></svg><div class="t"><b>${thisWeek}/${weekGoal}</b><span>${thisWeek >= weekGoal ? "Week goal hit. Nice." : (weekGoal - thisWeek) + " more workout" + (weekGoal - thisWeek === 1 ? "" : "s") + " to hit your week."}</span></div></div>
       <div class="tf-wk tf-fin-wk">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div>
       <div class="tf-fin-tiles">
         ${tile(duration || "·", "time")}
