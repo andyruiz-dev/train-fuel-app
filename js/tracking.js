@@ -1896,6 +1896,7 @@ function renderCoachFocus() {
   const n = document.getElementById("coachNote"); if (!n) return;
   if (n.textContent.trim() && !/^Still gathering data/i.test(n.textContent.trim())) return;
   const r = weeklyReviewData();
+  r.workoutDays = calWeekWorkoutDays();
   let f = "";
   if (r.workoutDays < r.goal) f = `${r.workoutDays} of ${r.goal} workouts this week. Get the next one in today.`;
   else if (r.pLogged >= 3 && r.pHit < r.pLogged) f = `Protein hit target on ${r.pHit} of ${r.pLogged} logged days. Add a shake on your short days.`;
