@@ -811,6 +811,7 @@ function computeCoachInsights() {
   const found = [];
 
   function addInsight(label, matchFn, outcomeFn, outcomeNoun, pctThreshold) {
+    if (!checkins.some(c => daysBetween(c.date, localDateStr()) <= 3 && daysBetween(c.date, localDateStr()) >= 0 && matchFn(c))) return; // only when it applies to the last 3 days
     const r = compareCheckinGroups(checkins, matchFn, outcomeFn);
     if (!r) return;
     const diff = r.withAvg - r.withoutAvg;
@@ -844,7 +845,8 @@ function computeCoachInsights() {
   // finds — it's tied to a struggle you've described directly, not a
   // pattern-matched coincidence, so it deserves top billing when it fires.
   const relapse = computeRelapseRisk();
-  if (relapse) {
+  const recentTrip = (state.dailyCheckins || []).some(c => (c.tags || []).some(t => t === "Traveling" || t === "Stress") && daysBetween(c.date, localDateStr()) >= 0 && daysBetween(c.date, localDateStr()) <= 3);
+  if (relapse && recentTrip) {
     found.push({
       strength: Infinity,
       text: `Travel or stress days have led to a 2+ day logging gap in the days right after ${Math.round(relapse.rate * 100)}% of the time (${relapse.gapFollowCount} of ${relapse.n} instances) — this looks like the pattern that's derailed your routine before. Worth lining up a lighter fallback plan before the next trip or crunch period.`,
@@ -1412,11 +1414,11 @@ function coachExtraInsights() {
   try {
     const ms = sortedWeights(), last = ms[ms.length - 1];
     if (last && daysBetween(last.date, localDateStr()) <= 1) { const f = jumpFacts(last.date); if (f) out.push(f.short); }
-    computeBlindSpots().slice(0, 2).forEach(x => out.push(x.text));
+    computeBlindSpots(2).slice(0, 2).forEach(x => out.push(x.text));
   } catch (e) {}
   return out;
 }
-function computeBlindSpots() {
+function computeBlindSpots(recentDays) {
   const ms = sortedWeights(), pairs = [];
   for (let i = 1; i < ms.length; i++) {
     if (daysBetween(ms[i - 1].date, ms[i].date) !== 1) continue;
@@ -1438,6 +1440,11 @@ function computeBlindSpots() {
     const yes = pairs.filter(fn).map(p => p.delta), no = pairs.filter(p => !fn(p)).map(p => p.delta);
     if (yes.length < 4 || no.length < 4) return;
     const diff = meanOf(yes) - meanOf(no);
+    // With recentDays, only report a pattern if one of the last N days (today included) hit it.
+    if (recentDays) {
+      const hit = Array.from({ length: recentDays }, (_, i) => localDateStr(new Date(Date.now() - i * 86400000))).some(d => { const di = dayInfo(d); return di && di.n >= 1 && fn({ di }); });
+      if (!hit) return;
+    }
     if (diff >= 0.3) out.push({ diff, text: `After days with ${label}, your next-morning weight runs ${diff.toFixed(1)} lb higher than after other days (${yes.length} days).` });
   });
   return out.sort((x, y) => y.diff - x.diff);
@@ -1520,7 +1527,7 @@ function renderWeekClose() {
   if (src.alcohol >= 600) wrong.push(`Alcohol was ${Math.round(src.alcohol).toLocaleString()} cal, ${Math.round(alcPct * 100)}% of the week's intake.`);
   if (complete && workoutDays < goal) wrong.push(`${workoutDays} workout day${workoutDays === 1 ? "" : "s"}, goal was ${goal}.`);
   if (jumps.length) wrong.push(`Weight jumped on ${jumps.map(j => `${dayName(j.date)} (+${j.delta.toFixed(1)})`).join(", ")}.`);
-  computeBlindSpots().slice(0, 2).forEach(b => attn.push(b.text));
+  computeBlindSpots(7).slice(0, 2).forEach(b => attn.push(b.text));
   if (t.protein && loggedDays.length >= 3 && proteinAvg < t.protein * 0.9) attn.push(`Protein averaged ${Math.round(proteinAvg)} g, under your ${t.protein} g target.`);
   if (!attn.length) attn.push("Nothing stands out this week.");
   let focus = "Repeat what worked this week.";
