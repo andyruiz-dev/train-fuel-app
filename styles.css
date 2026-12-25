@@ -1739,6 +1739,7 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tab-coach > #bellCoachCard{order:5 !important;}
 #tab-coach > #coachMoreDetails{order:6 !important;}
 #tab-coach #coachNoteCard{display:block !important;}
+#tab-coach #coachNoteCard.hidden{display:none !important;}
 #tab-coach #coachNoteCard::before{content:none !important;}
 #tab-coach #coachNoteCard .tf-hero2-k{color:var(--blue) !important;text-transform:uppercase;font-size:11px !important;}
 #tab-coach #coachNoteCard .meta{color:var(--text) !important;}
