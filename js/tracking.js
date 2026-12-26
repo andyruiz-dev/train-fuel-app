@@ -1327,8 +1327,16 @@ async function lookupBarcode(code) {
   statusEl.textContent = "Looking up " + code + "…";
   document.getElementById("foodScanReview").classList.add("hidden");
   try {
-    const resp = await fetchWithRetry(WORKER_URL.replace(/\/$/, "") + "/api/barcode?code=" + encodeURIComponent(code), withAuth({ method: "GET" }));
-    if (!resp.ok) throw new Error("lookup failed (" + resp.status + ")");
+    const ctl = new AbortController();
+    const stop = setTimeout(() => ctl.abort(), 20000);
+    let resp;
+    try { resp = await fetchWithRetry(WORKER_URL.replace(/\/$/, "") + "/api/barcode?code=" + encodeURIComponent(code), withAuth({ method: "GET", signal: ctl.signal })); }
+    finally { clearTimeout(stop); }
+    if (!resp.ok) {
+      let msg = "lookup failed (" + resp.status + ")";
+      try { const e = await resp.json(); if (e && e.error) msg = e.error; } catch (x) {}
+      throw new Error(msg + ". Try again, or use PHOTO on the package.");
+    }
     const d = await resp.json();
     if (!d.found) { statusEl.textContent = "That barcode isn't in the food database. Use PHOTO on the package instead."; return; }
     fillScanReview({ ...d, name: d.name + (d.basis === "100g" ? " (100 g)" : " (1 serving)"), confidence: "high" });
@@ -1336,7 +1344,7 @@ async function lookupBarcode(code) {
       ? "Label numbers are per 100 g here. Set Servings to match what you ate (1 = 100 g)."
       : "Exact label numbers for one serving. Adjust servings if you ate more.";
   } catch (err) {
-    statusEl.textContent = "Barcode lookup failed: " + err.message;
+    statusEl.textContent = err && err.name === "AbortError" ? "Barcode lookup timed out. Try again, or use PHOTO on the package." : "Barcode lookup failed: " + err.message;
   }
 }
 async function openBarcodeScanner() {

@@ -460,9 +460,14 @@ export default {
       if (path === "/api/barcode" && request.method === "GET") {
         const code = (url.searchParams.get("code") || "").replace(/\D/g, "");
         if (code.length < 6 || code.length > 14) return json({ found: false, error: "bad code" }, 400);
-        const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,serving_size,serving_quantity,product_quantity,nutriments`, {
-          headers: { "User-Agent": "TrainFuel/1.0 (personal fitness app)" },
-        });
+        const offUrl = `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,serving_size,serving_quantity,product_quantity,nutriments`;
+        let r = null;
+        for (let attempt = 0; attempt < 2 && !r; attempt++) {
+          try {
+            r = await fetch(offUrl, { headers: { "User-Agent": "TrainFuel/1.0 (personal fitness app)" }, signal: AbortSignal.timeout(6000) });
+          } catch (e) { r = null; }
+        }
+        if (!r) return json({ found: false, error: "The food database is not responding" }, 504);
         if (!r.ok) return json({ found: false });
         const d = await r.json();
         const p = d && d.product;
