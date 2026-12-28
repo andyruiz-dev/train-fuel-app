@@ -544,6 +544,10 @@ function renderCelebrations() {
 // un-acknowledges it, since that's new information you haven't seen yet.
 // Returns whether anything actually changed, so callers only persist when
 // there's something to save.
+// Opens a section and every section it sits inside (Weekly review is inside "Progress and history"), so a jump to it actually shows it.
+function openDetailsChain(el) {
+  for (let n = el; n; n = n.parentElement) { if (n.tagName === "DETAILS") n.open = true; }
+}
 function upsertFlag(type, message, key) {
   state.flags = state.flags || [];
   const existing = state.flags.find(f => f.type === type);
@@ -607,8 +611,8 @@ function renderFlagsBanner() {
       if (!display) return;
       const target = document.getElementById(display.detailsId);
       if (!target) return;
-      if ("open" in target) target.open = true;
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      openDetailsChain(target);
+      setTimeout(() => target.scrollIntoView({ block: "start" }), 50);
     });
   });
   el.querySelectorAll("[data-flag-ack]").forEach(btn => {
@@ -1331,7 +1335,8 @@ function renderWeeklyReview() {
   const flagChanged = (suggestionIsNotable && !holdingSuggestions)
     ? upsertFlag("macroSuggestion", suggestion.message, flagKey)
     : clearFlagType("macroSuggestion");
-  if (flagChanged) { persistNow(); renderFlagsBanner(); }
+  if (flagChanged) persistNow();
+  renderFlagsBanner(); // always redraw, so a flag brought back at startup shows too
 
   // Display is the card deck (one place for the whole weekly review).
   try { renderWeekClose(); } catch (e) { el.innerHTML = '<div class="empty">Could not build the review.</div>'; }

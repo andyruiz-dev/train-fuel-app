@@ -945,6 +945,30 @@ const BACK_CARE_A = [
 // Two routines, one per day, alternating by date.
 function backCareList() { return (Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A).filter(m => !isHiddenMove(m.n)); }
 function backCareDone() { const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
+// Warm-up / cool-down tick-offs: one list for the day, shared by the Today list and the in-session screen. Stored in the saved state so a new phone keeps it.
+function wcDoneNames() { const w = state.warmCoolDone; return w && w.day === localDateStr() && Array.isArray(w.names) ? w.names : []; }
+function wcIsDone(name) { return wcDoneNames().includes(String(name).toLowerCase()); }
+function wcCheckHtml(name) {
+  const ok = wcIsDone(name);
+  return `<button type="button" class="wc-check" data-wc-check="${escapeHtml(name)}" aria-pressed="${ok}" aria-label="${ok ? "Done" : "Mark done"}: ${escapeHtml(name)}" style="flex:none; width:36px; height:36px; padding:0; background:transparent; border:0; display:flex; align-items:center; justify-content:center;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px;">${ok ? "✓" : ""}</span></button>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-wc-check]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const key = String(b.getAttribute("data-wc-check")).toLowerCase();
+  const cur = wcDoneNames().slice(), at = cur.indexOf(key);
+  if (at >= 0) cur.splice(at, 1); else cur.push(key);
+  state.warmCoolDone = { day: localDateStr(), names: cur };
+  const on = cur.includes(key);
+  document.querySelectorAll("[data-wc-check]").forEach(x => {
+    if (String(x.getAttribute("data-wc-check")).toLowerCase() !== key) return;
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+    const c = x.firstElementChild; if (!c) return;
+    c.textContent = on ? "✓" : ""; c.style.background = on ? "var(--accent)" : "transparent"; c.style.borderColor = on ? "var(--accent)" : "var(--border)";
+    const nm = x.parentElement && x.parentElement.querySelector(".name"); if (nm) nm.style.color = on ? "var(--text-muted)" : "";
+  });
+  try { persist(); } catch (err) {}
+}, true);
 let backCareOpen = false;
 function backCareHtml(force) {
   const done = backCareDone(), all = done.length >= backCareList().length;
@@ -1283,14 +1307,14 @@ function renderTodayWorkoutInner(workout) {
     <details class="exercise-group tf-ph-warm mb10">
       <summary>Warmup (~3-4 min)</summary>
       <div style="padding-top:6px;">
-        ${workout.warmup.map((w, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${w.name}</div><div class="meta">${w.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="warmup:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="warmup:${i}">Remove</button></div>${howToHtml(`warmup-${i}`, w.name, mobilityCue(w.name))}</div>`).join("")}
+        ${workout.warmup.map((w, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="display:flex; align-items:center; gap:6px;">${wcCheckHtml(w.name)}<div><div class="name"${wcIsDone(w.name) ? ' style="color:var(--text-muted);"' : ""}>${w.name}</div><div class="meta">${w.detail || ""}</div></div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="warmup:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="warmup:${i}">Remove</button></div>${howToHtml(`warmup-${i}`, w.name, mobilityCue(w.name))}</div>`).join("")}
       </div>
     </details>` : "";
   const cooldownHtml = (workout.cooldown && workout.cooldown.length) ? `
     <details class="exercise-group tf-ph-cool mt10">
       <summary>Cool-down (~2 min)</summary>
       <div style="padding-top:6px;">
-        ${workout.cooldown.map((c, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="name">${c.name}</div><div class="meta">${c.detail || ""}</div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="cooldown:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="cooldown:${i}">Remove</button></div>${howToHtml(`cooldown-${i}`, c.name, mobilityCue(c.name))}</div>`).join("")}
+        ${workout.cooldown.map((c, i) => `<div class="list-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center;"><div style="display:flex; align-items:center; gap:6px;">${wcCheckHtml(c.name)}<div><div class="name"${wcIsDone(c.name) ? ' style="color:var(--text-muted);"' : ""}>${c.name}</div><div class="meta">${c.detail || ""}</div></div></div><button class="danger-link" style="color:var(--accent);" data-warmcool-swap="cooldown:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted); margin-left:12px;" data-warmcool-remove="cooldown:${i}">Remove</button></div>${howToHtml(`cooldown-${i}`, c.name, mobilityCue(c.name))}</div>`).join("")}
       </div>
     </details>` : "";
 

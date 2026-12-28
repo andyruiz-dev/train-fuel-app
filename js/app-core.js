@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "Weekly card same-week numbers";
+const APP_BUILD = "Warm-up ticks and review link";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -299,6 +299,9 @@ async function loadState(skipRemote) {
   if (!Array.isArray(state.macroSuggestionHistory)) state.macroSuggestionHistory = [];
   if (!Array.isArray(state.dislikedExercises)) state.dislikedExercises = ["bear-crawl"]; // never generated; add more ids here to drop a move
   if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = []; // warm-up / cool-down moves you removed
+  // One-time: the nutrition-suggestion banner was dismissed (Reviewed) before its link could open the Weekly review, so bring it back once.
+  if (!state.macroFlagReraise1) { state.macroFlagReraise1 = true; (state.flags || []).forEach(f => { if (f.type === "macroSuggestion") f.acknowledged = false; }); }
+  if (!state.warmCoolDone || typeof state.warmCoolDone !== "object") state.warmCoolDone = { day: "", names: [] }; // warm-up / cool-down moves ticked off today
   // One-time: walks where GPS was lost (pace slower than 1.2 mph) lose their made-up distance and steps; the time stays.
   if (!state.walkGpsCleanup) {
     (state.cardioLogs || []).forEach(c => {

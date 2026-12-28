@@ -405,7 +405,7 @@ function renderWarmupCooldownStep(phase) {
       <h2>${isWarmup ? "Warm-up" : "Cool-down"}</h2>
       ${items.map((it, i) => `
         <div class="list-item">
-          <div><div class="name">${it.name}</div><div class="meta">${it.detail || ""}</div></div>
+          <div style="display:flex; align-items:center; gap:6px;">${wcCheckHtml(it.name)}<div><div class="name"${wcIsDone(it.name) ? ' style="color:var(--text-muted);"' : ""}>${it.name}</div><div class="meta">${it.detail || ""}</div><a data-demo="${escapeHtml(it.name)}" href="${buildYoutubeUrl(it.name)}" target="_blank" rel="noopener" style="color:var(--accent); font-size:13px; display:inline-block; margin-top:4px;">Watch a demo ↗</a></div></div>
           <div style="display:flex; gap:14px; align-items:center;">
             ${wcHoldInfo(it.detail) ? `<button class="danger-link" style="color:var(--accent); min-width:64px; text-align:right;" data-wc-timer="${i}" id="wcT${i}">Timer</button>` : ""}
             <button class="danger-link" style="color:var(--accent);" data-warmcool-swap="${phase}:${i}">Swap</button><button class="danger-link" style="color:var(--text-muted);" data-warmcool-remove="${phase}:${i}">Remove</button>

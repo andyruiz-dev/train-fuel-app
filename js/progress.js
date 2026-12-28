@@ -311,7 +311,7 @@ function progressClick(e) {
   if (e.target.closest("[data-open-review]")) {
     weekCloseOffset = -1; weekCloseStep = 0;
     const t = document.querySelector('nav.tabs .tab-btn[data-tab="coach"]'); if (t) t.click();
-    const d = document.getElementById("weeklyReviewDetails"); if (d) { d.open = true; renderWeekClose(); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 150); }
+    const d = document.getElementById("weeklyReviewDetails"); if (d) { openDetailsChain(d); renderWeekClose(); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 150); }
     return;
   }
   const b = e.target.closest("[data-goto-tab]");

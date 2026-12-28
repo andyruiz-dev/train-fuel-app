@@ -1197,6 +1197,7 @@ const DEMO_IDS = {
   "ring close-grip push-up": "dSRY2IHqOsI", "ring pullover": "kBYUaWb9h-E", "advanced tuck l-sit": "NeJDHqCt-Iw",
   "assisted tuck front lever": "EkdHh8DYlQ0", "l-sit archer pull-up": "qX8xmmmG4Q4", "parallette pseudo planche push-up": "tCTdAf0iz_o",
   "bird-dog": "ZdAHe9_HeEw", "child's pose": "_ZX_zTOBgp8", "knees-to-chest hold": "nzBIEtLAUSQ",
+  "band pull-aparts": "smSSXITNpCI", "floor scap push-ups": "LeMk15TN0No", "ring scap push-ups": "LeMk15TN0No",
   "slow wrist extension": "0-VJoF6Y4dU", "slow wrist curl": "O3a3K4y63mc", "forearm finger and wrist routine": "plhhkBFnB0M",
   "parallette plank shoulder taps": "NV55raYCP0E", "parallette l-sit compression": "SSObIetKzoE",
 };
