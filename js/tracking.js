@@ -558,7 +558,7 @@ function renderRecentFoods() {
   (state.foodLogs || []).forEach(f => {
     if (!f.name || new Date(f.date).getTime() < cutoff) return;
     const k = f.name.trim().toLowerCase();
-    if (isFoodHidden(k) || loggedNow.has(k)) return;
+    if (isFoodHidden(k) || loggedNow.has(k) || isAlcoholEntry(f)) return;
     const m = map[k] || (map[k] = { count: 0, last: f });
     m.count++;
     if (new Date(f.date) > new Date(m.last.date)) m.last = f;

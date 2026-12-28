@@ -1192,7 +1192,7 @@ function renderCoachTeaser() {
 // down are reported separately now so that gap is visible instead of hidden.
 function computeWeightCheckInSummary() {
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const recent = (state.measurements || []).filter(m => new Date(m.date).getTime() >= weekAgo && m.reasons && m.reasons.length);
+  const recent = (state.measurements || []).filter(m => measTime(m) >= weekAgo && m.reasons && m.reasons.length);
   if (!recent.length) return null;
   const countsByDir = { up: {}, down: {} };
   recent.forEach(m => {
@@ -2147,14 +2147,16 @@ function enforceUniqueAndRepMoves(result, available, recentNames) {
   if (!result || !Array.isArray(result.exercises)) return result;
   const recent = new Set([...(recentNames || [])].map(n => String(n).toLowerCase()));
   const repGroups = new Set(["push", "pull", "legs", "hinge"]);
-  const used = new Set();
+  const used = new Set(), usedFam = new Set();
+  // "Incline push-up" and "Incline push-up (high)" are the same move; one per session.
+  const fam = n => String(n || "").toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim();
   result.exercises.forEach((e) => {
     const nm = String(e.name || "").toLowerCase();
     const isHold = isHoldExercise(e.name);
-    const dup = used.has(nm);
+    const dup = used.has(nm) || usedFam.has(fam(nm));
     const wantReps = repGroups.has(e.muscle_group) && isHold;
     if (dup || wantReps) {
-      const poolAll = (available || []).filter(c => c.muscle_group === e.muscle_group && !used.has(c.name.toLowerCase()) && c.name.toLowerCase() !== nm);
+      const poolAll = (available || []).filter(c => c.muscle_group === e.muscle_group && !used.has(c.name.toLowerCase()) && !usedFam.has(fam(c.name)) && fam(c.name) !== fam(nm));
       const reps = poolAll.filter(c => !isHoldExercise(c.name));
       const pool = wantReps ? reps : (reps.length ? reps : poolAll);
       if (pool.length) {
@@ -2166,6 +2168,7 @@ function enforceUniqueAndRepMoves(result, available, recentNames) {
       }
     }
     used.add(String(e.name || "").toLowerCase());
+    usedFam.add(fam(e.name));
   });
   return result;
 }

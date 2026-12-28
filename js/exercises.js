@@ -1069,7 +1069,7 @@ function computeBodyFatTrend(windowDays = 60) {
   if (ms.length < 2) return notEnoughForTrend;
 
   const cutoff = Date.now() - windowDays * 24 * 60 * 60 * 1000;
-  const windowSet = ms.filter(m => new Date(m.date).getTime() >= cutoff);
+  const windowSet = ms.filter(m => measTime(m) >= cutoff);
   const set = windowSet.length >= 2 ? windowSet : ms.slice(-2);
   if (set.length < 2) return notEnoughForTrend;
 
@@ -1094,7 +1094,7 @@ function computeWeightTrend(windowDays = 14) {
   if (ms.length < 2) return null;
 
   const cutoff = Date.now() - windowDays * 24 * 60 * 60 * 1000;
-  const recentAll = ms.filter(m => new Date(m.date).getTime() >= cutoff);
+  const recentAll = ms.filter(m => measTime(m) >= cutoff);
   // Every weigh-in counts, tagged or not: a swing is information, not something to filter out.
   const recentClean = recentAll;
 

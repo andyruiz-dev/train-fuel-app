@@ -1108,6 +1108,12 @@ if ("serviceWorker" in navigator) {
 // ---- In-app demo player + iOS-style swipe-down to close ----
 // Exact YouTube video per move (found by video-only search; titles checked against the move).
 const DEMO_IDS = {
+  // Old-program spellings of moves that already have a checked video (same move, different name).
+  "pushup": "zF0jbubK_jU", "chinup": "mRy9m2Q9_1I", "pike pushup": "XckEEwa1BPI", "diamond pushup": "8qo13azGWIY",
+  "archer pushup": "rvHTofenk-Y", "pseudo planche pushup": "tCTdAf0iz_o", "wall slide": "HNe-bXL5OkA",
+  "scap pushup": "N6jNuXZJn9s", "scap pull": "Bv6N_ddOFSA", "shoulder pushup": "N6jNuXZJn9s", "band pullup": "skcvzdCCpSo",
+  "eccentric pullup": "-M2M_tTOB_4", "tricep dip": "n6F4t5PHEmM", "two arm hang": "OT-wTpxP9uo",
+  "archer bodyweight row": "Ws9_paHK0so", "eccentric handstand pushup": "-vGiQQ1Tyqc", "handstand pushup": "h5m_DahOz7E",
   "ring row": "p2hMpnef698", "ring row (feet forward)": "p2hMpnef698", "ring row (feet elevated)": "p2hMpnef698",
   "ring push-up": "dSRY2IHqOsI", "ring push-up (feet forward)": "dSRY2IHqOsI",
   "ring dip": "vsw9_y0DEtk", "supported ring dip": "sY5avVhSKM8", "weighted ring dip": "sY5avVhSKM8", "ring negative dip": "vsw9_y0DEtk",

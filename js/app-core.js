@@ -19,7 +19,9 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "Hold until, resume fix, startup guard";
+// Time of a weigh-in. Date-only strings count as local noon so day windows do not lose a day.
+function measTime(m) { const d = String(m && m.date || ""); return new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + "T12:00:00" : d).getTime(); }
+const APP_BUILD = "One move per variant, recent foods";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
