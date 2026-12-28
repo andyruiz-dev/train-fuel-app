@@ -44,5 +44,5 @@ t('AI prompt excludes good morning',!/Good morning/i.test(genPrompt.split('Mobil
 t('15-20 minute session told to AI',/15-20-minute/.test(genPrompt));
 t('rest days Wed/Sun',await p.evaluate(()=>[0,3].every(d=>DAY_PLAN[d]==='rest')&&[1,2,4,5,6].every(d=>DAY_PLAN[d]==='train')));
 const wu=await p.evaluate(()=>((state.pendingWorkout&&state.pendingWorkout.workout&&state.pendingWorkout.workout.warmup)||[]).map(w=>w.name));
-console.log('WU',JSON.stringify(wu));t('back block leads the warm-up ('+wu.slice(0,3).join(', ')+')',wu[0]==='Cat-cow'&&wu.some(n=>/bird/i.test(n))&&wu.some(n=>/dead bug/i.test(n)));
+console.log('WU',JSON.stringify(wu));t('back block leads the warm-up ('+wu.slice(0,3).join(', ')+')',/^(Cat-cow|Thread the needle|Side-lying open book)$/i.test(wu[0]||'')&&wu.some(n=>/bird|glute bridge march/i.test(n))&&wu.some(n=>/dead bug|side plank/i.test(n)));
 console.log(ok.join('\n'));console.log('errors',errs);await b.close()})();

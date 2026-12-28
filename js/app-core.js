@@ -19,7 +19,7 @@ function tfSane(label, v, min, max, unit) {
   if (v < min || v > max) { alert(label + " looks off (" + v + (unit ? " " + unit : "") + "). Expected " + min + "–" + max + (unit ? " " + unit : "") + ". Please check it."); return false; }
   return true;
 }
-const APP_BUILD = "Warm-up ticks and review link";
+const APP_BUILD = "Hold until, resume fix, startup guard";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -145,13 +145,20 @@ function setSync(ok, label) {
 // response, since retrying a 400 "image too large" just wastes a mobile
 // data round-trip to get the same rejection again.
 async function fetchWithRetry(url, opts, retries = 1) {
+  // A request that never answers used to leave "Analyzing photo…" on screen forever. Stop waiting after 70 seconds.
+  let timer = null, timedOut = false, o = opts;
+  if (!(opts && opts.signal) && typeof AbortController !== "undefined") {
+    const ac = new AbortController(); o = Object.assign({}, opts || {}, { signal: ac.signal });
+    timer = setTimeout(() => { timedOut = true; ac.abort(); }, 70000);
+  }
   try {
-    return await fetch(url, opts);
+    return await fetch(url, o);
   } catch (err) {
+    if (timedOut) throw new Error("it took too long to answer. Check your signal and try again");
     if (retries <= 0) throw err;
     await new Promise(r => setTimeout(r, 600));
     return fetchWithRetry(url, opts, retries - 1);
-  }
+  } finally { if (timer) clearTimeout(timer); }
 }
 
 // First open on a fresh install: claim the server with a random key made here, so nobody else can read the data.
@@ -172,13 +179,23 @@ async function tfEnsureClaimed() {
     if (!WORKER_URL || tfToken()) return;
     const bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
     const t = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
-    const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/api/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: t }) });
+    const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/api/claim", { signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: t }) });
     if (r.ok) localStorage.setItem(LS_TOKEN_KEY, t);
   } catch (e) {}
 }
 async function apiFetch(path, opts) {
   if (!WORKER_URL) throw new Error("no worker url configured");
-  const resp = await fetch(WORKER_URL.replace(/\/$/, "") + path, withAuth(opts));
+  // A request that never answers (weak signal) used to wait forever and block every later save behind it. Give up after a limit so the app shows "offline" and retries.
+  const slow = /^\/api\/(generate|food-scan|photos|import|restore|backups)/.test(path);
+  const o = withAuth(opts); let timer = null, timedOut = false;
+  if (!o.signal && typeof AbortController !== "undefined") {
+    const ac = new AbortController(); o.signal = ac.signal;
+    timer = setTimeout(() => { timedOut = true; ac.abort(); }, slow ? 120000 : 25000);
+  }
+  let resp;
+  try { resp = await fetch(WORKER_URL.replace(/\/$/, "") + path, o); }
+  catch (e) { if (timedOut) throw new Error("timed out: " + path); throw e; }
+  finally { if (timer) clearTimeout(timer); }
   if (resp.status === 401) {
     setSync(false, "locked — access passphrase needed (Settings)");
     const bad = tfToken();
@@ -299,6 +316,9 @@ async function loadState(skipRemote) {
   if (!Array.isArray(state.macroSuggestionHistory)) state.macroSuggestionHistory = [];
   if (!Array.isArray(state.dislikedExercises)) state.dislikedExercises = ["bear-crawl"]; // never generated; add more ids here to drop a move
   if (!Array.isArray(state.hiddenWarmCool)) state.hiddenWarmCool = []; // warm-up / cool-down moves you removed
+  // One-time: Andy chose to hold the calorie target at 2,000 until Jan 10, 2027; the suggestion and banner return that day.
+  if (!state.macroHoldSet1) { state.macroHoldSet1 = true; if (!state.macroHoldUntil) state.macroHoldUntil = "2027-01-10"; }
+  if (typeof state.macroHoldUntil !== "string") state.macroHoldUntil = "";
   // One-time: the nutrition-suggestion banner was dismissed (Reviewed) before its link could open the Weekly review, so bring it back once.
   if (!state.macroFlagReraise1) { state.macroFlagReraise1 = true; (state.flags || []).forEach(f => { if (f.type === "macroSuggestion") f.acknowledged = false; }); }
   if (!state.warmCoolDone || typeof state.warmCoolDone !== "object") state.warmCoolDone = { day: "", names: [] }; // warm-up / cool-down moves ticked off today

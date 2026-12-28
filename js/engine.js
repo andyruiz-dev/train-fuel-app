@@ -548,6 +548,9 @@ function renderCelebrations() {
 function openDetailsChain(el) {
   for (let n = el; n; n = n.parentElement) { if (n.tagName === "DETAILS") n.open = true; }
 }
+// True while a "Hold until" date for the calorie suggestion is still in the future.
+function macroHeld() { const h = state.macroHoldUntil; return !!h && localDateStr() < h; }
+function macroHoldLabel(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
 function upsertFlag(type, message, key) {
   state.flags = state.flags || [];
   const existing = state.flags.find(f => f.type === type);
@@ -1327,10 +1330,10 @@ function renderWeeklyReview() {
   // "not enough data yet" aren't actionable, so they clear any stale flag
   // instead of creating one.
   const suggestionIsNotable = suggestion && (suggestion.deltaCalories !== 0 || suggestion.message.includes("recomposition"));
-  // Calorie-target suggestions are on hold until the Nov 17 review (the card says so),
-  // so no flag until then. After that, a flag re-raises only when the suggestion itself
-  // changes (the direction/size), not every morning when a daily average in the text moves.
-  const holdingSuggestions = localDateStr() < "2026-11-17";
+  // Calorie-target suggestions stay quiet while you have a "Hold until" date set (state.macroHoldUntil); on that day the
+  // flag comes back by itself. Otherwise a flag re-raises only when the suggestion itself changes (the direction/size),
+  // not every morning when a daily average in the text moves.
+  const holdingSuggestions = macroHeld();
   const flagKey = suggestionIsNotable ? `${suggestion.deltaCalories}|${suggestion.message.includes("recomposition")}` : "";
   const flagChanged = (suggestionIsNotable && !holdingSuggestions)
     ? upsertFlag("macroSuggestion", suggestion.message, flagKey)
@@ -1612,14 +1615,14 @@ function renderWeekClose() {
   // 7. Calorie target suggestion (merged in from the old review). Held until the Nov 17 review.
   {
     const sug = computeMacroSuggestion(), since = daysSinceMacroSuggestionApplied();
-    const holding = today < "2026-11-17";
+    const holding = macroHeld();
     const dlt = sug ? sug.deltaCalories : 0;
     let body;
     if (!sug) body = `${big("Calorie target")}<div style="font-size:16px;">Need 2 weigh-ins a week apart before I can suggest anything.</div>`;
-    else if (holding) body = `${big("No target changes yet")}<div style="font-size:16px; line-height:1.45;">Holding until the Nov 17 review, so any change rests on two full weeks of complete logging.</div><div class="meta mt10">For reference, the app's current idea: ${dlt === 0 ? "no change" : `${dlt < 0 ? "−" : "+"}${Math.abs(dlt)} cal/day`}.</div>`;
+    else if (holding) body = `${big("On hold until " + macroHoldLabel(state.macroHoldUntil))}<div style="font-size:16px;">It comes back that day.</div><button type="button" class="secondary" id="resumeMacroBtn" style="margin-top:12px; width:100%;">Resume now</button>`;
     else if (dlt === 0) body = `${big("Calorie target")}<div style="font-size:16px;">No change suggested. ${escapeHtml(sug.message)}</div>`;
     else if (since !== null && since < MACRO_BASELINE_DAYS) body = `${big("Calorie target")}<div style="font-size:16px;">A change was applied ${since < 1 ? "today" : Math.floor(since) + " day(s) ago"}. Give it time before changing again.</div>`;
-    else body = `${big(`${dlt < 0 ? "−" : "+"}${Math.abs(dlt)} cal/day suggested`)}<div style="font-size:15px; line-height:1.45;">${escapeHtml(sug.message)}</div><button type="button" class="secondary" id="applyWeeklySuggestionBtn" data-delta="${dlt}" style="margin-top:12px; width:100%;">Apply (moves the weekly budget by ${dlt < 0 ? "−" : "+"}${Math.abs(dlt * 7).toLocaleString()})</button>`;
+    else body = `${big(`${dlt < 0 ? "−" : "+"}${Math.abs(dlt)} cal/day suggested`)}<div style="font-size:15px; line-height:1.45;">${escapeHtml(sug.message)}</div><button type="button" class="secondary" id="applyWeeklySuggestionBtn" data-delta="${dlt}" style="margin-top:12px; width:100%;">Apply (moves the weekly budget by ${dlt < 0 ? "−" : "+"}${Math.abs(dlt * 7).toLocaleString()})</button><button type="button" class="secondary" id="holdMacroBtn" style="margin-top:8px; width:100%;">Hold until…</button><input type="date" id="holdMacroDate" aria-label="Hold until" tabindex="-1" style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;">`;
     cards.push(body);
   }
   cards.push(`${big("Next week's focus")}<div style="font-size:18px; line-height:1.4;">${escapeHtml(focus)}</div>`);
@@ -1634,6 +1637,14 @@ function renderWeekClose() {
     <div style="text-align:center; margin:12px 0 8px;">${dots}</div>
     <div class="row" style="gap:8px;"><button type="button" class="secondary" data-weekstep="-1" style="flex:1;" ${weekCloseStep === 0 ? "disabled" : ""}>Back</button><button type="button" class="primary" data-weekstep="1" style="flex:1;" ${weekCloseStep === cards.length - 1 ? "disabled" : ""}>Next</button></div>`;
 }
+document.addEventListener("change", async (e) => {
+  const inp = e.target.closest && e.target.closest("#holdMacroDate"); if (!inp || !inp.value) return;
+  if (inp.value <= localDateStr()) return; // must be a future day
+  state.macroHoldUntil = inp.value;
+  clearFlagType("macroSuggestion");
+  try { renderFlagsBanner(); renderWeekClose(); } catch (err) {}
+  await persistNow();
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-weekclose]");
   if (!b) return;
@@ -1642,6 +1653,19 @@ document.addEventListener("click", (e) => {
   renderWeekClose();
 });
 document.addEventListener("click", async (e) => {
+  const hb = e.target.closest("#holdMacroBtn");
+  if (hb) {
+    const inp = document.getElementById("holdMacroDate"); if (!inp) return;
+    const t = new Date(); t.setDate(t.getDate() + 1); inp.min = localDateStr(t);
+    try { inp.showPicker(); } catch (err) { inp.focus(); inp.click(); }
+    return;
+  }
+  if (e.target.closest("#resumeMacroBtn")) {
+    state.macroHoldUntil = "";
+    try { renderWeeklyReview(); renderWeekClose(); } catch (err) {}
+    await persistNow();
+    return;
+  }
   const ap = e.target.closest("#applyWeeklySuggestionBtn");
   if (ap) {
     await applyMacroSuggestion(parseInt(ap.dataset.delta, 10));

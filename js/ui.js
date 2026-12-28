@@ -814,7 +814,7 @@ function renderStartingLevelSettings() {
       <div class="meta mb4">${label}</div>
       <div class="row">
         ${["beginner", "intermediate", "advanced"].map(lvl => `
-          <div class="chip ${state.settings.startingLevels[key] === lvl ? "active" : ""}" data-start-mg="${key}" data-start-lvl="${lvl}">${lvl.charAt(0).toUpperCase() + lvl.slice(1)}</div>
+          <div class="chip ${((state.settings && state.settings.startingLevels) || {})[key] === lvl ? "active" : ""}" data-start-mg="${key}" data-start-lvl="${lvl}">${lvl.charAt(0).toUpperCase() + lvl.slice(1)}</div>
         `).join("")}
       </div>
     </div>`;
@@ -826,6 +826,7 @@ document.getElementById("startingLevelSettings").addEventListener("click", async
   const chip = e.target.closest("[data-start-mg]");
   if (!chip) return;
   const mg = chip.dataset.startMg, lvl = chip.dataset.startLvl;
+  state.settings.startingLevels = state.settings.startingLevels || {};
   state.settings.startingLevels[mg] = lvl;
   await persistNow();
   renderStartingLevelSettings();

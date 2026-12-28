@@ -27,7 +27,7 @@ t('resting again',await p.evaluate(()=>session.resting&&!session.paused));
 await p.click('#pauseSessionBtn');await p.waitForTimeout(100);
 await p.reload();await p.waitForTimeout(1500);
 await p.evaluate(()=>{document.querySelector('nav.tabs .tab-btn[data-tab="today"]').click()});await p.waitForTimeout(300);
-await p.evaluate(w=>{currentWorkout=w;renderTodayWorkout(w)},WK);
+await p.evaluate(()=>{state.measurements=state.measurements||[];if(!state.measurements.some(m=>m.date===localDateStr()))state.measurements.push({date:localDateStr(),weight:205});});await p.evaluate(w=>{currentWorkout=w;renderTodayWorkout(w);renderTodayTop()},WK);await p.waitForTimeout(400);
 t('resume card says paused',(await p.locator('#resumeSessionBtn').innerText()).startsWith('Resume workout'));
 await p.evaluate(()=>{state.measurements=state.measurements||[];state.measurements.push({date:localDateStr(),weight:205});renderTodayTop();});await p.click('#resumeSessionBtn');await p.waitForTimeout(300);
 t('back in session after reload',await p.evaluate(()=>session&&!session.paused&&session.pos===1));

@@ -393,7 +393,7 @@
   .tf-focus .tf-fs{color:var(--text-muted); font-size:13px; line-height:1.4;}
   .tf-focus .tf-fwide{width:100%; height:44px; border-radius:22px; border:1px solid var(--border-2); background:none; color:var(--text); font-size:14px; cursor:pointer; margin-top:2px;}
   .tf-today-col.tf-has-focus:not(.tf-focus-chest) #chestBoosterToday{display:none;}
-  .tf-today-col.tf-focus-chest > :not(#todayWorkout):not(.tf-focus):not(#tfMore):not(#tfQuickRow), .tf-today-col.tf-focus-chest #todayWorkout > :not(#chestBoosterToday):not(.tf-focus){display:none !important;}
+  .tf-today-col.tf-focus-chest > :not(#todayWorkout):not(.tf-focus):not(#tfMore):not(#tfQuickRow), .tf-today-col.tf-focus-chest #todayWorkout > :not(#chestBoosterToday):not(.tf-focus):not(:has(#resumeSessionBtn)){display:none !important;}
   .tf-today-col > .card{order:-2;}
   .tf-today-col.tf-off #startSessionBtn, .tf-today-col.tf-off #minimumDayBtn{display:none;}
   #todayWorkout > .card{border-left:1px solid var(--border); border-radius:14px; padding:18px;}
