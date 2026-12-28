@@ -1856,9 +1856,11 @@ function calWeekWorkoutDays() {
   const set = new Set(weekDayList(0).filter(d => d <= localDateStr()));
   return new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => set.has(d))).size;
 }
-function weeklyReviewData() {
+// dayList: the dates to review (past or today only). With none given it is the last 7 days; the Coach cards pass a Mon-Sun week so every number on them covers the same days.
+function weeklyReviewData(dayList) {
   const now = new Date(localDateStr() + "T12:00:00"), days = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
+  if (Array.isArray(dayList) && dayList.length) dayList.forEach(d => days.push(d));
+  else for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(localDateStr(d)); }
   const set = new Set(days);
   const workoutDays = new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => set.has(d))).size;
   const goal = Number(state.settings && state.settings.weeklyWorkoutGoal) || 3;
@@ -1878,10 +1880,9 @@ function renderCoachWeekReview() {
   const el = document.getElementById("tfWeeklyReview"); if (!el) return;
   const dow = new Date().getDay();
   if (dow !== 0 && dow !== 1) { el.innerHTML = ""; return; }
-  const r = weeklyReviewData();
-  // This card reviews the week that just ended: on Monday that is last Mon to Sun, on Sunday it is the current week.
-  const revDays = new Set(weekDayList(dow === 1 ? -1 : 0).filter(d => d <= localDateStr()));
-  r.workoutDays = new Set((state.logs || []).map(l => dayKeyOf(l.date)).filter(d => revDays.has(d))).size;
+  // This card reviews the week that just ended: on Monday that is last Mon to Sun, on Sunday it is the current week. Every number on it uses those same days.
+  const revList = weekDayList(dow === 1 ? -1 : 0).filter(d => d <= localDateStr());
+  const r = weeklyReviewData(revList);
   if (!r.workoutDays && !r.avgSteps && !r.pLogged && r.wdelta === null) { el.innerHTML = ""; return; }
   let focus = "Keep the same plan. Consistency is the lever.";
   if (r.workoutDays < r.goal) focus = `Get ${r.goal - r.workoutDays} more ${r.goal - r.workoutDays === 1 ? "session" : "sessions"} in next week. Plan them now.`;
@@ -1903,8 +1904,7 @@ function renderCoachWeekReview() {
 function renderCoachFocus() {
   const n = document.getElementById("coachNote"); if (!n) return;
   if (n.textContent.trim() && !/^Still gathering data/i.test(n.textContent.trim())) return;
-  const r = weeklyReviewData();
-  r.workoutDays = calWeekWorkoutDays();
+  const r = weeklyReviewData(weekDayList(0).filter(d => d <= localDateStr()));
   let f = "";
   if (r.workoutDays < r.goal) f = `${r.workoutDays} of ${r.goal} workouts this week. Get the next one in today.`;
   else if (r.pLogged >= 3 && r.pHit < r.pLogged) f = `Protein hit target on ${r.pHit} of ${r.pLogged} logged days. Add a shake on your short days.`;

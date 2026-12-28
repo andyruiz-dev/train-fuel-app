@@ -943,7 +943,7 @@ const BACK_CARE_A = [
   { n: "Forearm finger and wrist routine", d: "4 hand positions, wrist back then curled · open and close fingers 10 times" },
 ];
 // Two routines, one per day, alternating by date.
-function backCareList() { return Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A; }
+function backCareList() { return (Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A).filter(m => !isHiddenMove(m.n)); }
 function backCareDone() { const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
 let backCareOpen = false;
 function backCareHtml(force) {
