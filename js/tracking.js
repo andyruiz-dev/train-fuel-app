@@ -1874,7 +1874,7 @@ function weeklyReviewData() {
   const sinceStart = days.filter(d => d >= s.start).length;
   return { workoutDays, goal, wdelta, avgSteps, walkMin: Math.round(walkMin), pHit, pLogged, dry: Math.max(0, sinceStart - slips), sinceStart, stepGoal: stepsGoal() };
 }
-function renderWeeklyReview() {
+function renderCoachWeekReview() {
   const el = document.getElementById("tfWeeklyReview"); if (!el) return;
   const dow = new Date().getDay();
   if (dow !== 0 && dow !== 1) { el.innerHTML = ""; return; }

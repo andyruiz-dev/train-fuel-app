@@ -1275,6 +1275,8 @@ function tfClampText(el) {
   el.after(b);
 }
 function renderWeeklyReview() {
+  // The Coach tab card (tracking.js) used to share this name and replaced this function; it now has its own name and is drawn from here.
+  try { if (typeof renderCoachWeekReview === "function") renderCoachWeekReview(); } catch (e) {}
   const el = document.getElementById("weeklyReview");
   const program = programs.find(p => p.id === state.activeProgramId);
   const weekNumber = computeWeekNumber(program);
