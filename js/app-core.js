@@ -21,7 +21,7 @@ function tfSane(label, v, min, max, unit) {
 }
 // Time of a weigh-in. Date-only strings count as local noon so day windows do not lose a day.
 function measTime(m) { const d = String(m && m.date || ""); return new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + "T12:00:00" : d).getTime(); }
-const APP_BUILD = "One move per variant, recent foods";
+const APP_BUILD = "Photo boost, Day complete, Saturday budget";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {
@@ -293,6 +293,8 @@ async function loadState(skipRemote) {
   if (state.todayFocus && typeof state.todayFocus !== "object") state.todayFocus = null; if (!Array.isArray(state.chestLogs)) state.chestLogs = [];
   if (state.chestMode !== "travel") state.chestMode = "home";
   if (typeof state.welcomeBackDismissedDate !== "string") state.welcomeBackDismissedDate = "";
+  // One-time (Dec 29 2026): first goal weight 195 (long-term 175 kept in longGoalWeight); editable in Settings afterwards.
+  if (state.settings.goalStep195 !== true) { state.settings.longGoalWeight = state.settings.goalWeight || 175; state.settings.goalWeight = 195; state.settings.goalStep195 = true; }
   if (!state.settings.macroTargets) state.settings.macroTargets = { calories: 2300, protein: 160, carbs: 200, fat: 70 };
   // One-time: protein target moves to 145 g (Andy's pick). The flag keeps later edits in Settings from being overwritten.
   if (state.settings.proteinTargetSetTo145 !== true) { state.settings.macroTargets.protein = 145; state.settings.proteinTargetSetTo145 = true; }

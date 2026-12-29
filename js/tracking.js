@@ -238,7 +238,7 @@ function computeWeeklyIntake(now = new Date()) {
     const k = dayKeyOf(f.date);
     byDay[k] = (byDay[k] || 0) + (f.calories || 0);
   });
-  const counted = [];
+  const counted = [], complete = [];
   let partial = 0, untracked = 0;
   for (let i = 1; i <= 7; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
@@ -246,7 +246,10 @@ function computeWeeklyIntake(now = new Date()) {
     if (isDayMarkedPartial(k)) { partial++; continue; }
     if (byDay[k] === undefined) { untracked++; continue; }
     counted.push(byDay[k]);
+    if (state.foodDayClosed && state.foodDayClosed[k]) complete.push(byDay[k]);
   }
+  // Once 3 or more of the days were tapped "Day complete", only those days make the average.
+  if (complete.length >= 3) { untracked += counted.length - complete.length; counted.length = 0; complete.forEach(v => counted.push(v)); }
   const avg = counted.length ? Math.round(counted.reduce((a, b) => a + b, 0) / counted.length) : null;
   return { avg, counted: counted.length, partial, untracked };
 }
@@ -259,7 +262,8 @@ function renderWeekBudget() {
   const now = new Date();
   const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-  let eaten = 0, notLogged = 0, daysLeft = 0;
+  let eaten = 0, notLogged = 0, daysLeft = 0, satEaten = 0, satAhead = false;
+  const satBudget = Number(state.settings.satCalBudget) > 0 ? Number(state.settings.satCalBudget) : 2800;
   for (let i = 0; i < 7; i++) {
     const d = new Date(mon); d.setDate(mon.getDate() + i);
     const ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -267,6 +271,7 @@ function renderWeekBudget() {
     const cal = logs.reduce((n, f) => n + (f.calories || 0), 0);
     eaten += cal;
     const isToday = ds === localDateStr();
+    if (i === 5) { satEaten = cal; satAhead = isToday || (d > now); }
     if (d > now && !isToday) daysLeft++;
     else if (!isToday && (logs.length === 0 || isDayMarkedPartial(ds))) notLogged++;
   }
@@ -276,7 +281,14 @@ function renderWeekBudget() {
   const big = left >= 0
     ? `<span style="font-family:var(--font-mono); font-size:30px; font-weight:600; color:var(--accent);">${left.toLocaleString()}</span> <span class="meta">Cal left this week</span>`
     : `<span style="font-family:var(--font-mono); font-size:30px; font-weight:600; color:var(--text-muted);">${Math.abs(left).toLocaleString()}</span> <span class="meta">cal over this week's budget</span>`;
-  const perDay = left > 0 && daysLeftInclToday > 1 ? ` · about ${Math.round(left / daysLeftInclToday).toLocaleString()} a day for the ${daysLeftInclToday} day${daysLeftInclToday === 1 ? "" : "s"} left` : "";
+  // Saturday gets its own budget (default 2,800); the other days share what is left of the week.
+  const satReserve = satAhead ? Math.max(0, satBudget - satEaten) : 0;
+  const restDays = daysLeftInclToday - (satAhead ? 1 : 0);
+  const perDay = left > 0 && daysLeftInclToday > 1
+    ? (satAhead && restDays > 0 && left > satReserve
+        ? ` · about ${Math.round((left - satReserve) / restDays).toLocaleString()} a day, Saturday ${satBudget.toLocaleString()}`
+        : ` · about ${Math.round(left / daysLeftInclToday).toLocaleString()} a day for the ${daysLeftInclToday} day${daysLeftInclToday === 1 ? "" : "s"} left`)
+    : "";
   el.innerHTML = `<div class="field-label" style="text-transform:uppercase; letter-spacing:0.6px; display:flex; justify-content:space-between;"><span>This week (Mon to Sun)</span><button class="danger-link" id="editWeekBudget" style="color:var(--accent);">Budget ${budget.toLocaleString()}</button></div>
     <div class="mt6">${big}</div>
     <div style="height:8px; border-radius:4px; background:var(--border, var(--surface-neutral)); margin:8px 0; overflow:hidden;"><div style="height:100%; width:${Math.round(frac * 100)}%; background:var(--accent);"></div></div>
@@ -303,7 +315,7 @@ function renderWeeklyIntake() {
   } else {
     html += macroBar("Calories per day", w.avg, t);
     const diff = t ? w.avg - t : null;
-    html += `<div class="meta mt6">${diff === null ? "" : (Math.abs(diff) <= 75 ? "About on target. " : diff > 0 ? `${diff} cal/day above target. ` : `${Math.abs(diff)} cal/day below target. `)}Based on ${w.counted} of the last 7 days${notCounted ? ` (${notCounted} left out: not tracked or marked partial)` : ""}.</div>`;
+    html += `<div class="meta mt6">${diff === null ? "" : (Math.abs(diff) <= 75 ? "About on target. " : diff > 0 ? `${diff} cal/day above target. ` : `${Math.abs(diff)} cal/day below target. `)}Based on ${w.counted} of the last 7 days${notCounted ? ` (${notCounted} left out)` : ""}.</div>`;
   }
   el.innerHTML = html;
 }
@@ -329,7 +341,7 @@ function renderPartialControls() {
     row.innerHTML = `${marked ? '<span style="font-size:11px; color:var(--text-muted); margin-right:8px;">Not fully tracked</span>' : ""}<button type="button" class="danger-link" data-partial-more aria-label="Day options" style="color:var(--text-muted); font-size:18px; letter-spacing:2px; line-height:1; padding:0 4px; height:20px;">⋯</button>
       <div class="hidden" data-day-menu style="position:absolute; right:0; top:26px; z-index:20; min-width:220px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:6px; box-shadow:0 6px 20px rgba(0,0,0,.4); text-align:left;">
         <button class="danger-link" data-toggle-partial="${d}" style="display:block; width:100%; text-align:left; padding:10px; color:var(--text);">${marked ? "Undo: not fully tracked" : "Mark day as not fully tracked"}</button>
-        ${canEnd ? '<button class="danger-link" data-food-end style="display:block; width:100%; text-align:left; padding:10px; color:var(--text);">End tracking for today</button>' : ""}
+        ${canEnd ? '<button class="danger-link" data-food-end style="display:block; width:100%; text-align:left; padding:10px; color:var(--text);">Day complete</button>' : ""}
       </div>`;
   }
 }
@@ -407,9 +419,10 @@ function renderFoodNow() {
   if (closedAt) {
     const cal = todays.reduce((n, f) => n + (f.calories || 0), 0);
     const pro = todays.reduce((n, f) => n + (f.protein || 0), 0);
-    html = `<div class="meta" style="color:var(--text);"><strong>Tracking ended for today</strong> at ${timeLabel(new Date(closedAt))}. ${cal} cal · ${pro} g protein logged. Nothing more to log.</div>
+    html = `<div class="meta" style="color:var(--text);"><strong>Day complete</strong> · ${cal} cal · ${pro} g protein</div>
       <button class="danger-link" data-food-reopen style="color:var(--accent); margin-top:6px;">Reopen today</button>`;
-  } else {
+  } else if (todays.length) {
+    html = `<button class="primary w100" data-food-end>Day complete</button>`;
   }
   el.innerHTML = html;
 }
@@ -420,7 +433,7 @@ document.addEventListener("click", async (e) => {
     state.foodDayClosed[localDateStr()] = new Date().toISOString();
     await persistNow();
     renderFoodNow(); renderPartialControls();
-    showToast("Tracking ended for today. Nothing more to log.", async () => {
+    showToast("Day complete.", async () => {
       delete state.foodDayClosed[localDateStr()];
       await persistNow();
       renderFoodNow(); renderPartialControls();
@@ -1169,13 +1182,23 @@ async function getUploadBlob(file, maxBytes = 3 * 1024 * 1024) {
   throw new Error("Couldn't shrink this photo enough to upload safely. Try a different photo, or use manual entry below.");
 }
 
+// Plate, restaurant and drink guesses ran low against the scale, so they get a % added. Labels and packages stay exact.
+function photoBoostPct() { const v = Number(state.settings && state.settings.photoBoostPct); return v >= 0 && v <= 100 ? v : 20; }
 function fillScanReview(est) {
+  const isLabel = scanKind === "package" || !!est.serving_note || parseFloat(est.servings_per_container) > 0;
+  const boost = photoBoostPct();
+  let boosted = false;
+  if (!isLabel && boost > 0) {
+    est = { ...est };
+    ["calories", "protein", "carbs", "fat"].forEach(k => { if (est[k]) est[k] = Math.round(est[k] * (1 + boost / 100)); });
+    boosted = true;
+  }
   scanBaseValues = { calories: est.calories || 0, protein: est.protein || 0, carbs: est.carbs || 0, fat: est.fat || 0 };
   document.getElementById("scanName").value = est.name || "";
   document.getElementById("scanServings").value = "1";
   // Serving info: what one "serving" means, plus quick buttons when the package holds several.
   const spc = parseFloat(est.servings_per_container);
-  document.getElementById("scanServingInfo").textContent = [est.serving_note, spc > 1 ? `Package holds about ${spc} servings.` : ""].filter(Boolean).join(" · ");
+  document.getElementById("scanServingInfo").textContent = [est.serving_note, spc > 1 ? `Package holds about ${spc} servings.` : "", boosted ? `+${boost}% added` : ""].filter(Boolean).join(" · ");
   document.getElementById("scanServingChips").innerHTML = spc > 1
     ? `<div class="chip" data-sv="0.5">½</div><div class="chip" data-sv="1">1 serving</div><div class="chip" data-sv="${spc}">Whole package (×${spc})</div>`
     : "";
@@ -1458,6 +1481,8 @@ document.getElementById("saveHeightBtn").addEventListener("click", async () => {
   // optional — clearing one shouldn't require re-entering the other.
   if (isNaN(val) || val <= 0) { alert("Enter a height in inches first."); return; }
   if (!tfSane("Height", val, 40, 90, "in") || !tfSane("Goal weight", goalWeightVal, 60, 600, "lb") || !tfSane("Goal body fat", goalBodyFatVal, 3, 60, "%")) return;
+  const boostVal = parseFloat(document.getElementById("photoBoostInput").value);
+  state.settings.photoBoostPct = (!isNaN(boostVal) && boostVal >= 0 && boostVal <= 100) ? boostVal : 20;
   state.settings.heightInches = val;
   state.settings.goalWeight = (!isNaN(goalWeightVal) && goalWeightVal > 0) ? goalWeightVal : null;
   state.settings.goalBodyFatPct = (!isNaN(goalBodyFatVal) && goalBodyFatVal > 0) ? goalBodyFatVal : null;
@@ -1811,7 +1836,7 @@ function renderBloatPatterns() {
 
 
 // ---- Steps that mean something: goal ring, 7-day average, 7-day bars (Coach tab). Phone total is manual; walk estimates are shown separately. ----
-function stepsGoal() { const g = Number(state.settings && state.settings.stepGoal); return g >= 1000 ? g : 8000; }
+function stepsGoal() { const g = Number(state.settings && state.settings.stepGoal); return g >= 1000 ? g : 7000; }
 function renderStepsCard() {
   const el = document.getElementById("tfStepsCard"); if (!el) return;
   const goal = stepsGoal(), days = [], now = new Date(localDateStr() + "T12:00:00");

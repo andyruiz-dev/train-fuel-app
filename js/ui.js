@@ -1038,6 +1038,7 @@ function refreshViews() {
   document.getElementById("ringStrapPush").value = state.ringStrap?.push ?? "";
   document.getElementById("heightInches").value = state.settings.heightInches || "";
   document.getElementById("goalWeightInput").value = state.settings.goalWeight || "";
+  document.getElementById("photoBoostInput").value = state.settings.photoBoostPct ?? 20;
   document.getElementById("goalBodyFatInput").value = state.settings.goalBodyFatPct || "";
   const t = state.settings.macroTargets || {};
   document.getElementById("targetCalories").value = t.calories || "";
