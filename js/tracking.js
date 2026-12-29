@@ -550,7 +550,7 @@ function renderFoodHero(totals, t, entryCount) {
     <div class="pn"><b>${totals.protein}</b><span>${pT ? " / " + pT + " g" : " g today"}</span></div>
     <div class="pb"><i style="width:${pPct}%"></i></div>
     <div class="ps">${pT ? (pLeft === 0 ? "Target hit" : pLeft + " g to go") : ""}</div>${pT ? `<div class="pring">${tfRingSvg(pT ? totals.protein / pT : 0, pLeft === 0 ? "&#10003;" : pLeft, pLeft === 0 ? "" : "g to go", 76)}</div>` : ""}
-    <div class="fh2-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><span>Calories</span><b>${totals.calories.toLocaleString()}${cT ? ` <em>of ${cT.toLocaleString()}</em>` : ""} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></b></div></div>`;
+    <div class="fh2-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><span>Calories</span><b>${totals.calories.toLocaleString()}${cT ? ` <em>of ${cT.toLocaleString()} cal</em>` : ""} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></b></div></div>`;
   const det = document.getElementById("todayDetails");
   if (det) det.classList.toggle("hidden", !todayOpen);
   const tm = document.getElementById("todayMacros");
@@ -728,7 +728,7 @@ function renderDayStrip() {
     return `<div data-strip-date="${c.k}" role="button" tabindex="0" aria-label="${c.lab} protein ${c.p} grams" style="flex:1; height:${H}px; display:flex; align-items:flex-end; cursor:pointer;"><i style="display:block; width:100%; height:${h}px; border-radius:4px; background:${c.k === localDateStr() && !hit ? "var(--blue)" : col};${c.k === sel ? " outline:2px solid var(--text); outline-offset:1px;" : ""}"></i></div>`;
   }).join("")}</div>
   <div style="display:flex; gap:8px; margin-top:4px;">${cols.map(c => `<div style="flex:1; text-align:center; font-size:11px; color:${c.k === sel ? "var(--text)" : "var(--text-muted)"};">${c.lab}</div>`).join("")}</div>
-  <div class="tf-ds-s">${pT ? `Hit target ${hits} of 7 days` : "Set a protein target in Settings"} · Week: ${Math.abs(wk.left).toLocaleString()} cal ${wk.left >= 0 ? "left" : "over"}</div>`;
+  <div class="tf-ds-s">${pT ? `Hit target ${hits} of 7 days` : "Set a protein target in Settings"}</div>`;
 }
 document.getElementById("foodHistoryOpen").addEventListener("click", () => {
   const d = document.getElementById("foodHistoryDetails"); d.open = !d.open;
@@ -1970,7 +1970,7 @@ function renderCoachFocus() {
       const avg = wk.length ? wk.reduce((n, x) => n + (x.e - x.s), 0) / wk.length : 0;
       const hit = wk.filter(x => x.e - x.s >= goalMs).length;
       // Idle: one slim row. A running fast keeps the full card above.
-      c.innerHTML = `<span class="fl">Fasting <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button>${last ? ` <em>last ${dur(last.e - last.s)}${wk.length ? ` · avg ${dur(avg)} · ${hit}/${wk.length} hit` : ""}</em>` : ` <em>no fasts yet</em>`}</span><button class="btn" data-fast="start">Start</button>`;
+      c.innerHTML = `<span class="fl">Fasting <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button>${last ? ` <em>last ${dur(last.e - last.s)}</em>` : ""}</span><button class="btn" data-fast="start">Start</button>`;
     }
   }
   document.addEventListener("click", e => {

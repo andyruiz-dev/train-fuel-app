@@ -1,4 +1,4 @@
-:root{--tf-rev:"206"}
+:root{--tf-rev:"207"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1980,3 +1980,13 @@ details.exercise-group.tf-row, #programManage, #setTargetsDetails, #setBodyDetai
 #tab-food #tfFastCard:not(.idle) .pring{grid-column:2; grid-row:1 / span 2; justify-self:end;}
 #tab-food #tfFastCard:not(.idle) .bar{display:none;}
 #tab-food #tfFastCard:not(.idle) .btn{grid-column:1 / -1; grid-row:3; width:100%; margin:8px 0 0; min-height:40px;}
+/* Food: calmer */
+#tab-food #foodHero .fh2 .ps{display:none !important;}
+#tab-food #foodHero .fh2 .pring{grid-row:1 / span 2;}
+#tab-food #foodHero .fh2 .pn{grid-row:1;}
+#tab-food #foodHero .fh2 .fh2-cal{grid-column:1; grid-row:2; border-top:0 !important; padding:0 !important; justify-content:flex-start; gap:8px; font-size:15px; align-self:start;}
+#tab-food #foodHero .fh2 .fh2-cal > span:first-child{display:none;}
+#tab-food #foodHero .fh2 .fh2-cal b{font-weight:600; color:var(--text-muted);}
+#tab-food #foodHero .fh2 .fh2-cal b .tf-chev{margin-left:4px;}
+#tab-food #tfFastCard.idle{min-height:44px; flex-wrap:nowrap;}
+#tab-food #tfFastCard.idle .fl{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
