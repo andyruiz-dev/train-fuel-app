@@ -1,4 +1,4 @@
-:root{--tf-rev:"202"}
+:root{--tf-rev:"203"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1853,3 +1853,29 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tab-coach .tf-tiles{row-gap:2px}
 #tab-coach #weightInput{min-height:40px; padding-top:0; padding-bottom:0}
 #tab-coach #tfWtSpark{margin:4px 0 0}
+
+/* Food fits the screen with real content: compact protein/calories card, slim running fast, smaller empty log */
+#tab-food #todayCard{padding:10px 14px !important; min-height:0 !important;}
+#tab-food #foodHero .fh2{display:grid !important; grid-template-columns:auto 1fr; column-gap:14px; row-gap:6px; align-items:center; padding:0 !important;}
+#tab-food #foodHero .fh2 .k, #tab-food #foodHero .fh2 .ps{display:none !important;}
+#tab-food #foodHero .fh2 .pn{grid-column:1; grid-row:1; margin:0 !important; white-space:nowrap;}
+#tab-food #foodHero .fh2 .pn b{font-size:30px !important; line-height:1 !important;}
+#tab-food #foodHero .fh2 .pn span{font-size:14px !important;}
+#tab-food #foodHero .fh2 .pb{grid-column:2; grid-row:1; margin:0 !important;}
+#tab-food #foodHero .fh2 .fh2-cal{grid-column:1 / -1; grid-row:2; margin:0 !important; padding:6px 0 0 !important; border-top:1px solid var(--border);}
+#tab-food #tfFastCard:not(.idle){display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; padding:10px 14px; margin-top:10px !important;}
+#tab-food #tfFastCard:not(.idle) .k{display:none;}
+#tab-food #tfFastCard:not(.idle) .big{grid-column:1; grid-row:1; font-size:30px;}
+#tab-food #tfFastCard:not(.idle) .row{grid-column:1; grid-row:2; margin:2px 0 0;}
+#tab-food #tfFastCard:not(.idle) .btn{grid-column:2; grid-row:1 / span 2; width:auto; margin:0; padding:0 16px; min-height:40px;}
+#tab-food #tfFastCard:not(.idle) .bar{grid-column:1 / -1; grid-row:3; margin:8px 0 0;}
+#tab-food #tfFastCard:not(.idle) .tf-fast-dt{grid-column:1 / -1;}
+#tab-food .tf-foodempty{padding:12px 16px !important;}
+#tab-food .tf-foodempty button{display:none !important;}
+
+/* Today on a workout day: shorter photo card and smaller move thumbnails so less scrolling */
+#tab-today .tf-hero2.tf-photo{min-height:200px !important;}
+#tab-today .tf-hero2.tf-photo ~ #startSessionBtn{margin:-60px 20px 0 !important;}
+#tab-today .tf-moves-head2{margin:14px 4px 8px !important;}
+.tf-mc{flex:0 0 88px !important;} .tf-mc .ph{width:88px !important; height:88px !important; border-radius:16px !important;}
+.tf-mc b{font-size:13px !important; margin-top:6px !important;}
