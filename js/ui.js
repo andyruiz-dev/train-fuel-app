@@ -1056,7 +1056,9 @@ function refreshViews() {
   syncTravelModeLegendVisibility();
   syncSkillPracticeIntroVisibility();
   syncWaistExplainerVisibility();
-  document.getElementById("appBuildInfo").textContent = `Build: ${APP_BUILD}`;
+  { const mt = document.querySelector('meta[name="tf-rev"]'), cs = String(getComputedStyle(document.documentElement).getPropertyValue("--tf-rev") || "").replace(/["'\s]/g, "");
+    const bad = [mt && mt.content === APP_REV ? "" : "page", cs === APP_REV ? "" : "styles"].filter(Boolean);
+    document.getElementById("appBuildInfo").textContent = `Build: ${APP_BUILD}` + (bad.length ? ` · old ${bad.join(" + ")}, close and reopen the app` : " · all parts match"); }
   renderMacroSuggestionHistory();
 }
 init();
