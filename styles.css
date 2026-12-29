@@ -1,4 +1,4 @@
-:root{--tf-rev:"207"}
+:root{--tf-rev:"208"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1990,3 +1990,6 @@ details.exercise-group.tf-row, #programManage, #setTargetsDetails, #setBodyDetai
 #tab-food #foodHero .fh2 .fh2-cal b .tf-chev{margin-left:4px;}
 #tab-food #tfFastCard.idle{min-height:44px; flex-wrap:nowrap;}
 #tab-food #tfFastCard.idle .fl{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#tab-food #foodNow > button.primary[data-food-end]{display:none !important;}
+#tab-food #foodNow:empty{display:none;}
+#tab-food .tf-dc{background:none; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:0 14px; min-height:34px; font:inherit; font-size:14px; font-weight:600;}

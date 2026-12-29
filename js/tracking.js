@@ -822,7 +822,12 @@ function renderFoodLogList() {
   const newest = dayLogs.slice().reverse();                  // newest first
   const shown = foodLogOpen ? newest : newest.slice(0, 3);   // collapsed: the latest three entries
   const cnt = document.getElementById("tfLogCount");
-  if (cnt) cnt.textContent = dayLogs.length + (dayLogs.length === 1 ? " entry" : " entries");
+  if (cnt) {
+    const vd = (document.getElementById("foodLogDate") || {}).value || localDateStr();
+    const open = vd === localDateStr() && !(state.foodDayClosed && state.foodDayClosed[vd]);
+    if (open) cnt.innerHTML = '<button type="button" class="tf-dc" data-food-end>Day complete</button>';
+    else cnt.textContent = dayLogs.length + (dayLogs.length === 1 ? " entry" : " entries");
+  }
   const foodEmoji = (n) => { const t = String(n || "").toLowerCase(); const m = [[/egg|omelet|omelette/, "🍳"], [/chicken|turkey|beef|steak|pork|burger|meat|bacon|sausage/, "🍗"], [/fish|salmon|tuna|shrimp/, "🐟"], [/rice|pasta|noodle|bowl|burrito|oat|cereal|toast|bread|bagel|sandwich|wrap/, "🍚"], [/salad|veg|broccoli|spinach|greens/, "🥗"], [/shake|protein|smoothie|milk|yogurt|whey/, "🥤"], [/coffee|latte|tea/, "☕"], [/apple|banana|berry|fruit|orange/, "🍎"], [/pizza/, "🍕"], [/bar|snack|nut|cookie|chocolate/, "🍫"]].find(x => x[0].test(t)); return m ? m[1] : "🍽️"; };
   const rowHtml = (f) => {
     const realIndex = state.foodLogs.indexOf(f);
