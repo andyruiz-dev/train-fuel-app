@@ -1,4 +1,4 @@
-:root{--tf-rev:"209"}
+:root{--tf-rev:"210"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -2026,3 +2026,4 @@ html[data-mode="dark"] #tab-food .tf-add.main{flex:1 1 auto !important; height:5
 #tab-food #foodLogList .tf-fl-row:first-child{border-top:0 !important;}
 #tab-food #foodNow > button.primary[data-food-end]{background:var(--surface) !important; border:1px solid var(--border) !important; color:var(--accent) !important; border-radius:20px !important; height:44px; font-size:15px; font-weight:700; margin-top:8px;}
 #tab-food #foodNow > button.primary[data-food-end]{width:100% !important; display:block !important; padding:0 !important;}
+#tab-food #foodNow > button.primary[data-food-end]{background:linear-gradient(135deg,var(--blue-hi),var(--blue-deep)) !important; border:0 !important; color:#fff !important; border-radius:26px !important; height:52px !important; font-size:17px !important; font-weight:800 !important;}
