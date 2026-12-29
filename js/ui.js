@@ -53,8 +53,8 @@ function renderTodayTop() {
     let last = "", nextName = "";
     try { const ws = sortedWeights(); if (ws.length) { const l = ws[ws.length - 1]; last = `Last: ${Math.round(l.weight * 10) / 10} lb`; } } catch (e) {}
     try { const w = (typeof currentWorkout !== "undefined" && currentWorkout) || (state.pendingWorkout && state.pendingWorkout.workout); if (w && w.exercises && w.exercises.length) nextName = String(w.day || "").split(/[:·—-]/)[0].trim(); } catch (e) {}
-    headHtml = `<div class="tf-headweigh"><div class="k">${hour < 5 ? "EARLY START" : "GOOD MORNING"}</div><div class="t">Log your weight</div>${last ? `<div class="s">${last}</div>` : ""}
-      <div class="r"><input type="text" inputmode="decimal" id="tfHeadWeight" placeholder="lb" aria-label="Weight in pounds" autocomplete="off"><button type="button" data-gt="weigh-save">Save</button></div></div>${nextName ? `<div class="tf-chip" data-gt="plan"><span>Then: ${escapeHtml(nextName)}</span><em>Preview &#9656;</em></div>` : ""}`;
+    headHtml = `<div class="tf-headweigh"><div class="t">Weight</div>
+      <div class="r"><input type="text" inputmode="decimal" id="tfHeadWeight" placeholder="${last ? last.replace("Last: ", "").replace(" lb", "") + " lb" : "lb"}" aria-label="Weight in pounds" autocomplete="off"><button type="button" data-gt="weigh-save">Save</button></div></div>${nextName ? `<div class="tf-chip" data-gt="plan"><span>Then: ${escapeHtml(nextName)}</span><em>Preview &#9656;</em></div>` : ""}`;
   }
   el.innerHTML = `<div class="tf-wk">${strip}</div>${headHtml}`;
   const wm = document.getElementById("tfWalkMins"); if (wm) wm.textContent = Math.round(mins) + " min today";
@@ -75,7 +75,9 @@ function renderTodayTop() {
       <button type="button" class="tf-gt go" data-gt="walk"><div class="k">WALK</div><b>${walking ? "Walking..." : "Start walk"}</b><div class="s">${Math.round(mins)} min today</div></button>
       <button type="button" class="tf-gt" data-gt="steps"><div class="k">STEPS</div><b>${stepsToday ? stepsToday.toLocaleString() : "&mdash;"}</b><div class="s">${stepsToday ? "today" : "Tap to enter"}</div></button>
       <button type="button" class="tf-gt" data-gt="back"><div class="k">BACK &amp; ELBOW</div><b>5 min</b><div class="s">${bcAll && bcDone ? bcDone + "/" + bcAll + " done" : "Optional"}</div></button>
-      <button type="button" class="tf-gt" data-gt="weight"><div class="k">WEIGHT</div><b>${weight}</b><div class="s">lb &middot; ${wk}/${goal} workouts</div></button>
+      ${!headHtml
+        ? `<button type="button" class="tf-gt" data-gt="weight"><div class="k">WEIGHT</div><b>${weight}</b><div class="s">lb &middot; ${wk}/${goal} workouts</div></button>`
+        : `<button type="button" class="tf-gt" data-gt="plan"><div class="k">WORKOUTS</div><b>${wk} / ${goal}</b><div class="s">this week</div></button>`}
     </div>
     ${typeof soberCardHtml === "function" ? soberCardHtml() : ""}`;
 }
@@ -1006,6 +1008,7 @@ async function init() {
   await catchUpDemonstratedLevels();
   try { localStorage.setItem("tf_ex_cache", JSON.stringify(exercises)); localStorage.setItem("tf_prog_cache", JSON.stringify(programs)); } catch (e) {}
   document.getElementById("foodLogDate").value = localDateStr();
+  try { const fl = document.getElementById("foodLogList"), fc = document.getElementById("tfFastCard"); const anchor = fl && fl.previousElementSibling && fl.previousElementSibling.classList.contains("tf-label") ? fl.previousElementSibling : fl; if (anchor && fc) anchor.parentNode.insertBefore(fc, anchor); } catch (e) {}
   if (!fast || tfSig() !== sig0) refreshViews();
   document.documentElement.classList.remove("tf-loading");
   checkScanInterrupted();
@@ -1029,6 +1032,7 @@ function refreshViews() {
   renderProgressCharts();
   renderRecentCardio();
   renderStartingLevelSettings();
+  try { renderWeekBudget(); } catch (e) {}
   renderMacroSummary();
   try { renderPhotos(); renderReminderSettings(); checkReminder(); syncPhotos(); } catch (e) {}
   renderQuickProteinChips();
@@ -1259,6 +1263,8 @@ document.addEventListener("click", (e) => {
 // Two-frame move photos: flip start/end every 0.8 s (script-driven so it still moves with Android's "remove animations" on).
 setInterval(() => { if (document.hidden) return; document.querySelectorAll(".tf-exfig img.b").forEach(i => i.classList.toggle("on")); }, 800);
 
+document.addEventListener("click", (e) => { if (e.target.closest("#coachWeekBudget")) { const f = document.querySelector('nav.tabs .tab-btn[data-tab="food"]'); if (f) f.click(); } });
+document.addEventListener("click", (e) => { const t = e.target.closest("#ckToggle"); if (!t) return; const d = document.getElementById("dailyCheckinDetails"); const o = d.classList.toggle("ckopen"); t.querySelector(".ch").innerHTML = o ? "&#9652;" : "&#9662;"; });
 // Today headline + grid taps
 document.addEventListener("click", (e) => {
   const b = e.target.closest("#tab-today [data-gt]"); if (!b) return;

@@ -293,6 +293,11 @@ function renderWeekBudget() {
     <div class="mt6">${big}</div>
     <div style="height:8px; border-radius:4px; background:var(--border, var(--surface-neutral)); margin:8px 0; overflow:hidden;"><div style="height:100%; width:${Math.round(frac * 100)}%; background:var(--accent);"></div></div>
     <div class="meta">${eaten.toLocaleString()} logged${perDay}.${notLogged ? ` ${notLogged} day${notLogged === 1 ? "" : "s"} this week with nothing logged. A rough total counts.` : ""}</div>`;
+  const cw = document.getElementById("coachWeekBudget");
+  if (cw) {
+    const pd = perDay.replace(/^ · /, "");
+    cw.innerHTML = `<div class="k">This week</div><div class="big">${left >= 0 ? left.toLocaleString() + " <span>left</span>" : Math.abs(left).toLocaleString() + " <span>over</span>"}</div><div class="bar"><i style="width:${Math.round(frac * 100)}%"></i></div>${pd ? `<div class="s">${pd}</div>` : ""}`;
+  }
 }
 document.addEventListener("click", async (e) => {
   if (!e.target.closest("#editWeekBudget")) return;
@@ -1949,6 +1954,7 @@ function renderCoachFocus() {
   function render() {
     const c = el(); if (!c) return;
     const f = fs(), goalMs = f.goal * 3600000;
+    c.classList.toggle("idle", !f.startedAt);
     if (f.startedAt) {
       const run = Date.now() - f.startedAt, done = run >= goalMs;
       c.innerHTML = `<div class="k">FASTING</div><div class="big">${dur(run)} <span>/ <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button></span></div>
@@ -1959,10 +1965,8 @@ function renderCoachFocus() {
       const h = f.history, last = h[h.length - 1], wk = h.filter(x => x.e > Date.now() - 7 * 86400000);
       const avg = wk.length ? wk.reduce((n, x) => n + (x.e - x.s), 0) / wk.length : 0;
       const hit = wk.filter(x => x.e - x.s >= goalMs).length;
-      c.innerHTML = `<div class="k">FASTING</div>` + (last
-        ? `<div class="big sm">Last fast ${dur(last.e - last.s)}</div><div class="row"><span>Avg this week ${dur(avg)}</span><span>${hit} of ${wk.length} hit ${f.goal}h</span></div>`
-        : `<div class="big sm">No fasts yet</div><div class="row"><span>Goal <button class="tf-fast-goal" data-fast="goal">${f.goal}h</button></span><span></span></div>`) +
-        `<button class="btn" data-fast="start">Start fast</button>`;
+      // Idle: one slim row. A running fast keeps the full card above.
+      c.innerHTML = `<span class="fl">Fasting <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button>${last ? ` <em>last ${dur(last.e - last.s)}${wk.length ? ` · avg ${dur(avg)} · ${hit}/${wk.length} hit` : ""}</em>` : ` <em>no fasts yet</em>`}</span><button class="btn" data-fast="start">Start</button>`;
     }
   }
   document.addEventListener("click", e => {

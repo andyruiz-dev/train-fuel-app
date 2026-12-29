@@ -210,8 +210,17 @@ function buildSessionQueue(exs) {
 }
 
 // Plain-language reminder on per-side moves: both sides make one set.
+// Holds done one side at a time. The program note usually says "each side", but a carry or side plank must run both
+// sides even when the note is missing (suitcase carry ran one side only on Dec 28).
+const ONE_SIDED_HOLD_IDS = new Set(["kb-suitcase-carry", "kb-waiter-carry", "side-plank", "copenhagen-plank"]);
+function holdIsEachSide(step) {
+  if (!step) return false;
+  if (/each side/i.test(step.note || "")) return true;
+  const ex = (typeof exercises !== "undefined" ? exercises : []).find(x => x.id === step.name || x.name === step.name || x.id === step.id);
+  return !!(ex && ONE_SIDED_HOLD_IDS.has(ex.id)) || ONE_SIDED_HOLD_IDS.has(step.id) || ONE_SIDED_HOLD_IDS.has(step.name) || /suitcase carry|waiter carry|side plank|copenhagen/i.test(String(step.name || ""));
+}
 function eachSideCueHtml(step, isHold) {
-  if (!step || !/each (side|arm|leg)/i.test(step.note || "")) return "";
+  if (!step || !(/each (side|arm|leg)/i.test(step.note || "") || (isHold && holdIsEachSide(step)))) return "";
   const txt = isHold
     ? `Both sides make one set. The timer runs side 1, gives you a short switch, then runs side 2.`
     : `Both sides make one set. Do ${escapeHtml(String(step.reps))} reps on one side, switch, then ${escapeHtml(String(step.reps))} on the other.`;
@@ -632,7 +641,7 @@ function renderSessionInner() {
   if (isHoldExercise(step.name)) {
     const range = parseRepRange(step.reps);
     const targetSeconds = range.max || range.min || 20;
-    const holdEach = /each side/i.test(step.note || "");
+    const holdEach = holdIsEachSide(step);
 
     if (session.holding) {
       const remaining = Math.max(0, Math.ceil((session.holdEndTime - Date.now()) / 1000));
@@ -964,7 +973,7 @@ function tickHold() {
 // at the shorter of the two so the weaker side sets the progression.
 function finishHoldSide(held) {
   const step = session.holdStep;
-  if (/each side/i.test(step.note || "") && (session.holdSide || 1) === 1) {
+  if (holdIsEachSide(step) && (session.holdSide || 1) === 1) {
     session.holdSide = 2;
     session.holdSide1Held = held;
     session.holdSwitchEnd = Date.now() + 8000;

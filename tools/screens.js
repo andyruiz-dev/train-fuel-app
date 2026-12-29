@@ -123,7 +123,7 @@ function pageRules() {
     const want2 = 'false,false,true,true,today,false,true,today';
     if (r.join(',') !== want2) { fails++; console.log('FAIL back/home: ' + r.join(',') + ' wanted ' + want2); } else console.log('PASS back and home buttons'); }
 await p.evaluate(() => document.getElementById('programsBtn').click()); await p.waitForTimeout(400);
-const gap = await p.evaluate(() => { const c = [...document.querySelectorAll('#tfProgramView .tf-dcard')].pop(), r = document.getElementById('programManage'); return c && r ? Math.round(r.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : -99; });
+const gap = await p.evaluate(() => { const c = document.querySelector('#tfProgramView .tf-restwk') || [...document.querySelectorAll('#tfProgramView .tf-dcard')].pop(), r = document.getElementById('programManage'); return c && r ? Math.round(r.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : -99; });
   if (gap < 6) { fails++; console.log('FAIL programs: last day card touches the "All programs" row (gap ' + gap + 'px)'); } else console.log('PASS programs spacing');
   console.log(fails ? 'SCREENS FAIL (' + fails + ')' : 'SCREENS OK'); await b.close();
 })();

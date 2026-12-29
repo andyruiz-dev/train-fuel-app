@@ -21,7 +21,7 @@ function tfSane(label, v, min, max, unit) {
 }
 // Time of a weigh-in. Date-only strings count as local noon so day windows do not lose a day.
 function measTime(m) { const d = String(m && m.date || ""); return new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + "T12:00:00" : d).getTime(); }
-const APP_BUILD = "Photo boost, Day complete, Saturday budget";
+const APP_BUILD = "Simpler screens, both-sides carries";
 
 // Day names show in Title Case ("Push + Core A") wherever they appear, whatever case the stored plan uses.
 function dayTitle(name) {

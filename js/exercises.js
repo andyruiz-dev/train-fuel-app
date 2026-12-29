@@ -944,18 +944,30 @@ function renderProgramView() {
     } catch (e) {}
     const th = thDir ? `<span class="th"><img src="img/ex/${thDir}/0.jpg" alt="" loading="lazy" decoding="async"></span>` : "";
     return `<div class="tf-dcard ${st}${st === "next" && thDir ? " tf-dphoto" : ""}" data-dcard${st === "next" && thDir ? ` style="--hero:url(img/ex/${thDir}/0.jpg)"` : ""}><div class="r">${th}<div class="tx"><div class="k">${label}</div><div class="t">${esc(dayTitle(d.day))}</div></div>${icon}</div><div class="ex hidden">${exs}</div></div>`;
-  }).join("");
+  });
+  // Upcoming days fold into one row so the up-next workout leads; the row stays open once opened.
+  const preIdx = cards.map((c, i) => (/class="tf-dcard pre/.test(c) ? i : -1)).filter(i => i >= 0);
+  let cardsHtml = cards.join("");
+  if (preIdx.length >= 2) {
+    const first = preIdx[0], last = preIdx[preIdx.length - 1];
+    cardsHtml = cards.slice(0, first).join("") +
+      `<details class="tf-restwk"${tfRestOpen ? " open" : ""}><summary>Rest of this week: Days ${first + 1} to ${last + 1}</summary>${cards.slice(first, last + 1).join("")}</details>` +
+      cards.slice(last + 1).join("");
+  }
 
   const pills = `<span class="on">${esc(String(program.source || "program"))}</span><span>${maxWeek} weeks</span>${program.structure.session?.days ? `<span>${program.structure.session.days} days/wk</span>` : `<span>${perWeek} days/wk</span>`}`;
   el.innerHTML = `<div class="tf-wk tf-wk-plan">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div><div class="tf-prog-head"><button type="button" class="chg" id="tfChangeProgram">Change program</button><div class="pills">${pills}</div><h2>${esc(tfTitle(program.name))}</h2></div>
-    <div class="tf-wktabs" id="tfWkTabs">${tabs}</div>
-    <div class="tf-pbar"><b>${pct}%</b><div class="bar"><i style="width:${pct}%"></i></div><span>${done === null ? `wk ${cur} / ${maxWeek}` : `${done} / ${total}`}</span></div>
+    <div class="tf-wktabs${tfWkOpen ? " show" : ""}" id="tfWkTabs">${tabs}</div>
+    <div class="tf-pbar"><b data-wktoggle role="button" tabindex="0">Week ${wk} of ${maxWeek} &#9662;</b><div class="bar"><i style="width:${pct}%"></i></div><span>${done === null ? `wk ${cur} / ${maxWeek}` : `${done} / ${total}`}</span></div>
     <div class="tf-pnote">${esc(tfTitle(String(phase?.phase || "")))}${isDeload ? " · deload week" : ""}${wk !== cur ? ` · viewing week ${wk}` : ""}${days.some(d => d.fixed && d.fixed.exercises.some(f => KB_FINISHER_ROTATION[f.id])) ? " · push-up and core finishers rotate weekly" : ""}</div>
-    <div class="tf-days-list">${cards}</div>`;
+    <div class="tf-days-list">${cardsHtml}</div>`;
   const on = el.querySelector("#tfWkTabs button.on");
   if (on) { const bar = el.querySelector("#tfWkTabs"); bar.scrollLeft = on.offsetLeft - 16; }
 }
+let tfRestOpen = false, tfWkOpen = false;
 document.getElementById("tfProgramView").addEventListener("click", (e) => {
+  if (e.target.closest("[data-wktoggle]")) { tfWkOpen = !tfWkOpen; const t = document.getElementById("tfWkTabs"); if (t) { t.classList.toggle("show", tfWkOpen); const on = t.querySelector("button.on"); if (on) t.scrollLeft = on.offsetLeft - 16; } return; }
+  if (e.target.closest(".tf-restwk > summary")) { const d = e.target.closest(".tf-restwk"); setTimeout(() => { tfRestOpen = d.open; }, 0); return; }
   const w = e.target.closest("[data-pweek]");
   if (w) { tfProgWeek = parseInt(w.dataset.pweek, 10); renderProgramView(); return; }
   if (e.target.closest("#tfChangeProgram")) {
