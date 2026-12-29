@@ -715,7 +715,7 @@ function renderDayStrip() {
     const logs = foodLogsForDate(k), p = logs.reduce((n, f) => n + (f.protein || 0), 0);
     cols.push({ k, p, n: logs.length, lab: d.toLocaleDateString("en-US", { weekday: "short" })[0] });
   }
-  const H = 52, top = Math.max(pT, ...cols.map(c => c.p), 1);
+  const H = 34, top = Math.max(pT, ...cols.map(c => c.p), 1);
   const hits = cols.filter(c => pT && c.p >= pT * 0.9).length;
   const wk = weekBudgetNumbers();
   el.innerHTML = `<div class="k tf-ds-k">7 DAYS · PROTEIN</div><div style="display:flex; align-items:flex-end; gap:8px; height:${H}px;">${cols.map(c => {

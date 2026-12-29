@@ -715,6 +715,7 @@ function todayHeroHtml(workout) {
       <div class="tf-hero2-k">${kicker}</div>
       <div class="tf-hero2-title">${title}</div>${sub ? `<div class="tf-hero2-sub">${sub}</div>` : ""}${why ? `<div class="tf-hero2-why">${escapeHtml(why)}</div>` : ""}
       <div class="tf-hero2-stats"><div><b>${mins}</b><span>min</span></div><div><b>${moves}</b><span>moves</span></div><div><b>${sets}</b><span>sets</span></div></div>
+      <div class="tf-hero2-flow">${(workout.warmup && workout.warmup.length) ? "<u>Warm-up</u><i>&rsaquo;</i>" : ""}<u>${moves} moves</u>${(workout.cooldown && workout.cooldown.length) ? "<i>&rsaquo;</i><u>Cool-down</u>" : ""}</div>
     </div><div class="tf-hero2-bar">${bar}</div></div>${strip}`;
 }
 function todayKickerText() {

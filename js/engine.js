@@ -1083,11 +1083,11 @@ function computeBellCoach() {
   });
   return out;
 }
-function tfInsightList(items, bright) {
+function tfInsightList(items, bright, n = 2) {
   if (!items.length) return "";
   const row = (t) => `<div class="tf-ins"><i></i><span>${t}</span></div>`;
-  const first = items.slice(0, 2).map(row).join("");
-  const rest = items.slice(2);
+  const first = items.slice(0, n).map(row).join("");
+  const rest = items.slice(n);
   return first + (rest.length ? `<details class="tf-insmore"><summary>${rest.length} more</summary>${rest.map(row).join("")}</details>` : "");
 }
 function renderBellCoach() {
@@ -1125,7 +1125,7 @@ function renderCoachNote() {
     card.classList.remove("hidden");
   }
   const body = result.insights.length
-    ? tfInsightList(result.insights, false)
+    ? tfInsightList(result.insights, false, 1)
     : `<div class="meta">${
         result.totalCheckins === 0
           ? "Still gathering data."

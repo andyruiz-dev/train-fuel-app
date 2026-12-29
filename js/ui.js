@@ -1284,3 +1284,12 @@ document.addEventListener("click", (e) => {
     setTimeout(() => { try { renderTodayTop(); } catch (err) {} }, 900);
   }
 });
+
+// Today: one tap opens the moves, warm-up, cool-down and the small actions (Regenerate, Arms, Rest instead, Minimum day).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#tfPvBtn"); if (!b) return;
+  const col = document.querySelector("#tab-today .tf-today-col"); if (!col) return;
+  const on = col.classList.toggle("pv");
+  b.setAttribute("aria-expanded", on ? "true" : "false");
+  b.querySelector("b").innerHTML = on ? "&#9652;" : "&#9662;";
+});
