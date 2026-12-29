@@ -1,4 +1,4 @@
-:root{--tf-rev:"208"}
+:root{--tf-rev:"209"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1990,6 +1990,39 @@ details.exercise-group.tf-row, #programManage, #setTargetsDetails, #setBodyDetai
 #tab-food #foodHero .fh2 .fh2-cal b .tf-chev{margin-left:4px;}
 #tab-food #tfFastCard.idle{min-height:44px; flex-wrap:nowrap;}
 #tab-food #tfFastCard.idle .fl{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-#tab-food #foodNow > button.primary[data-food-end]{display:none !important;}
 #tab-food #foodNow:empty{display:none;}
-#tab-food .tf-dc{background:none; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:0 14px; min-height:34px; font:inherit; font-size:14px; font-weight:600;}
+
+/* ===== Food layout v2: add row, one summary card, meals, repeat foods, 7 days ===== */
+#tab-food > .tf-adds{order:0 !important; flex-wrap:nowrap !important; gap:8px !important; margin:6px 0 10px !important;}
+html[data-mode="dark"] #tab-food .tf-add.main{flex:1 1 auto !important; height:52px !important; border-radius:26px !important; font-size:18px !important;}
+#tab-food .tf-add:not(.main){flex:0 0 52px !important; width:52px; height:52px !important; padding:0 !important; border-radius:26px !important; background:var(--surface) !important; border:1px solid var(--border) !important; display:flex; align-items:center; justify-content:center;}
+#tab-food .tf-add:not(.main) span{display:none !important;}
+#tab-food > #todayCard{order:1 !important;}
+#tab-food > .tf-label:has(#tfLogLabel), #tab-food > #foodLogList{order:2 !important;}
+#tab-food > #foodNow{order:3 !important; margin:0 0 6px;}
+#tab-food > #recentWrap{order:4 !important;}
+#tab-food > .tf-label:has(#foodHistoryOpen), #tab-food > #dayStrip{order:5 !important;}
+/* summary card: protein ring + calories + fast */
+#tab-food #todayCard{padding:12px 16px !important;}
+#tab-food #foodHero .fh3{display:flex; align-items:center; gap:14px;}
+#tab-food #foodHero .fh3-ring{flex:none;}
+#tab-food #foodHero .fh3-cal{flex:1; min-width:0; cursor:pointer;}
+#tab-food #foodHero .fh3-cal .k{font-size:13px; color:var(--text-muted); font-weight:600;}
+#tab-food #foodHero .fh3-cal .big{font-size:30px; font-weight:800; line-height:1.15; color:var(--text);}
+#tab-food #foodHero .fh3-cal .big span{font-size:15px; color:var(--text-muted); font-weight:500;}
+#tab-food #foodHero .fh3-cal .cb{height:8px; background:var(--track); border-radius:4px; margin-top:8px; overflow:hidden;}
+#tab-food #foodHero .fh3-cal .cb i{display:block; height:100%; background:var(--accent); border-radius:4px;}
+#tab-food #foodHero .fh3-cal .cb.over i{background:var(--warn);}
+#tab-food #todayCard > #tfFastCard{background:none !important; border:0 !important; border-top:1px solid var(--border) !important; border-radius:0 !important; margin:10px 0 0 !important; padding:10px 0 0 !important; min-height:0 !important; order:0 !important;}
+#tab-food #tfFastCard.idle{display:flex !important; align-items:center; justify-content:space-between; gap:10px; flex-wrap:nowrap;}
+#tab-food #tfFastCard.idle .btn{background:none !important; border:1px solid var(--accent) !important; color:var(--accent) !important; min-height:34px !important; padding:0 16px !important; border-radius:999px !important; font-weight:700;}
+#tab-food #tfFastCard:not(.idle){grid-template-columns:1fr auto !important; padding:10px 0 0 !important; margin-top:10px !important;}
+#tab-food #tfFastCard:not(.idle) .btn{grid-column:2 !important; grid-row:1 / span 2 !important; width:auto !important; min-height:36px !important; margin:0 !important; padding:0 16px !important; background:none !important; border:1px solid var(--border) !important; color:var(--text) !important; border-radius:999px !important;}
+#tab-food #tfFastCard:not(.idle) .bar{display:block !important; grid-row:3; height:6px; margin:8px 0 0 !important;}
+/* meals: one card, slim rows, dividers */
+#tab-food #foodLogList .tf-fl-group{background:var(--surface) !important; border:1px solid var(--border) !important; border-radius:20px !important; gap:0 !important; overflow:hidden;}
+#tab-food #foodLogList .tf-fl-group:has(.tf-foodempty){background:none !important; border:0 !important;}
+#tab-food #foodLogList .tf-fl-row{background:none !important; border:0 !important; border-radius:0 !important; border-top:1px solid var(--border) !important;}
+#tab-food #foodLogList .tf-fl-row:first-child{border-top:0 !important;}
+#tab-food #foodNow > button.primary[data-food-end]{background:var(--surface) !important; border:1px solid var(--border) !important; color:var(--accent) !important; border-radius:20px !important; height:44px; font-size:15px; font-weight:700; margin-top:8px;}
+#tab-food #foodNow > button.primary[data-food-end]{width:100% !important; display:block !important; padding:0 !important;}

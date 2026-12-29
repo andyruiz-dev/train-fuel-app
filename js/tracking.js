@@ -546,11 +546,13 @@ function renderFoodHero(totals, t, entryCount) {
   const side = (k, cur, goal, unit) => `<div class="fh-t"><span class="fh-k">${k}</span><b class="fh-v"><em>${cur}</em>${goal ? `<i>/ ${goal}${unit}</i>` : `<i>${unit}</i>`}</b></div>`;
   const wkTxt = wk.left >= 0 ? `<em>${wk.left.toLocaleString()}</em> left` : `<em class="over">${Math.abs(wk.left).toLocaleString()}</em> over`;
   const pPct = pT ? Math.min(100, Math.round(totals.protein / pT * 100)) : 0;
-  el.innerHTML = `<div class="fh2"><div class="k">PROTEIN</div>
-    <div class="pn"><b>${totals.protein}</b><span>${pT ? " / " + pT + " g" : " g today"}</span></div>
-    <div class="pb"><i style="width:${pPct}%"></i></div>
-    <div class="ps">${pT ? (pLeft === 0 ? "Target hit" : pLeft + " g to go") : ""}</div>${pT ? `<div class="pring">${tfRingSvg(pT ? totals.protein / pT : 0, pLeft === 0 ? "&#10003;" : pLeft, pLeft === 0 ? "" : "g to go", 76)}</div>` : ""}
-    <div class="fh2-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><span>Calories</span><b>${totals.calories.toLocaleString()}${cT ? ` <em>of ${cT.toLocaleString()} cal</em>` : ""} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></b></div></div>`;
+  const cPct = cT ? Math.min(100, Math.round(totals.calories / cT * 100)) : 0;
+  el.innerHTML = `<div class="fh3"><div class="fh3-ring">${tfRingSvg(pT ? totals.protein / pT : 0, pT && pLeft === 0 ? "&#10003;" : totals.protein, pT ? "of " + pT + " g" : "g protein", 92)}</div>
+    <div class="fh3-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><div class="k">Calories <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></div>
+      <div class="big">${totals.calories.toLocaleString()}${cT ? ` <span>/ ${cT.toLocaleString()}</span>` : ""}</div>
+      ${cT ? `<div class="cb${cLeft < 0 ? " over" : ""}"><i style="width:${cPct}%"></i></div>` : ""}</div></div>`;
+  const fc = document.getElementById("tfFastCard"), tc = document.getElementById("todayCard");
+  if (fc && tc && fc.parentNode !== tc) tc.appendChild(fc);
   const det = document.getElementById("todayDetails");
   if (det) det.classList.toggle("hidden", !todayOpen);
   const tm = document.getElementById("todayMacros");
@@ -822,12 +824,7 @@ function renderFoodLogList() {
   const newest = dayLogs.slice().reverse();                  // newest first
   const shown = foodLogOpen ? newest : newest.slice(0, 3);   // collapsed: the latest three entries
   const cnt = document.getElementById("tfLogCount");
-  if (cnt) {
-    const vd = (document.getElementById("foodLogDate") || {}).value || localDateStr();
-    const open = vd === localDateStr() && !(state.foodDayClosed && state.foodDayClosed[vd]);
-    if (open) cnt.innerHTML = '<button type="button" class="tf-dc" data-food-end>Day complete</button>';
-    else cnt.textContent = dayLogs.length + (dayLogs.length === 1 ? " entry" : " entries");
-  }
+  if (cnt) cnt.textContent = dayLogs.length + (dayLogs.length === 1 ? " entry" : " entries");
   const foodEmoji = (n) => { const t = String(n || "").toLowerCase(); const m = [[/egg|omelet|omelette/, "🍳"], [/chicken|turkey|beef|steak|pork|burger|meat|bacon|sausage/, "🍗"], [/fish|salmon|tuna|shrimp/, "🐟"], [/rice|pasta|noodle|bowl|burrito|oat|cereal|toast|bread|bagel|sandwich|wrap/, "🍚"], [/salad|veg|broccoli|spinach|greens/, "🥗"], [/shake|protein|smoothie|milk|yogurt|whey/, "🥤"], [/coffee|latte|tea/, "☕"], [/apple|banana|berry|fruit|orange/, "🍎"], [/pizza/, "🍕"], [/bar|snack|nut|cookie|chocolate/, "🍫"]].find(x => x[0].test(t)); return m ? m[1] : "🍽️"; };
   const rowHtml = (f) => {
     const realIndex = state.foodLogs.indexOf(f);
@@ -1967,7 +1964,7 @@ function renderCoachFocus() {
     if (f.startedAt) {
       const run = Date.now() - f.startedAt, done = run >= goalMs;
       c.innerHTML = `<div class="k">FASTING</div><div class="big">${dur(run)} <span>/ <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button></span></div>
-        <div class="pring">${tfRingSvg(run / goalMs, done ? "&#10003;" : Math.round(run / goalMs * 100) + "%", "", 64)}</div><div class="bar"><i style="width:${Math.min(100, Math.round(run / goalMs * 100))}%"></i></div>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(run / goalMs * 100))}%"></i></div>
         <div class="row"><span><button class="tf-fast-goal" data-fast="edit" aria-label="Edit start time">Started ${clock(f.startedAt)} ✎</button><input type="datetime-local" class="tf-fast-dt" aria-label="Fast start time" value="${localDT(f.startedAt)}" max="${localDT(Date.now())}"></span><span>${done ? "Goal reached" : "Eat from " + clock(f.startedAt + goalMs)}</span></div>
         <button class="btn o" data-fast="end">End fast</button>`;
     } else {
