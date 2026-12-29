@@ -1,4 +1,4 @@
-:root{--tf-rev:"204"}
+:root{--tf-rev:"205"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1920,3 +1920,18 @@ html.tf-splash-out #tfSplash{opacity:0; transition:opacity .4s ease; pointer-eve
 #tab-food #dayStrip .tf-ds-s{margin-top:4px !important;}
 #tab-food > #dayStrip{margin-top:8px !important;}
 #tab-food .tf-label{min-height:0 !important; padding-top:2px !important; padding-bottom:2px !important;}
+
+/* One card style on every screen: same fill, same hairline, same corners */
+#tab-coach .tf-tiles, #tab-coach .tf-tile, #tab-coach .tf-tiles > *, #tab-coach .tl, #tab-coach .tf-cwk,
+.tf-setrow, #tab-food .tf-foodempty, #tab-today .tf-sober, #tfFastCard,
+details.exercise-group.tf-row, #programManage, #setTargetsDetails, #setBodyDetails, #setTrainingDetails, #setDataDetails, #tab-coach details.tf-dotrow{
+  background:var(--surface) !important; border:1px solid var(--border) !important; border-radius:24px !important; box-shadow:none !important;}
+#tab-coach .tf-tiles{padding:16px !important; gap:12px !important;}
+#tab-coach .tf-tiles > *, #tab-coach .tl{border-radius:20px !important; background:var(--surface-2) !important;}
+#tab-coach .tf-cwk .tf-cwk-k, #tab-coach .tf-cwk .k{color:var(--accent);}
+
+/* Settings rows: same padding and value size on every row */
+.tf-setrow, #travelModeToggle{padding:0 16px !important;}
+.tf-setrow b{font-size:15px !important; font-weight:500 !important;}
+#tab-today .tf-hero2.tf-photo .tf-hero2-k{color:#fff !important; text-shadow:0 1px 6px rgba(0,0,0,.8);}
+#tab-today .tf-hero2.tf-photo .tf-hero2-title{text-shadow:0 2px 10px rgba(0,0,0,.7);}
