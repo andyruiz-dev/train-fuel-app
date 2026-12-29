@@ -1,4 +1,4 @@
-:root{--tf-rev:"205"}
+:root{--tf-rev:"206"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -1935,3 +1935,48 @@ details.exercise-group.tf-row, #programManage, #setTargetsDetails, #setBodyDetai
 .tf-setrow b{font-size:15px !important; font-weight:500 !important;}
 #tab-today .tf-hero2.tf-photo .tf-hero2-k{color:#fff !important; text-shadow:0 1px 6px rgba(0,0,0,.8);}
 #tab-today .tf-hero2.tf-photo .tf-hero2-title{text-shadow:0 2px 10px rgba(0,0,0,.7);}
+
+/* Coach: compact cards (ring to goal, numbers with bars) */
+#tab-coach .tf-cwk{display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:end; padding:12px 16px !important;}
+#tab-coach .tf-cwk .k{grid-column:1; grid-row:1;} #tab-coach .tf-cwk .big{grid-column:1; grid-row:2;}
+#tab-coach .tf-cwk .s{grid-column:2; grid-row:1 / span 2; text-align:right; max-width:150px; align-self:center;}
+#tab-coach .tf-cwk .bar{grid-column:1 / -1; grid-row:3; margin:8px 0 0 !important;}
+#tab-coach #weighInDetails{display:grid !important; grid-template-columns:1fr auto; column-gap:12px; align-items:center; padding:0 !important;}
+#tab-coach #weighInDetails .tf-tile-tag{display:none;}
+#tab-coach #weighInDetails .tf-tile-big{grid-column:1; grid-row:1; align-self:end;}
+#tab-coach #weighInDetails .tf-tile-big input{font-size:44px !important; width:5ch; background:none; border:0; padding:0;}
+#tab-coach #tfWtMeta{grid-column:1; grid-row:2; font-size:13px; color:var(--text-muted); line-height:1.45; align-self:start;}
+#tab-coach #tfWtSpark{grid-column:2; grid-row:1 / span 2; justify-self:end;}
+#tab-coach #weighInDetails #tfLastWeight{grid-column:1 / -1; grid-row:3; font-size:13px; color:var(--text-muted);}
+#tab-coach #weighInDetails #tfLastWeight:empty{display:none;}
+#tab-coach #weighInDetails > button#logWeightBtn, #tab-coach #weighInDetails > details.tf-more{grid-column:1 / -1;}
+.tf-stepscard .tl .mb{height:8px; border-radius:4px; background:var(--border); margin:8px 0 0; overflow:hidden;}
+.tf-stepscard .tl .mb i{display:block; height:100%; background:var(--accent); border-radius:4px;}
+.tf-stepscard .tl .s{display:none;}
+#tab-coach #coachNoteCard{background:var(--surface) !important; border:1px solid var(--border) !important; border-radius:24px !important; padding:12px 16px !important; margin:0 0 10px !important; border-left-width:1px !important;}
+#tab-coach #coachNoteCard .tf-ins{font-size:14px;}
+#tab-coach #coachNoteCard:not(.open) .tf-ins span{display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;}
+#tab-coach #coachNoteCard:not(.open) .tf-insmore{display:none;}
+#tab-coach .tf-tiles > #weighInDetails, #tab-coach .tf-tiles > #dailyCheckinDetails{background:none !important; border:0 !important; border-radius:0 !important; padding:0 !important;}
+#tab-coach .tf-tiles{display:block !important; padding:16px !important;}
+#tab-coach #weighInDetails .tf-tile-big{grid-row:1;} #tab-coach #tfWtMeta{grid-row:2;}
+#tab-coach #weighInDetails #tfLastWeight{grid-row:3; margin-top:6px;}
+#tab-coach #weighInDetails #tfLastWeight.tf-done{display:none;}
+#tab-coach #weighInDetails #logWeightBtn{grid-row:4;} #tab-coach #weighInDetails > details.tf-more{grid-row:5; margin-top:6px;}
+#tab-coach #tfWtSpark svg{width:104px !important; height:104px !important;}
+#tab-coach #dailyCheckinDetails{margin-top:8px; border-top:1px solid var(--border) !important;}
+#tab-coach #weighInDetails .tf-tile-tag{display:none !important;}
+#tab-coach #weighInDetails #tfLastWeight.tf-done{display:none !important;}
+#tab-coach #weighInDetails .tf-tile-big{display:flex !important; justify-content:flex-start !important; align-items:baseline; gap:6px;}
+#tab-coach #weighInDetails .tf-tile-big span{font-size:16px; color:var(--text-muted);}
+#tab-coach #weighInDetails .tf-tile-big input{width:3.4ch !important; flex:none !important; text-align:left !important;}
+/* Food: rings instead of bars */
+#tab-food #foodHero .fh2 .pb{display:none !important;}
+#tab-food #foodHero .fh2{grid-template-columns:1fr auto !important;}
+#tab-food #foodHero .fh2 .pn{grid-column:1; grid-row:1; align-self:end;}
+#tab-food #foodHero .fh2 .ps{display:block !important; grid-column:1; grid-row:2; font-size:14px; color:var(--text-muted); min-height:0;}
+#tab-food #foodHero .fh2 .pring{grid-column:2; grid-row:1 / span 2; justify-self:end;}
+#tab-food #foodHero .fh2 .fh2-cal{grid-row:3;}
+#tab-food #tfFastCard:not(.idle) .pring{grid-column:2; grid-row:1 / span 2; justify-self:end;}
+#tab-food #tfFastCard:not(.idle) .bar{display:none;}
+#tab-food #tfFastCard:not(.idle) .btn{grid-column:1 / -1; grid-row:3; width:100%; margin:8px 0 0; min-height:40px;}

@@ -931,20 +931,26 @@ function renderCoachTop(rows) {
     else last.textContent = `Last weigh-in ${new Date(m.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Type today's weight.`;
     const wi = document.getElementById("weightInput");
     if (wi) wi.placeholder = !m ? "—" : String(m.weight);
+    last.classList.toggle("tf-done", !!(m && m.date === localDateStr()));
   }
   try {
     const wiEl = document.getElementById("weighInDetails");
     if (wiEl) {
       let sp = document.getElementById("tfWtSpark");
       if (!sp) { sp = document.createElement("div"); sp.id = "tfWtSpark"; const sub = document.getElementById("tfLastWeight"); if (sub && sub.parentNode) sub.parentNode.insertBefore(sp, sub.nextSibling); }
-      const pts = (state.measurements || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).slice(-14).map(m => +m.weight).filter(v => v > 0);
-      if (pts.length >= 2) {
-        const lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(0.5, hi - lo);
-        const xy = pts.map((v, i) => [Math.round((i / (pts.length - 1)) * 300), Math.round(66 - ((v - lo) / span) * 52)]);
-        const line = xy.map((q, i) => (i ? "L" : "M") + q[0] + " " + q[1]).join(" ");
-        const d = (pts[pts.length - 1] - pts[0]).toFixed(1);
-        sp.innerHTML = `<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tfSpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D94FF" stop-opacity=".35"/><stop offset="1" stop-color="#4D94FF" stop-opacity="0"/></linearGradient></defs><path d="${line} L300 80 L0 80Z" fill="url(#tfSpG)"/><path d="${line}" fill="none" stroke="#4D94FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="cap">${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)} lb over ${pts.length} weigh-ins</div>`;
-      } else sp.innerHTML = "";
+      const all = (state.measurements || []).filter(m => +m.weight > 0).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+      let meta = document.getElementById("tfWtMeta");
+      if (!meta) { meta = document.createElement("div"); meta.id = "tfWtMeta"; const big = wiEl.querySelector(".tf-tile-big"); if (big && big.parentNode) big.parentNode.insertBefore(meta, big.nextSibling); }
+      if (all.length) {
+        const cur = +all[all.length - 1].weight, goal = +(state.settings.goalWeight || 0), start = +all[0].weight;
+        const d0 = new Date(localDateStr() + "T12:00:00"); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7)); const mon = localDateStr(d0);
+        const wk = all.filter(m => String(m.date).slice(0, 10) >= mon).map(m => +m.weight);
+        const avg = wk.length ? (wk.reduce((x, y) => x + y, 0) / wk.length).toFixed(1) : null;
+        const togo = goal && cur > goal ? cur - goal : 0, span = goal && start > goal ? start - goal : 0;
+        const frac = goal ? (cur <= goal ? 1 : (span ? Math.max(0.03, Math.min(1, (start - cur) / span)) : 0.03)) : 0;
+        meta.innerHTML = (avg ? `<div>Week avg ${avg}</div>` : "") + (goal ? `<div>${togo ? Math.round(togo * 10) / 10 + " lb to " + goal : "Goal " + goal + " reached"}</div>` : "");
+        sp.innerHTML = goal ? `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${togo ? Math.round(togo) + " pounds to goal" : "Goal reached"}"><circle cx="56" cy="56" r="46" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="${Math.round(289 * (1 - frac))}" transform="rotate(-90 56 56)"/><text x="56" y="${togo ? 54 : 62}" fill="var(--text)" font-size="${togo ? 24 : 26}" font-weight="800" text-anchor="middle">${togo ? Math.round(togo) : "&#10003;"}</text>${togo ? '<text x="56" y="72" fill="var(--text-muted)" font-size="11" text-anchor="middle">lb to go</text>' : ""}</svg>` : "";
+      } else { meta.innerHTML = ""; sp.innerHTML = ""; }
     }
   } catch (e) {}
   const wkc = document.getElementById("tfWeekCard");

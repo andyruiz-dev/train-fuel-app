@@ -524,6 +524,10 @@ function foodRing(frac, centerTop, centerSub, color) {
   const C = 2 * Math.PI * 34;
   return `<svg class="fh-ring" width="80" height="80" viewBox="0 0 84 84" role="img"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1)}" transform="rotate(-90 42 42)"/>${centerTop === "✓" ? `<path d="M30 43l9 9 16-18" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="42" y="44" text-anchor="middle" font-family="Big Shoulders Display, sans-serif" font-size="${String(centerTop).length > 5 ? 17 : 21}" font-weight="600" fill="var(--text)">${centerTop}</text>`}<text x="42" y="58" text-anchor="middle" font-family="Manrope, sans-serif" font-size="8" fill="var(--text-muted)" letter-spacing="1">${centerSub}</text></svg>`;
 }
+function tfRingSvg(frac, top, sub, size) {
+  const C = 289, f = Math.max(0.03, Math.min(1, frac));
+  return `<svg class="tf-ring2" viewBox="0 0 112 112" width="${size}" height="${size}" role="img"><circle cx="56" cy="56" r="46" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${Math.round(C * (1 - f))}" transform="rotate(-90 56 56)"/><text x="56" y="${sub ? 56 : 66}" fill="var(--text)" font-size="${sub ? 26 : 30}" font-weight="800" text-anchor="middle">${top}</text>${sub ? `<text x="56" y="76" fill="var(--text-muted)" font-size="13" text-anchor="middle">${sub}</text>` : ""}</svg>`;
+}
 function renderFoodHero(totals, t, entryCount) {
   const kick = document.getElementById("tfFoodKicker");
   if (kick) {
@@ -545,7 +549,7 @@ function renderFoodHero(totals, t, entryCount) {
   el.innerHTML = `<div class="fh2"><div class="k">PROTEIN</div>
     <div class="pn"><b>${totals.protein}</b><span>${pT ? " / " + pT + " g" : " g today"}</span></div>
     <div class="pb"><i style="width:${pPct}%"></i></div>
-    <div class="ps">${pT ? (pLeft === 0 ? "Target hit" : pLeft + " g to go") : ""}</div>
+    <div class="ps">${pT ? (pLeft === 0 ? "Target hit" : pLeft + " g to go") : ""}</div>${pT ? `<div class="pring">${tfRingSvg(pT ? totals.protein / pT : 0, pLeft === 0 ? "&#10003;" : pLeft, pLeft === 0 ? "" : "g to go", 76)}</div>` : ""}
     <div class="fh2-cal" data-today-toggle role="button" tabindex="0" aria-label="Calories and weekly budget"><span>Calories</span><b>${totals.calories.toLocaleString()}${cT ? ` <em>of ${cT.toLocaleString()}</em>` : ""} <span class="tf-chev">${todayOpen ? "▴" : "▾"}</span></b></div></div>`;
   const det = document.getElementById("todayDetails");
   if (det) det.classList.toggle("hidden", !todayOpen);
@@ -1857,8 +1861,8 @@ function renderStepsCard() {
   const est = !phone(days[6]) && walkEst(days[6]) ? " (walk estimate)" : "", wk = walkEst(days[6]);
   const wr = weeklyReviewData(), open = el.querySelector(".tf-stepscard.open") ? " open" : "";
   el.innerHTML = `<div class="tf-stepscard${open}">
-    <div class="pair"><button type="button" class="tl" data-steps="toggle" aria-expanded="${open ? "true" : "false"}"><div class="k">STEPS</div><b>${today.toLocaleString()}</b><div class="s">${pct}% of goal${est}</div></button>
-    <div class="tl"><div class="k">WORKOUTS</div><b>${calWeekWorkoutDays()} / ${wr.goal}</b><div class="s">this week</div></div></div>
+    <div class="pair"><button type="button" class="tl" data-steps="toggle" aria-expanded="${open ? "true" : "false"}"><div class="k">STEPS</div><b>${today.toLocaleString()}</b><div class="mb"><i style="width:${pct}%"></i></div><div class="s">${pct}% of goal${est}</div></button>
+    <div class="tl"><div class="k">WORKOUTS</div><b>${calWeekWorkoutDays()} / ${wr.goal}</b><div class="mb"><i style="width:${wr.goal ? Math.min(100, Math.round(calWeekWorkoutDays() / wr.goal * 100)) : 0}%"></i></div><div class="s">this week</div></div></div>
     <div class="more"><div class="sr"><svg viewBox="0 0 100 100" width="84" height="84" role="img" aria-label="${pct}% of daily step goal"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
     <div><b>${today.toLocaleString()}</b><div class="s">of ${goal.toLocaleString()} goal today${est}</div><div class="s">7-day avg ${avg.toLocaleString()}</div></div></div>
     <div class="bars" aria-label="Steps, last 7 days">${bars}</div>
@@ -1958,7 +1962,7 @@ function renderCoachFocus() {
     if (f.startedAt) {
       const run = Date.now() - f.startedAt, done = run >= goalMs;
       c.innerHTML = `<div class="k">FASTING</div><div class="big">${dur(run)} <span>/ <button class="tf-fast-goal" data-fast="goal" aria-label="Change fasting goal">${f.goal}h</button></span></div>
-        <div class="bar"><i style="width:${Math.min(100, Math.round(run / goalMs * 100))}%"></i></div>
+        <div class="pring">${tfRingSvg(run / goalMs, done ? "&#10003;" : Math.round(run / goalMs * 100) + "%", "", 64)}</div><div class="bar"><i style="width:${Math.min(100, Math.round(run / goalMs * 100))}%"></i></div>
         <div class="row"><span><button class="tf-fast-goal" data-fast="edit" aria-label="Edit start time">Started ${clock(f.startedAt)} ✎</button><input type="datetime-local" class="tf-fast-dt" aria-label="Fast start time" value="${localDT(f.startedAt)}" max="${localDT(Date.now())}"></span><span>${done ? "Goal reached" : "Eat from " + clock(f.startedAt + goalMs)}</span></div>
         <button class="btn o" data-fast="end">End fast</button>`;
     } else {
