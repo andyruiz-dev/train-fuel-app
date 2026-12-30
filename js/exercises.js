@@ -964,6 +964,7 @@ function renderProgramView() {
   el.innerHTML = `<div class="tf-pcard"><div class="tf-pring">${ring}</div><div class="tx"><h2>${esc(tfTitle(program.name))}</h2><div class="sub" data-wktoggle role="button" tabindex="0">Week ${wk}${wk !== cur ? " (viewing)" : ""} &#9662;${done === null ? "" : ` · ${done} of ${total} workouts`}</div><button type="button" class="chg" id="tfChangeProgram">Change program</button></div></div>
     <div class="tf-wktabs${tfWkOpen ? " show" : ""}" id="tfWkTabs">${tabs}</div>
     ${isDeload ? '<div class="tf-pnote">Deload week</div>' : ""}
+    ${tfPlanStrip()}
     ${nextHtml}
     <div class="tf-pweek-label">${wk === cur ? "This week" : "Week " + wk}</div>
     <div class="tf-days-list">${cardsHtml}</div>`;
@@ -1164,4 +1165,21 @@ function stripHiddenMoves(result) {
   if (!result) return result;
   ["warmup", "cooldown"].forEach(k => { if (Array.isArray(result[k])) result[k] = result[k].filter(i => !(i && isHiddenMove(i.name))); });
   return result;
+}
+
+
+// Plan: this week as seven days (M to S). Ring = training day, small dot = rest day, check = done, highlight = today.
+function tfPlanStrip() {
+  const days = weekDayList(0), todayS = localDateStr();
+  const done = new Set((state.logs || []).map(l => dayKeyOf(l.date)));
+  const letters = ["M", "T", "W", "T", "F", "S", "S"], full = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  return '<div class="tf-pstrip">' + days.map((d, i) => {
+    let kind = DAY_PLAN[(i + 1) % 7] || "rest";
+    const isToday = d === todayS;
+    if (isToday) { try { kind = chestFocus() === "chest" ? "rest" : "train"; } catch (e) {} }
+    const isDone = done.has(d);
+    const lab = full[i] + ", " + (kind === "train" ? "training day" : "rest day") + (isDone ? ", done" : "") + (isToday ? ", today" : "");
+    return `<div class="ps-d ${kind}${isDone ? " done" : ""}${isToday ? " today" : ""}" role="img" aria-label="${lab}"><span>${letters[i]}</span><i>${isDone ? check : ""}</i></div>`;
+  }).join("") + "</div>";
 }

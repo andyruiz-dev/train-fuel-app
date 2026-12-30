@@ -1,4 +1,4 @@
-:root{--tf-rev:"212"}
+:root{--tf-rev:"213"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -2061,3 +2061,10 @@ html[data-mode="dark"] #tab-food .tf-add.main{flex:1 1 auto !important; height:5
 #tab-coach #weighInDetails .tf-tile-big{position:static !important;}
 #tab-coach #weighInDetails .tf-tile-big span{position:static !important; transform:none !important; right:auto !important; top:auto !important; font-size:16px !important;}
 #tab-coach #weighInDetails .tf-tile-big input{padding:0 !important; min-height:0 !important;}
+#tab-programs .tf-pstrip{display:flex; justify-content:space-between; background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:8px 10px; margin:0 0 10px;}
+#tab-programs .ps-d{flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 0 7px; border-radius:16px; color:var(--text-muted); font-size:12px; font-weight:700;}
+#tab-programs .ps-d i{width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box;}
+#tab-programs .ps-d.train i{border:2px solid var(--accent);}
+#tab-programs .ps-d.rest i{width:8px; height:8px; margin:9px; background:var(--border); border:0;}
+#tab-programs .ps-d.done i{background:var(--accent); border-color:var(--accent); color:#fff; width:26px; height:26px; margin:0;}
+#tab-programs .ps-d.today{background:var(--surface-3); color:var(--text);}
