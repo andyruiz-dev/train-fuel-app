@@ -1293,3 +1293,11 @@ document.addEventListener("click", (e) => {
   b.setAttribute("aria-expanded", on ? "true" : "false");
   b.querySelector("b").innerHTML = on ? "&#9652;" : "&#9662;";
 });
+
+// Coach weigh-in: the keyboard's Done/Go key saves the weight (the Save button sits under the keyboard on a phone).
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || !e.target || e.target.id !== "weightInput") return;
+  e.preventDefault();
+  const l = document.getElementById("logWeightBtn");
+  if (l && e.target.value.trim() !== "") { l.click(); e.target.blur(); }
+});
