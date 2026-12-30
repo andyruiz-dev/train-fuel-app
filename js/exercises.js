@@ -943,9 +943,12 @@ function renderProgramView() {
       if (!thDir) { const t = String(d.day || "").toLowerCase(); thDir = /push|chest/.test(t) ? "Ring_Dips" : /pull|back/.test(t) ? "Inverted_Row" : /leg/.test(t) ? "Kettlebell_Pistol_Squat" : "Plank"; }
     } catch (e) {}
     const th = thDir ? `<span class="th"><img src="img/ex/${thDir}/0.jpg" alt="" loading="lazy" decoding="async"></span>` : "";
-    return `<div class="tf-dcard ${st}${st === "next" && thDir ? " tf-dphoto" : ""}" data-dcard${st === "next" && thDir ? ` style="--hero:url(img/ex/${thDir}/0.jpg)"` : ""}><div class="r">${th}<div class="tx"><div class="k">${label}</div><div class="t">${esc(dayTitle(d.day))}</div></div>${icon}</div><div class="ex hidden">${exs}</div></div>`;
+    return `<div class="tf-dcard ${st}" data-dcard><div class="r">${th}<div class="tx"><div class="k">${label}</div><div class="t">${esc(dayTitle(d.day))}</div></div>${st === "next" ? "" : icon}</div>${st === "next" ? '<button type="button" class="tf-pgo" data-pgo>Open workout</button>' : ""}<div class="ex hidden">${exs}</div></div>`;
   });
   // Upcoming days fold into one row so the up-next workout leads; the row stays open once opened.
+  const nextIdx = cards.findIndex(c => /class="tf-dcard next/.test(c));
+  const nextHtml = nextIdx >= 0 ? cards[nextIdx] : "";
+  if (nextIdx >= 0) cards[nextIdx] = "";
   const preIdx = cards.map((c, i) => (/class="tf-dcard pre/.test(c) ? i : -1)).filter(i => i >= 0);
   let cardsHtml = cards.join("");
   if (preIdx.length >= 2) {
@@ -956,10 +959,13 @@ function renderProgramView() {
   }
 
   const pills = `<span class="on">${esc(String(program.source || "program"))}</span><span>${maxWeek} weeks</span>${program.structure.session?.days ? `<span>${program.structure.session.days} days/wk</span>` : `<span>${perWeek} days/wk</span>`}`;
-  el.innerHTML = `<div class="tf-wk tf-wk-plan">${typeof tfWeekCircles === "function" ? tfWeekCircles() : ""}</div><div class="tf-prog-head"><button type="button" class="chg" id="tfChangeProgram">Change program</button><div class="pills">${pills}</div><h2>${esc(tfTitle(program.name))}</h2></div>
+  const ringFrac = Math.max(0.03, Math.min(1, cur / maxWeek));
+  const ring = `<svg viewBox="0 0 112 112" width="76" height="76" role="img" aria-label="Week ${cur} of ${maxWeek}"><circle cx="56" cy="56" r="46" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="56" cy="56" r="46" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="${Math.round(289 * (1 - ringFrac))}" transform="rotate(-90 56 56)"/><text x="56" y="54" fill="var(--text)" font-size="30" font-weight="800" text-anchor="middle">${cur}</text><text x="56" y="74" fill="var(--text-muted)" font-size="14" text-anchor="middle">of ${maxWeek}</text></svg>`;
+  el.innerHTML = `<div class="tf-pcard"><div class="tf-pring">${ring}</div><div class="tx"><h2>${esc(tfTitle(program.name))}</h2><div class="sub" data-wktoggle role="button" tabindex="0">Week ${wk}${wk !== cur ? " (viewing)" : ""} &#9662;${done === null ? "" : ` · ${done} of ${total} workouts`}</div><button type="button" class="chg" id="tfChangeProgram">Change program</button></div></div>
     <div class="tf-wktabs${tfWkOpen ? " show" : ""}" id="tfWkTabs">${tabs}</div>
-    <div class="tf-pbar"><b data-wktoggle role="button" tabindex="0">Week ${wk} of ${maxWeek} &#9662;</b><div class="bar"><i style="width:${pct}%"></i></div><span>${done === null ? `wk ${cur} / ${maxWeek}` : `${done} / ${total}`}</span></div>
-    <div class="tf-pnote">${esc(tfTitle(String(phase?.phase || "")))}${isDeload ? " · deload week" : ""}${wk !== cur ? ` · viewing week ${wk}` : ""}${days.some(d => d.fixed && d.fixed.exercises.some(f => KB_FINISHER_ROTATION[f.id])) ? " · push-up and core finishers rotate weekly" : ""}</div>
+    ${isDeload ? '<div class="tf-pnote">Deload week</div>' : ""}
+    ${nextHtml}
+    <div class="tf-pweek-label">${wk === cur ? "This week" : "Week " + wk}</div>
     <div class="tf-days-list">${cardsHtml}</div>`;
   const on = el.querySelector("#tfWkTabs button.on");
   if (on) { const bar = el.querySelector("#tfWkTabs"); bar.scrollLeft = on.offsetLeft - 16; }
@@ -973,6 +979,7 @@ document.getElementById("tfProgramView").addEventListener("click", (e) => {
   if (e.target.closest("#tfChangeProgram")) {
     const d = document.getElementById("programManage"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); return;
   }
+  if (e.target.closest("[data-pgo]")) { const tb = document.querySelector('nav.tabs .tab-btn[data-tab="today"]'); if (tb) tb.click(); return; }
   const xl = e.target.closest("[data-pexinfo]");
   if (xl) { openExerciseSheet(xl.dataset.pexinfo); return; }
   const fp = e.target.closest("[data-fpreview]");
