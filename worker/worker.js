@@ -118,6 +118,7 @@ const REMINDER_KINDS = {
   walk: { title: "Walk", body: "Time for your walk." },
   food: { title: "Log dinner", body: "Log what you ate today." },
   review: { title: "Weekly review", body: "Your weekly review is ready on Coach." },
+  desk: { title: "Posture break", body: "Chin tucks ×5, shoulder blades ×5. About a minute." },
   test: { title: "Reminders are on", body: "This is a test notification." },
 };
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -169,6 +170,7 @@ async function runReminders(env) {
     try { rem = JSON.parse(sub.reminders); sent = JSON.parse(sub.sent); } catch (e) { continue; }
     const local = new Date(Date.now() - (Number(sub.tz) || 0) * 60000);   // tz = minutes behind UTC, like getTimezoneOffset()
     const day = local.toISOString().slice(0, 10), nowMin = local.getUTCHours() * 60 + local.getUTCMinutes(), dow = local.getUTCDay();
+    let sentNow = false;
     for (const kind of ['weigh', 'walk', 'food', 'review']) {
       const r = rem[kind]; if (!r || !r.on || !/^\d{2}:\d{2}$/.test(r.t || "")) continue;
       if (kind === "review" && dow !== 0) continue;
@@ -177,8 +179,20 @@ async function runReminders(env) {
       sent[kind] = day;
       if (kind !== "review" && await alreadyDone(env, kind, day)) { await env.DB.prepare("UPDATE push_subs SET sent = ? WHERE hash = ?").bind(JSON.stringify(sent), sub.hash).run(); continue; }
       await env.DB.prepare("UPDATE push_subs SET sent = ?, pending = ? WHERE hash = ?").bind(JSON.stringify(sent), kind, sub.hash).run();
+      sentNow = true;
       const code = await sendPush(env, sub.endpoint).catch(() => 0);
       if (code === 404 || code === 410) { await env.DB.prepare("DELETE FROM push_subs WHERE hash = ?").bind(sub.hash).run(); break; }
+    }
+    // Posture break: once an hour, 9:00 to 17:00 local time, Monday to Friday. Skipped if another reminder was just sent for this phone.
+    const dk = rem.desk, hr = local.getUTCHours();
+    if (dk && dk.on && !sentNow && dow >= 1 && dow <= 5 && hr >= 9 && hr <= 17 && local.getUTCMinutes() < 10) {
+      const slot = day + "T" + hr;
+      if (sent.desk !== slot) {
+        sent.desk = slot;
+        await env.DB.prepare("UPDATE push_subs SET sent = ?, pending = 'desk' WHERE hash = ?").bind(JSON.stringify(sent), sub.hash).run();
+        const code = await sendPush(env, sub.endpoint).catch(() => 0);
+        if (code === 404 || code === 410) await env.DB.prepare("DELETE FROM push_subs WHERE hash = ?").bind(sub.hash).run();
+      }
     }
   }
 }
@@ -303,7 +317,7 @@ export default {
         const b = await request.json();
         if (!b.endpoint || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000) return json({ error: "bad subscription" }, 400);
         const rem = {};
-        for (const k of ['weigh', 'walk', 'food', 'review']) { const r = b.reminders && b.reminders[k]; if (r) rem[k] = { on: !!r.on, t: /^\d{2}:\d{2}$/.test(r.t || "") ? r.t : "08:00" }; }
+        for (const k of ['weigh', 'walk', 'food', 'review', 'desk']) { const r = b.reminders && b.reminders[k]; if (r) rem[k] = { on: !!r.on, t: /^\d{2}:\d{2}$/.test(r.t || "") ? r.t : "08:00" }; }
         const hash = await sha256hex(b.endpoint);
         await env.DB.prepare(
           `INSERT INTO push_subs (hash, endpoint, reminders, tz, created_at) VALUES (?, ?, ?, ?, ?)
