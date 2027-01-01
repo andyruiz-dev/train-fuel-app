@@ -1,4 +1,4 @@
-:root{--tf-rev:"213"}
+:root{--tf-rev:"214"}
 /* Self-hosted fonts (latin subset): no network needed, works offline from first launch. */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
@@ -2068,3 +2068,7 @@ html[data-mode="dark"] #tab-food .tf-add.main{flex:1 1 auto !important; height:5
 #tab-programs .ps-d.rest i{width:8px; height:8px; margin:9px; background:var(--border); border:0;}
 #tab-programs .ps-d.done i{background:var(--accent); border-color:var(--accent); color:#fff; width:26px; height:26px; margin:0;}
 #tab-programs .ps-d.today{background:var(--surface-3); color:var(--text);}
+
+/* Posture sheet: tighter rows so the 11-move list and Close fit one phone screen */
+#tfBackSheet [data-back-care]{padding-top:7px !important; padding-bottom:7px !important;}
+#tfBackSheet .bc-demo{padding-top:4px !important; padding-bottom:4px !important;}

@@ -844,6 +844,27 @@ async function migrateKbProgramArms() {
     await loadPrograms();
   } catch (e) { /* retried next open */ }
 }
+// The daily program had 12 push sets and 10 pull sets a week. Pull + Legs B gets a second pull slot (2 sets) so it is 12 and 12.
+// Same program id, so progress carries over. Safe to repeat: it only acts when the slot is missing.
+async function migrateDailyPullSlot() {
+  try {
+    const p = (programs || []).find(x => /^prog-daily-/.test(x.id || "") && x.structure && x.structure.backBlock);
+    if (!p || (p.structure.rev || 0) >= 3) return;
+    const st = JSON.parse(JSON.stringify(p.structure));
+    (st.phases || []).forEach(ph => (ph.days || []).forEach(d => {
+      if (!/^pull \+ legs b$/i.test(d.day || "")) return;
+      if ((d.slots || []).filter(s => s.muscle_group === "pull").length >= 2) return;
+      const i = d.slots.findIndex(s => s.muscle_group === "pull");
+      if (i >= 0) d.slots.splice(i + 1, 0, { muscle_group: "pull", sets: 2, reps: "8-12", exercise_name: null });
+    }));
+    st.rev = 3;
+    await apiFetch("/api/programs", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: p.id, name: p.name, duration_weeks: p.duration_weeks, source: p.source, structure: st }),
+    });
+    await loadPrograms();
+  } catch (e) { /* retried next open */ }
+}
 async function loadPrograms() {
   if (WORKER_URL) {
     try { programs = await apiFetch("/api/programs", { method: "GET" }); return; }

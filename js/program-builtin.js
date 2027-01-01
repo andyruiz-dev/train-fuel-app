@@ -101,7 +101,7 @@ function dailyShortProgram() {
     { day: "Push + Core A", slots: [S("push", 3), S("push", 2), S("core", 3)] },
     { day: "Pull + Legs A", slots: [S("pull", 3), S("pull", 2), S("legs", 3)] },
     { day: "Push + Core B", slots: [S("push", 3), S("push", 2), S("core", 3)] },
-    { day: "Pull + Legs B", slots: [S("pull", 3), S("legs", 3), S("hinge", 2)] },
+    { day: "Pull + Legs B", slots: [S("pull", 3), S("pull", 2), S("legs", 3), S("hinge", 2)] },
     { day: "Full Body", slots: [S("push", 2), S("pull", 2), S("legs", 2), S("core", 2)] },
   ];
   const phase = (label, ws) => ({ phase: label, week_start: ws, week_end: ws + 3, deload_weeks: [ws + 3], days: days() });
@@ -113,7 +113,7 @@ function dailyShortProgram() {
     source: "built-in",
     structure: {
       name,
-      rev: 2,
+      rev: 3,
       backBlock: true,
       session: { days: 5, minutes: "15-20" },
       equipment: ["bodyweight", "rings", "parallettes", "ab wheel"],
@@ -455,6 +455,10 @@ function addBackBlock(result, program) {
   });
   const have = new Set(block.map(b => b.name.toLowerCase()));
   result.warmup = [...block, ...(result.warmup || []).filter(w => w && w.name && !have.has(w.name.toLowerCase()))];
+  // Posture 10 is part of the cool-down: the same five moves as POSTURE_SHORT, skipping any already in the cool-down.
+  const cd = (result.cooldown || []).slice(), cdHave = new Set(cd.filter(c => c && c.name).map(c => c.name.toLowerCase()));
+  POSTURE_SHORT.forEach(m => { if (!cdHave.has(m.n.toLowerCase())) cd.push({ name: m.n, detail: m.d }); });
+  result.cooldown = cd;
   return result;
 }
 
@@ -922,29 +926,31 @@ function chestTickRest() {
   document.querySelectorAll("[data-chest-rest-clock]").forEach(el => { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; });
   if (left <= 0) { clearInterval(chestRestTimer); chestRestTimer = null; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} renderChestBoosters(); }
 }
-// Optional 4-minute back and elbow care routine for rest days (daily short program). Tap each move as you do it. Not counted as training.
-const BACK_CARE_B = [
-  { n: "Thread the needle", d: "5 each side · slow, follow your hand" },
-  { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
-  { n: "Side-lying open book", d: "6 each side · open as far as is easy" },
-  { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
-  { n: "Child's pose", d: "30 seconds · let your lower back soften" },
-  { n: "Slow wrist extension", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
-  { n: "Slow wrist curl", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
-  { n: "Forearm finger and wrist routine", d: "4 hand positions, wrist back then curled · open and close fingers 10 times" },
+// Posture routine (forward head, rounded shoulders, rounded upper back). Rest days get the full 20 minutes; training days get a short 10 (optional, after the workout).
+// Every name below has an in-app demo video in DEMO_IDS (ui.js). Tap each move as you do it. Not counted as training.
+const POSTURE_FULL = [
+  { n: "Doorway chest stretch", d: "2 × 30 seconds each side" },
+  { n: "Thoracic extension over a chair", d: "10 slow reps" },
+  { n: "Levator scapulae stretch", d: "30 seconds each side" },
+  { n: "Neck lateral stretch", d: "30 seconds each side" },
+  { n: "Chin tucks", d: "2 × 10 · lie on your back, hold 5 seconds" },
+  { n: "Prone Y raise", d: "2 × 8 · thumbs up, squeeze shoulder blades" },
+  { n: "Prone T raise", d: "2 × 8 · thumbs up, squeeze shoulder blades" },
+  { n: "Band external rotation", d: "2 × 12 each arm · elbow at your side" },
+  { n: "Band pull-aparts", d: "3 × 15" },
+  { n: "Ring face pull", d: "3 × 10" },
+  { n: "Wall slides", d: "2 × 10 · keep ribs down" },
 ];
-const BACK_CARE_A = [
-  { n: "Cat-cow", d: "8 slow reps · breathe with the movement" },
-  { n: "Child's pose", d: "30 seconds · let your lower back soften" },
-  { n: "Glute bridge", d: "10 slow reps · squeeze at the top" },
-  { n: "Bird-dog", d: "5 each side · hold 3 seconds" },
-  { n: "Knees-to-chest hold", d: "30 seconds · gentle, no pulling hard" },
-  { n: "Slow wrist extension", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
-  { n: "Slow wrist curl", d: "12 reps · light dumbbell or band, lower for 3 seconds" },
-  { n: "Forearm finger and wrist routine", d: "4 hand positions, wrist back then curled · open and close fingers 10 times" },
+const POSTURE_SHORT = [
+  { n: "Doorway chest stretch", d: "2 × 30 seconds each side" },
+  { n: "Thoracic extension over a chair", d: "10 slow reps" },
+  { n: "Chin tucks", d: "2 × 10 · lie on your back, hold 5 seconds" },
+  { n: "Prone Y raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
+  { n: "Prone T raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
 ];
-// Two routines, one per day, alternating by date.
-function backCareList() { return (Math.floor(Date.now() / 86400000) % 2 ? BACK_CARE_B : BACK_CARE_A).filter(m => !isHiddenMove(m.n)); }
+function postureShort() { return planKind() === "train"; }
+// Rest day: full routine. Training day: the short one.
+function backCareList() { return (postureShort() ? POSTURE_SHORT : POSTURE_FULL).filter(m => !isHiddenMove(m.n)); }
 function backCareDone() { const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
 // Warm-up / cool-down tick-offs: one list for the day, shared by the Today list and the in-session screen. Stored in the saved state so a new phone keeps it.
 function wcDoneNames() { const w = state.warmCoolDone; return w && w.day === localDateStr() && Array.isArray(w.names) ? w.names : []; }
@@ -973,9 +979,9 @@ document.addEventListener("click", (e) => {
 let backCareOpen = false;
 function backCareHtml(force) {
   const done = backCareDone(), all = done.length >= backCareList().length;
-  if (!backCareOpen && !force) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Back and elbow care · optional, 5 min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
+  if (!backCareOpen && !force) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Posture · optional, ${postureShort() ? 10 : 20} min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
   const rows = backCareList().map((m, i) => { const ok = done.includes(i); return `<div data-back-care="${i}" style="display:flex; align-items:center; gap:10px; padding:11px 0; ${i < backCareList().length - 1 ? "border-bottom:1px solid var(--surface-3);" : ""} cursor:pointer;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; flex:none;">${ok ? "✓" : ""}</span><div class="fx1"><div style="font-size:15px; ${ok ? "color:var(--text-muted);" : ""}">${escapeHtml(m.n)}</div><div class="meta" style="font-size:12px;">${escapeHtml(m.d)}</div></div><a class="bc-demo" data-demo="${escapeHtml(m.n)}" href="${buildYoutubeUrl(m.n)}" target="_blank" rel="noopener" style="flex:none; color:var(--accent); font-size:13px; padding:6px 0 6px 8px; text-decoration:none;">Demo ↗</a></div>`; }).join("");
-  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about 5 minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Back and elbow care done" : "Back and elbow care"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice. Your back thanks you." : "Slow and easy. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
+  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about ${postureShort() ? 10 : 20} minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Posture done" : postureShort() ? "Posture 10" : "Posture 20"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice work." : "Slow and controlled. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
 }
 function chestBoosterHtml(opts) {
   if (!chestBoosterOn()) return backCareHtml();
@@ -1072,7 +1078,7 @@ document.addEventListener("click", async (e) => {
   try { renderWeekRibbon(); } catch (err) {}
   try { await persistNow(); } catch (err) {}
 });
-// The Back & elbow tile opens the routine as a sheet, so it works on any day (the Today booster slot is hidden on training days or when chest work is on).
+// The Posture tile opens the routine as a sheet, so it works on any day (the Today booster slot is hidden on training days or when chest work is on).
 function openBackSheet() {
   let el = document.getElementById("tfBackSheet");
   if (!el) {
@@ -1740,10 +1746,19 @@ function swapAlternatesHtml(currentExercise, uidPrefix) {
   // coming on the trip (a dumbbell or band swap is useless mid-workout on
   // the road) — same TRAVEL_EQUIPMENT restriction generation itself uses,
   // so "swap" still means "what could I actually do right now."
-  const alternates = exercises.filter(x =>
-    x.muscle_group === currentExercise.muscle_group && x.name !== currentExercise.name && x.id !== "bw-complex" &&
-    (!state.travelMode || TRAVEL_SWAP_EQUIPMENT.has(x.equipment || "bodyweight"))
+  // A swap only offers the same kind of move: same muscle group, same plane (push and pull: horizontal or vertical),
+  // one level easier, the same, or one harder, and no arm-only moves unless you are swapping one. Bigger jumps come
+  // from progressing, not from a swap.
+  const ARM_ISO = /\b(curl|triceps extension|skull-?crusher|lateral raise|kickback)\b/i;
+  const mg = currentExercise.muscle_group, planar = mg === "push" || mg === "pull";
+  const curPlane = planar ? planeOf(currentExercise.name, mg) : null, curArm = ARM_ISO.test(currentExercise.name);
+  const base = exercises.filter(x =>
+    x.muscle_group === mg && x.name !== currentExercise.name && x.id !== "bw-complex" &&
+    (!state.travelMode || TRAVEL_SWAP_EQUIPMENT.has(x.equipment || "bodyweight")) &&
+    Math.abs(levelOf(x.name) - currentLevel) <= 1 && (curArm || !ARM_ISO.test(x.name))
   );
+  const samePlane = planar ? base.filter(x => planeOf(x.name, mg) === curPlane) : base;
+  const alternates = samePlane.length ? samePlane : base;
   const regressions = alternates.filter(x => levelOf(x.name) < currentLevel);
   const sameLevel = alternates.filter(x => levelOf(x.name) === currentLevel);
   const progressions = alternates.filter(x => levelOf(x.name) > currentLevel);

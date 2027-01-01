@@ -109,7 +109,7 @@ function pageRules() {
   const seq = []; const go = async (a,b) => { const before = await act(); await swipe(a,250,b,250); if (await act() === before) await swipe(a,250,b,250); seq.push(await act()); }; for (let k = 0; k < 4; k++) await go(330,60); for (let k = 0; k < 2; k++) await go(60,330);
   const want = 'programs,coach,food,today,food,coach';
   if (seq.join(',') !== want) { fails++; console.log('FAIL swipe order: ' + seq.join(',') + ' wanted ' + want); } else console.log('PASS swipe between tabs loops endlessly'); }
-  await p.evaluate(() => { const bs = document.getElementById('tfBackSheet'); if (bs) bs.classList.remove('open'); }); // an earlier tap can leave the Back & elbow sheet open
+  await p.evaluate(() => { const bs = document.getElementById('tfBackSheet'); if (bs) bs.classList.remove('open'); }); // an earlier tap can leave the Posture sheet open
   { // Back and Home
     const act = () => p.evaluate(() => document.querySelector('nav.tabs .tab-btn.active').dataset.tab);
     await p.evaluate(() => document.querySelector('nav.tabs [data-tab=today]').click()); await p.waitForTimeout(400);

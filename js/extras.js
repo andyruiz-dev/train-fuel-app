@@ -388,7 +388,7 @@ document.addEventListener("click", (e) => {
 
 
 // ---- Reminders (Settings): optional push notifications sent by the Worker at the times you choose ----
-const REM_DEFAULTS = { weigh: { t: "07:00", label: "Morning weigh-in" }, walk: { t: "17:30", label: "Walk" }, food: { t: "19:30", label: "Log dinner" }, review: { t: "18:00", label: "Weekly review (Sundays)" } };
+const REM_DEFAULTS = { weigh: { t: "07:00", label: "Morning weigh-in" }, walk: { t: "17:30", label: "Walk" }, food: { t: "19:30", label: "Log dinner" }, review: { t: "18:00", label: "Weekly review (Sundays)" }, desk: { t: "09:00", label: "Posture break · hourly, 9 to 5, weekdays", noTime: true } };
 function remState() {
   state.settings = state.settings || {};
   const r = state.settings.reminders || {};
@@ -399,7 +399,7 @@ function remState() {
 function renderReminders() {
   const el = document.getElementById("tfRemList"); if (!el) return;
   const r = remState();
-  el.innerHTML = Object.keys(REM_DEFAULTS).map(k => `<div class="tf-rem"><label><input type="checkbox" data-rem-on="${k}" ${r[k].on ? "checked" : ""} aria-label="${escapeHtml(REM_DEFAULTS[k].label)}"><span>${escapeHtml(REM_DEFAULTS[k].label)}</span></label><input type="time" data-rem-t="${k}" value="${r[k].t}" aria-label="${escapeHtml(REM_DEFAULTS[k].label)} time"></div>`).join("");
+  el.innerHTML = Object.keys(REM_DEFAULTS).map(k => `<div class="tf-rem"><label><input type="checkbox" data-rem-on="${k}" ${r[k].on ? "checked" : ""} aria-label="${escapeHtml(REM_DEFAULTS[k].label)}"><span>${escapeHtml(REM_DEFAULTS[k].label)}</span></label>${REM_DEFAULTS[k].noTime ? "" : `<input type="time" data-rem-t="${k}" value="${r[k].t}" aria-label="${escapeHtml(REM_DEFAULTS[k].label)} time">`}</div>`).join("");
 }
 const remMsg = t => { const m = document.getElementById("tfRemMsg"); if (m) m.textContent = t; };
 async function remSubscribe() {
