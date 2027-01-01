@@ -71,10 +71,12 @@ function renderTodayTop() {
   let bcDone = 0, bcAll = 0; try { bcDone = backCareDone().length; bcAll = backCareList().length; } catch (e) {}
   const tl = document.getElementById("tfTodayTiles");
   const walking = !!window.tfWalking;
-  if (tl) tl.innerHTML = `${foodHtml}<div class="tf-g4">
+  // Posture 20 is a tile on rest days only. On training days the posture moves are already in the cool-down.
+  const postureTile = (typeof postureShort === "function" && !postureShort());
+  if (tl) tl.innerHTML = `${foodHtml}<div class="tf-g4" style="grid-template-columns:repeat(${postureTile ? 4 : 3},1fr);">
       <button type="button" class="tf-gt go" data-gt="walk"><div class="k">WALK</div><b>${walking ? "Walking..." : "Start walk"}</b><div class="s">${Math.round(mins)} min today</div></button>
       <button type="button" class="tf-gt" data-gt="steps"><div class="k">STEPS</div><b>${stepsToday ? stepsToday.toLocaleString() : "&mdash;"}</b><div class="s">${stepsToday ? "today" : "Tap to enter"}</div></button>
-      <button type="button" class="tf-gt" data-gt="back"><div class="k">POSTURE</div><b>${(typeof postureShort === "function" && postureShort()) ? 10 : 20} min</b><div class="s">${bcAll && bcDone ? bcDone + "/" + bcAll + " done" : "Optional"}</div></button>
+      ${postureTile ? `<button type="button" class="tf-gt" data-gt="back"><div class="k">POSTURE</div><b>20 min</b><div class="s">${bcAll && bcDone ? bcDone + "/" + bcAll + " done" : "Optional"}</div></button>` : ""}
       ${!headHtml
         ? `<button type="button" class="tf-gt" data-gt="weight"><div class="k">WEIGHT</div><b>${weight}</b><div class="s">lb &middot; ${wk}/${goal} workouts</div></button>`
         : `<button type="button" class="tf-gt" data-gt="plan"><div class="k">WORKOUTS</div><b>${wk} / ${goal}</b><div class="s">this week</div></button>`}
