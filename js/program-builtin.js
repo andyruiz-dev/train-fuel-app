@@ -948,10 +948,11 @@ const POSTURE_SHORT = [
   { n: "Prone Y raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
   { n: "Prone T raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
 ];
-function postureShort() { return planKind() === "train"; }
+let posturePreview = false;   // Plan tab: look at the full Posture 20 list on any day (look only, nothing is ticked)
+function postureShort() { return !posturePreview && planKind() === "train"; }
 // Rest day: full routine. Training day: the short one.
 function backCareList() { return (postureShort() ? POSTURE_SHORT : POSTURE_FULL).filter(m => !isHiddenMove(m.n)); }
-function backCareDone() { const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
+function backCareDone() { if (posturePreview) return []; const w = state.backCare; return w && w.day === localDateStr() && Array.isArray(w.ids) ? w.ids : []; }
 // Warm-up / cool-down tick-offs: one list for the day, shared by the Today list and the in-session screen. Stored in the saved state so a new phone keeps it.
 function wcDoneNames() { const w = state.warmCoolDone; return w && w.day === localDateStr() && Array.isArray(w.names) ? w.names : []; }
 function wcIsDone(name) { return wcDoneNames().includes(String(name).toLowerCase()); }
@@ -981,7 +982,7 @@ function backCareHtml(force) {
   const done = backCareDone(), all = done.length >= backCareList().length;
   if (!backCareOpen && !force) return `<div data-back-care-open style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:72px; background:var(--surface); border:1px solid var(--border-2); border-radius:18px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer;">${all ? "✓ " : ""}Posture · optional, ${postureShort() ? 10 : 20} min ${done.length ? done.length + "/" + backCareList().length : ""} ▸</div>`;
   const rows = backCareList().map((m, i) => { const ok = done.includes(i); return `<div data-back-care="${i}" style="display:flex; align-items:center; gap:10px; padding:11px 0; ${i < backCareList().length - 1 ? "border-bottom:1px solid var(--surface-3);" : ""} cursor:pointer;"><span style="width:24px; height:24px; border-radius:50%; border:2px solid ${ok ? "var(--accent)" : "var(--border)"}; background:${ok ? "var(--accent)" : "transparent"}; color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; flex:none;">${ok ? "✓" : ""}</span><div class="fx1"><div style="font-size:15px; ${ok ? "color:var(--text-muted);" : ""}">${escapeHtml(m.n)}</div><div class="meta" style="font-size:12px;">${escapeHtml(m.d)}</div></div><a class="bc-demo" data-demo="${escapeHtml(m.n)}" href="${buildYoutubeUrl(m.n)}" target="_blank" rel="noopener" style="flex:none; color:var(--accent); font-size:13px; padding:6px 0 6px 8px; text-decoration:none;">Demo ↗</a></div>`; }).join("");
-  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">Optional · about ${postureShort() ? 10 : 20} minutes</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Posture done" : postureShort() ? "Posture 10" : "Posture 20"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice work." : "Slow and controlled. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
+  return `<div class="tf-hero2" style="order:-3;"><div class="tf-hero2-in" style="padding:16px;"><div class="tf-hero2-k">${posturePreview ? "Preview · on rest days (Wed and Sun)" : `Optional · about ${postureShort() ? 10 : 20} minutes`}</div><div style="font-family:var(--font-display); font-size:28px; line-height:1.05; text-transform:uppercase; margin-top:6px;">${all ? "Posture done" : postureShort() ? "Posture 10" : "Posture 20"}</div><div style="font-size:13px; color:var(--accent-pale); margin-top:6px;">${all ? "Nice work." : "Slow and controlled. Skip anything that hurts."}</div><div style="margin-top:8px;">${rows}</div></div></div>`;
 }
 function chestBoosterHtml(opts) {
   if (!chestBoosterOn()) return backCareHtml();
@@ -1079,12 +1080,13 @@ document.addEventListener("click", async (e) => {
   try { await persistNow(); } catch (err) {}
 });
 // The Posture tile opens the routine as a sheet, so it works on any day (the Today booster slot is hidden on training days or when chest work is on).
-function openBackSheet() {
+function openBackSheet(preview) {
+  posturePreview = !!preview;
   let el = document.getElementById("tfBackSheet");
   if (!el) {
     el = document.createElement("div"); el.id = "tfBackSheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     document.body.appendChild(el);
-    el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-bsclose]")) el.classList.remove("open"); try { renderTodayTop(); } catch (err) {} });
+    el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-bsclose]")) { el.classList.remove("open"); posturePreview = false; } try { renderTodayTop(); } catch (err) {} });
   }
   el.innerHTML = `<div class="sheet"><div class="grab"></div>${backCareHtml(true)}<button class="primary" data-bsclose style="margin-top:12px; width:100%;">Close</button></div>`;
   requestAnimationFrame(() => el.classList.add("open"));
@@ -1138,6 +1140,7 @@ document.addEventListener("click", async (e) => {
   else if (q("[data-back-care-open]")) { backCareOpen = true; }
   else if (q("a.bc-demo")) { return; }
   else if (q("[data-back-care]")) {
+    if (posturePreview) return;
     const i = Number(q("[data-back-care]").dataset.backCare), cur = backCareDone().slice(), at = cur.indexOf(i);
     if (at >= 0) cur.splice(at, 1); else cur.push(i);
     state.backCare = { day: localDateStr(), ids: cur }; changed = true;

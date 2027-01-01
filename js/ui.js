@@ -1304,3 +1304,10 @@ document.addEventListener("keydown", (e) => {
   const l = document.getElementById("logWeightBtn");
   if (l && e.target.value.trim() !== "") { l.click(); e.target.blur(); }
 });
+
+// Plan tab: the Posture 20 row opens the full list as a preview (look only).
+document.addEventListener("click", (e) => {
+  const s = e.target.closest("#tfPosturePrev > summary"); if (!s) return;
+  e.preventDefault();
+  try { openBackSheet(true); } catch (err) {}
+});
