@@ -1189,7 +1189,7 @@ const DEMO_IDS = {
   "child's pose reach": "gsCflTpMDA8", "90/90 hip stretch": "t4Zz6-aG8Iw", "world's greatest stretch": "1oYRAjOG53I",
   "kneeling hip flexor stretch": "KT0HlPGCl6k", "ankle circles": "SG3aVv8bXd0", "wall ankle mobilization": "qaaU4EZpmE8",
   "deep squat hold": "0wzrgyAurT8", "pigeon pose": "Clco9PmIKhI", "standing hamstring stretch": "LVY692zJK0A",
-  "neck circles": "j8Bm_Yyh1ug", "chin tucks": "gIBoxQ6AlS0", "neck lateral stretch": "cu1d-DH4s2U",
+  "neck circles": "j8Bm_Yyh1ug", "chin tucks": "PArDszfLTcg", "neck lateral stretch": "cu1d-DH4s2U",
   "prone y-t-w raise": "R6hm0NI_e58", "band external rotation": "KRmT2td4uQA", "wall angels": "kgiXvZ36_oI",
   "standing quad stretch": "kVWm8LubQy0", "wall calf stretch": "Na6Ns44AqgE", "figure-4 glute stretch": "2VE_NLcNMvQ",
   "butterfly stretch": "amblBIOKniA", "side lunge stretch": "nV3RsHokRqw", "thoracic extension over a chair": "4ZqOMX-18O0",

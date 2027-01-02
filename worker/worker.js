@@ -118,7 +118,7 @@ const REMINDER_KINDS = {
   walk: { title: "Walk", body: "Time for your walk." },
   food: { title: "Log dinner", body: "Log what you ate today." },
   review: { title: "Weekly review", body: "Your weekly review is ready on Coach." },
-  desk: { title: "Posture break", body: "Chin tucks ×5, shoulder blades ×5. About a minute." },
+  desk: { title: "Posture break", body: "Chin tucks ×5 (small nod), shoulder blades ×5. About a minute." },
   test: { title: "Reminders are on", body: "This is a test notification." },
 };
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

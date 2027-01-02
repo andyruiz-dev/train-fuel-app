@@ -933,18 +933,19 @@ const POSTURE_FULL = [
   { n: "Thoracic extension over a chair", d: "10 slow reps" },
   { n: "Levator scapulae stretch", d: "30 seconds each side" },
   { n: "Neck lateral stretch", d: "30 seconds each side" },
-  { n: "Chin tucks", d: "2 × 10 · lie on your back, hold 5 seconds" },
+  { n: "Chin tucks", d: "2 × 10 · on your back, small nod, hold 5 seconds" },
   { n: "Prone Y raise", d: "2 × 8 · thumbs up, squeeze shoulder blades" },
   { n: "Prone T raise", d: "2 × 8 · thumbs up, squeeze shoulder blades" },
   { n: "Band external rotation", d: "2 × 12 each arm · elbow at your side" },
   { n: "Band pull-aparts", d: "3 × 15" },
   { n: "Ring face pull", d: "3 × 10" },
   { n: "Wall slides", d: "2 × 10 · keep ribs down" },
+  { n: "Glute bridge", d: "2 × 10 · flatten low back, hold 2 seconds" },
 ];
 const POSTURE_SHORT = [
   { n: "Doorway chest stretch", d: "2 × 30 seconds each side" },
   { n: "Thoracic extension over a chair", d: "10 slow reps" },
-  { n: "Chin tucks", d: "2 × 10 · lie on your back, hold 5 seconds" },
+  { n: "Chin tucks", d: "2 × 10 · on your back, small nod, hold 5 seconds" },
   { n: "Prone Y raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
   { n: "Prone T raise", d: "1 × 8 · thumbs up, squeeze shoulder blades" },
 ];

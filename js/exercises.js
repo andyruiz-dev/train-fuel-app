@@ -251,7 +251,7 @@ const BUILTIN_EXERCISES = [
   // (distinct from general shoulder mobility — this is injury prevention
   // specifically for ring work), and lower-body stretches missed above ----
   { id: "neck-circles", name: "Neck circles", muscle_group: "mobility", equipment: "bodyweight", cue: "Slow and controlled, both directions, stop if anything pinches." },
-  { id: "chin-tucks", name: "Chin tucks", muscle_group: "mobility", equipment: "bodyweight", cue: "Draw the chin straight back like making a double chin, hold briefly." },
+  { id: "chin-tucks", name: "Chin tucks", muscle_group: "mobility", equipment: "bodyweight", cue: "Towel roll under your neck. Small nod, like a gentle yes. Head stays down, breathe easy. Feels easy after 3 weeks? Do it standing against a wall." },
   { id: "neck-lateral-stretch", name: "Neck lateral stretch", muscle_group: "mobility", equipment: "bodyweight", cue: "Ear toward shoulder, light hand pressure only, never force it." },
   { id: "prone-ytw-raise", name: "Prone Y-T-W raise", muscle_group: "mobility", equipment: "bodyweight", cue: "Face down, lift arms in a Y, then T, then W — thumbs up, squeeze the shoulder blades." },
   { id: "band-external-rotation", name: "Band external rotation", muscle_group: "mobility", equipment: "band", cue: "Elbow pinned to your side at 90°, rotate the forearm out slowly." },
